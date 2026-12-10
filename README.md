@@ -10,11 +10,16 @@ A **TechGenius** é a equipe responsável pelo levantamento de requisitos, model
 
 ## Integrantes do Grupo (Nome e RA)
 
-| Nome Completo | RA | Papel na Equipe |
+| Nome Completo | RA |
+
 | Ananda Gabriela Fogaça Herculano | `10482615122` | Scrum Master 
+
 | Arthur Oliveira Cancian | `10482625835` 
+
 | Caique de Lima Santos | `10482615006` 
+
 | Cauã Silva Macedo | `10482613941` 
+
 | Ellen Priscila da Silva Oliveira | `10482625290` 
 
 
