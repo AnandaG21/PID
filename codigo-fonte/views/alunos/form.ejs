@@ -1,0 +1,198 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-<%= aluno ? 'pencil' : 'person-plus' %>" style="color:var(--primary)"></i>
+      <%= aluno ? 'Editar Aluno' : 'Novo Aluno' %></h1>
+    <% if (aluno) { %><p class="text-muted fs-sm">RA: <%= aluno.ra %></p><% } %>
+  </div>
+  <a href="/alunos" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+</div>
+
+<form action="/alunos<%= aluno ? '/' + aluno.id + '?_method=PUT' : '' %>" method="POST" enctype="multipart/form-data">
+
+  <!-- Identificação -->
+  <div class="card mb-3">
+    <div class="card-header"><h5><i class="bi bi-person-vcard"></i> Identificação</h5></div>
+    <div class="card-body">
+      <div class="form-row form-row-3">
+        <div class="form-group">
+          <label class="form-label">RA (Registro do Aluno)</label>
+          <input type="text" class="form-control" value="<%= ra %>" readonly style="background:#f8fafc">
+        </div>
+        <div class="form-group" style="grid-column:span 2">
+          <label class="form-label" for="nome">Nome Completo <span class="required">*</span></label>
+          <input type="text" id="nome" name="nome" class="form-control" required
+                 value="<%= aluno ? aluno.nome : '' %>" placeholder="Nome do aluno">
+        </div>
+      </div>
+      <div class="form-row form-row-3">
+        <div class="form-group">
+          <label class="form-label" for="cpf">CPF</label>
+          <input type="text" id="cpf" name="cpf" class="form-control" data-mask="cpf"
+                 value="<%= aluno ? (aluno.cpf||'') : '' %>" placeholder="000.000.000-00">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="rg">RG</label>
+          <input type="text" id="rg" name="rg" class="form-control"
+                 value="<%= aluno ? (aluno.rg||'') : '' %>">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="data_nascimento">Data de Nascimento</label>
+          <input type="date" id="data_nascimento" name="data_nascimento" class="form-control"
+                 value="<%= aluno && aluno.data_nascimento ? formatarDataISO(aluno.data_nascimento) : '' %>">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contato -->
+  <div class="card mb-3">
+    <div class="card-header"><h5><i class="bi bi-telephone"></i> Contato</h5></div>
+    <div class="card-body">
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="email">E-mail</label>
+          <input type="email" id="email" name="email" class="form-control"
+                 value="<%= aluno ? (aluno.email||'') : '' %>" placeholder="email@exemplo.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="telefone">Telefone</label>
+          <input type="text" id="telefone" name="telefone" class="form-control" data-mask="telefone"
+                 value="<%= aluno ? (aluno.telefone||'') : '' %>" placeholder="(00) 00000-0000">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dados complementares -->
+  <div class="card mb-3">
+    <div class="card-header"><h5><i class="bi bi-person-lines-fill"></i> Dados Complementares</h5></div>
+    <div class="card-body">
+      <div class="form-row form-row-2"><div class="form-group"><label class="form-label" for="nome_social">Nome social</label><input type="text" id="nome_social" name="nome_social" class="form-control" value="<%= aluno ? (aluno.nome_social||'') : '' %>"></div><div class="form-group"><label class="form-label" for="genero">Gênero</label><select id="genero" name="genero" class="form-select"><option value="">Prefiro não informar</option><% [['feminino','Feminino'],['masculino','Masculino'],['nao_binario','Não binário'],['outro','Outro']].forEach(([valor,rotulo]) => { %><option value="<%= valor %>" <%= aluno && aluno.genero===valor ? 'selected' : '' %>><%= rotulo %></option><% }) %></select></div></div>
+      <div class="form-row form-row-3"><div class="form-group"><label class="form-label" for="nacionalidade">Nacionalidade</label><input type="text" id="nacionalidade" name="nacionalidade" class="form-control" value="<%= aluno ? (aluno.nacionalidade||'') : '' %>"></div><div class="form-group"><label class="form-label" for="cidade_nascimento">Cidade de nascimento</label><input type="text" id="cidade_nascimento" name="cidade_nascimento" class="form-control" value="<%= aluno ? (aluno.cidade_nascimento||'') : '' %>"></div><div class="form-group"><label class="form-label" for="estado_nascimento">UF de nascimento</label><select id="estado_nascimento" name="estado_nascimento" class="form-select"><option value="">UF</option><% ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'].forEach(uf => { %><option value="<%= uf %>" <%= aluno && aluno.estado_nascimento===uf ? 'selected' : '' %>><%= uf %></option><% }) %></select></div></div>
+      <div class="form-group"><label class="form-label" for="foto">Foto do aluno</label><% if (aluno && aluno.foto_url) { %><div style="margin-bottom:8px"><img src="<%= aluno.foto_url %>" alt="Foto atual" style="width:58px;height:58px;object-fit:cover;border-radius:50%"></div><% } %><input type="file" id="foto" name="foto" class="form-control" accept="image/jpeg,image/png,image/webp"><p class="form-text">JPG, PNG ou WebP, até 2 MB.</p></div>
+    </div>
+  </div>
+
+  <!-- Endereço -->
+  <div class="card mb-3">
+    <div class="card-header"><h5><i class="bi bi-geo-alt"></i> Endereço</h5></div>
+    <div class="card-body">
+      <div class="form-row form-row-4">
+        <div class="form-group">
+          <label class="form-label" for="cep">CEP</label>
+          <input type="text" id="cep" name="cep" class="form-control" data-mask="cep"
+                 value="<%= aluno ? (aluno.cep||'') : '' %>" placeholder="00000-000">
+        </div>
+        <div class="form-group" style="grid-column:span 2">
+          <label class="form-label" for="endereco">Endereço</label>
+          <input type="text" id="endereco" name="endereco" class="form-control"
+                 value="<%= aluno ? (aluno.endereco||'') : '' %>" placeholder="Rua, Avenida...">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="numero">Número</label>
+          <input type="text" id="numero" name="numero" class="form-control"
+                 value="<%= aluno ? (aluno.numero||'') : '' %>">
+        </div>
+      </div>
+      <div class="form-row form-row-3">
+        <div class="form-group">
+          <label class="form-label" for="bairro">Bairro</label>
+          <input type="text" id="bairro" name="bairro" class="form-control"
+                 value="<%= aluno ? (aluno.bairro||'') : '' %>">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cidade">Cidade</label>
+          <input type="text" id="cidade" name="cidade" class="form-control"
+                 value="<%= aluno ? (aluno.cidade||'') : '' %>">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="estado">Estado</label>
+          <select id="estado" name="estado" class="form-select">
+            <option value="">UF</option>
+            <% ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'].forEach(uf => { %>
+            <option value="<%= uf %>" <%= aluno && aluno.estado === uf ? 'selected' : '' %>><%= uf %></option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label" for="ponto_referencia">Ponto de Referência</label><input type="text" id="ponto_referencia" name="ponto_referencia" class="form-control" value="<%= aluno ? (aluno.ponto_referencia||'') : '' %>"></div>
+    </div>
+  </div>
+
+  <!-- Responsável -->
+  <div class="card mb-3">
+    <div class="card-header"><h5><i class="bi bi-person-heart"></i> Responsável (se menor de idade)</h5></div>
+    <div class="card-body">
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="responsavel">Nome do Responsável</label>
+          <input type="text" id="responsavel" name="responsavel" class="form-control"
+                 value="<%= aluno ? (aluno.responsavel||'') : '' %>">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="telefone_responsavel">Telefone do Responsável</label>
+          <input type="text" id="telefone_responsavel" name="telefone_responsavel" class="form-control" data-mask="telefone"
+                 value="<%= aluno ? (aluno.telefone_responsavel||'') : '' %>">
+        </div>
+      </div>
+      <div class="form-row form-row-3"><div class="form-group"><label class="form-label" for="parentesco_responsavel">Parentesco</label><input type="text" id="parentesco_responsavel" name="parentesco_responsavel" class="form-control" value="<%= aluno ? (aluno.parentesco_responsavel||'') : '' %>"></div><div class="form-group"><label class="form-label" for="cpf_responsavel">CPF</label><input type="text" id="cpf_responsavel" name="cpf_responsavel" class="form-control" data-mask="cpf" value="<%= aluno ? (aluno.cpf_responsavel||'') : '' %>"></div><div class="form-group"><label class="form-label" for="rg_responsavel">RG</label><input type="text" id="rg_responsavel" name="rg_responsavel" class="form-control" value="<%= aluno ? (aluno.rg_responsavel||'') : '' %>"></div></div>
+      <div class="form-row form-row-2"><div class="form-group"><label class="form-label" for="email_responsavel">E-mail</label><input type="email" id="email_responsavel" name="email_responsavel" class="form-control" value="<%= aluno ? (aluno.email_responsavel||'') : '' %>"></div><div class="form-group"><label class="form-label" for="contato_recado_responsavel">Contato para recado</label><input type="text" id="contato_recado_responsavel" name="contato_recado_responsavel" class="form-control" value="<%= aluno ? (aluno.contato_recado_responsavel||'') : '' %>"></div></div>
+      <hr class="divider"><h6 style="margin:0 0 12px">Segundo Responsável</h6>
+      <div class="form-row form-row-3"><div class="form-group"><label class="form-label" for="responsavel_2">Nome</label><input type="text" id="responsavel_2" name="responsavel_2" class="form-control" value="<%= aluno ? (aluno.responsavel_2||'') : '' %>"></div><div class="form-group"><label class="form-label" for="parentesco_responsavel_2">Parentesco</label><input type="text" id="parentesco_responsavel_2" name="parentesco_responsavel_2" class="form-control" value="<%= aluno ? (aluno.parentesco_responsavel_2||'') : '' %>"></div><div class="form-group"><label class="form-label" for="cpf_responsavel_2">CPF</label><input type="text" id="cpf_responsavel_2" name="cpf_responsavel_2" class="form-control" data-mask="cpf" value="<%= aluno ? (aluno.cpf_responsavel_2||'') : '' %>"></div></div>
+      <div class="form-row form-row-3"><div class="form-group"><label class="form-label" for="rg_responsavel_2">RG</label><input type="text" id="rg_responsavel_2" name="rg_responsavel_2" class="form-control" value="<%= aluno ? (aluno.rg_responsavel_2||'') : '' %>"></div><div class="form-group"><label class="form-label" for="telefone_responsavel_2">Telefone</label><input type="text" id="telefone_responsavel_2" name="telefone_responsavel_2" class="form-control" data-mask="telefone" value="<%= aluno ? (aluno.telefone_responsavel_2||'') : '' %>"></div><div class="form-group"><label class="form-label" for="email_responsavel_2">E-mail</label><input type="email" id="email_responsavel_2" name="email_responsavel_2" class="form-control" value="<%= aluno ? (aluno.email_responsavel_2||'') : '' %>"></div></div>
+      <div class="form-group"><label class="form-label" for="contato_recado_responsavel_2">Contato para recado</label><input type="text" id="contato_recado_responsavel_2" name="contato_recado_responsavel_2" class="form-control" value="<%= aluno ? (aluno.contato_recado_responsavel_2||'') : '' %>"></div>
+    </div>
+  </div>
+
+  <div class="card mb-3"><div class="card-header"><h5><i class="bi bi-backpack"></i> Dados Escolares</h5></div><div class="card-body"><div class="form-row form-row-2"><div class="form-group"><label class="form-label" for="escola_atual">Última/atual instituição de ensino</label><input type="text" id="escola_atual" name="escola_atual" class="form-control" value="<%= aluno ? (aluno.escola_atual||'') : '' %>"></div><div class="form-group"><label class="form-label" for="escolaridade">Escolaridade</label><input type="text" id="escolaridade" name="escolaridade" class="form-control" value="<%= aluno ? (aluno.escolaridade||'') : '' %>"></div></div><div class="form-row form-row-3"><div class="form-group"><label class="form-label" for="serie_escolar">Série/ano</label><input type="text" id="serie_escolar" name="serie_escolar" class="form-control" value="<%= aluno ? (aluno.serie_escolar||'') : '' %>"></div><div class="form-group"><label class="form-label" for="turno_escolar">Turno escolar</label><select id="turno_escolar" name="turno_escolar" class="form-select"><option value="">Selecione</option><% [['manha','Manhã'],['tarde','Tarde'],['noite','Noite'],['integral','Integral']].forEach(([valor,rotulo]) => { %><option value="<%= valor %>" <%= aluno && aluno.turno_escolar===valor ? 'selected' : '' %>><%= rotulo %></option><% }) %></select></div><div class="form-group"><label class="form-label" for="situacao_escolar">Situação</label><select id="situacao_escolar" name="situacao_escolar" class="form-select"><option value="">Selecione</option><% [['em_andamento','Em andamento'],['interrompido','Interrompido'],['concluido','Concluído']].forEach(([valor,rotulo]) => { %><option value="<%= valor %>" <%= aluno && aluno.situacao_escolar===valor ? 'selected' : '' %>><%= rotulo %></option><% }) %></select></div></div></div></div>
+
+  <!-- Autorizações -->
+  <div class="card mb-3">
+    <div class="card-header"><h5><i class="bi bi-shield-check"></i> Autorizações</h5></div>
+    <div class="card-body">
+      <p class="form-text" style="margin:0 0 16px">Atualize as autorizações concedidas pelo aluno ou responsável legal.</p>
+      <div class="form-row form-row-2">
+        <div class="form-group"><label class="form-label" for="autoriza_acompanhamento_medico">Acompanhamento médico em emergência</label><select id="autoriza_acompanhamento_medico" name="autoriza_acompanhamento_medico" class="form-select"><option value="sim" <%= aluno && aluno.autoriza_acompanhamento_medico ? 'selected' : '' %>>Sim, autorizado</option><option value="nao" <%= aluno && !aluno.autoriza_acompanhamento_medico ? 'selected' : '' %>>Não autorizado</option></select></div>
+        <div class="form-group"><label class="form-label" for="autoriza_saida_desacompanhada">Saída desacompanhada após a aula</label><select id="autoriza_saida_desacompanhada" name="autoriza_saida_desacompanhada" class="form-select"><option value="sim" <%= aluno && aluno.autoriza_saida_desacompanhada ? 'selected' : '' %>>Sim, autorizado</option><option value="nao" <%= aluno && !aluno.autoriza_saida_desacompanhada ? 'selected' : '' %>>Não autorizado</option></select></div>
+      </div>
+      <div class="form-row form-row-2">
+        <div class="form-group"><label class="form-label" for="autoriza_uso_imagem_voz">Uso de imagem e voz</label><select id="autoriza_uso_imagem_voz" name="autoriza_uso_imagem_voz" class="form-select"><option value="sim" <%= aluno && aluno.autoriza_uso_imagem_voz ? 'selected' : '' %>>Sim, autorizado</option><option value="nao" <%= aluno && !aluno.autoriza_uso_imagem_voz ? 'selected' : '' %>>Não autorizado</option></select></div>
+        <div class="form-group"><label class="form-label" for="autoriza_whatsapp_email">Contato por WhatsApp e e-mail</label><select id="autoriza_whatsapp_email" name="autoriza_whatsapp_email" class="form-select"><option value="sim" <%= aluno && aluno.autoriza_whatsapp_email ? 'selected' : '' %>>Sim, autorizado</option><option value="nao" <%= aluno && !aluno.autoriza_whatsapp_email ? 'selected' : '' %>>Não autorizado</option></select></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status e Obs -->
+  <div class="card mb-4">
+    <div class="card-header"><h5><i class="bi bi-info-circle"></i> Informações Adicionais</h5></div>
+    <div class="card-body">
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="status">Status</label>
+          <select id="status" name="status" class="form-select">
+            <option value="ativo" <%= !aluno || aluno.status==='ativo' ? 'selected' : '' %>>Ativo</option>
+            <option value="inativo" <%= aluno && aluno.status==='inativo' ? 'selected' : '' %>>Inativo</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="observacoes">Observações</label>
+        <textarea id="observacoes" name="observacoes" class="form-control" rows="3"
+                  placeholder="Informações adicionais sobre o aluno..."><%= aluno ? (aluno.observacoes||'') : '' %></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:12px">
+    <button type="submit" class="btn btn-primary">
+      <i class="bi bi-check-lg"></i> <%= aluno ? 'Salvar Alterações' : 'Cadastrar Aluno' %>
+    </button>
+    <a href="/alunos" class="btn btn-secondary">Cancelar</a>
+  </div>
+</form>
+
+<%- include('../partials/footer') %>

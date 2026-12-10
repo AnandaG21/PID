@@ -1,0 +1,139 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<%
+  const isEdit = Boolean(avaliacao && avaliacao.id);
+  const voltarUrl = (typeof returnTo !== 'undefined' && returnTo)
+    ? returnTo
+    : (isEdit
+        ? '/desempenho/' + avaliacao.id
+        : (avaliacao && avaliacao.turma_id ? '/desempenho?turma_id=' + avaliacao.turma_id : '/desempenho'));
+  const listaConceitos = conceitos.slice();
+  if (avaliacao && avaliacao.conceito && !listaConceitos.includes(avaliacao.conceito)) {
+    listaConceitos.push(avaliacao.conceito);
+  }
+  const temLegado = Boolean(
+    isEdit && (avaliacao.evolucao_tecnica || avaliacao.evolucao_musical || avaliacao.pontos_positivos || avaliacao.dificuldades)
+  );
+%>
+
+<style>
+  .conceito-group { border: 0; padding: 0; margin: 0 0 18px 0; }
+  .conceito-group legend { font-size: 13px; font-weight: 600; color: #1e293b; margin-bottom: 8px; padding: 0; }
+  .conceito-pills { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 10px; }
+  .conceito-pill {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    padding: 10px 12px; border: 2px solid #cbd5e1; border-radius: 10px;
+    background: #fff; color: #1e293b; font-size: 13px; font-weight: 600;
+    cursor: pointer; text-align: center; user-select: none; margin: 0;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+  .conceito-pill:hover { border-color: #94a3b8; background: #f8fafc; }
+  .conceito-pill input[type="radio"] { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  .conceito-pill:has(input:focus-visible) { outline: 3px solid var(--primary, #ea580c); outline-offset: 2px; }
+  .conceito-pill[data-conceito="Excelente"]:has(input:checked) { background: #dcfce7; border-color: #15803d; color: #065f46; }
+  .conceito-pill[data-conceito="Bom"]:has(input:checked) { background: #e0f2f1; border-color: #0f766e; color: #115e59; }
+  .conceito-pill[data-conceito="Regular"]:has(input:checked) { background: #fef3c7; border-color: #b45309; color: #78350f; }
+  .conceito-pill[data-conceito="Em evolução"]:has(input:checked) { background: #ffedd5; border-color: #c2410c; color: #9a3412; }
+  .conceito-pill[data-conceito="Insuficiente"]:has(input:checked) { background: #fee2e2; border-color: #b91c1c; color: #7f1d1d; }
+</style>
+
+<div class="page-header">
+  <h1><i class="bi bi-graph-up" style="color:var(--primary)"></i> <%= isEdit ? 'Editar Avaliação' : 'Nova Avaliação' %></h1>
+  <a href="<%= voltarUrl %>" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+</div>
+
+<form id="formAvaliacaoPagina" action="/desempenho<%= isEdit ? '/' + avaliacao.id + '?_method=PUT' : '' %>" method="POST" style="max-width:780px">
+  <input type="hidden" name="return_to" value="<%= voltarUrl %>">
+
+  <div class="card mb-4">
+    <div class="card-header"><h5><i class="bi bi-clipboard2-check"></i> Registro de Avaliação</h5></div>
+    <div class="card-body">
+      <div class="form-row form-row-3" style="margin-bottom:16px">
+        <div class="form-group">
+          <label for="turma_id_avaliacao" class="form-label">Turma <span class="required">*</span></label>
+          <select id="turma_id_avaliacao" name="turma_id" class="form-select" required <%= isEdit ? 'disabled' : '' %>>
+            <option value="">Selecione</option>
+            <% turmas.forEach(t => { %>
+            <option value="<%= t.id %>" <%= avaliacao && Number(avaliacao.turma_id) === Number(t.id) ? 'selected' : '' %>><%= t.nome %> (<%= t.curso_nome %>)</option>
+            <% }) %>
+          </select>
+          <% if (isEdit) { %><input type="hidden" name="turma_id" value="<%= avaliacao.turma_id %>"><% } %>
+        </div>
+        <div class="form-group">
+          <label for="aluno_id_avaliacao" class="form-label">Aluno <span class="required">*</span></label>
+          <select id="aluno_id_avaliacao" name="aluno_id" class="form-select" required <%= isEdit ? 'disabled' : '' %>>
+            <option value="">Selecione a turma primeiro</option>
+            <% alunos.forEach(a => { %>
+            <option value="<%= a.id %>" <%= avaliacao && Number(avaliacao.aluno_id) === Number(a.id) ? 'selected' : '' %>><%= a.nome_social || a.nome %></option>
+            <% }) %>
+          </select>
+          <% if (isEdit) { %><input type="hidden" name="aluno_id" value="<%= avaliacao.aluno_id %>"><% } %>
+        </div>
+        <div class="form-group">
+          <label for="data_avaliacao" class="form-label">Data <span class="required">*</span></label>
+          <input type="date" id="data_avaliacao" name="data_avaliacao" class="form-control" required value="<%= dataIso %>">
+        </div>
+      </div>
+
+      <fieldset class="conceito-group">
+        <legend>Como está o desempenho?</legend>
+        <div class="conceito-pills">
+          <% listaConceitos.forEach((c, i) => { %>
+          <label class="conceito-pill" data-conceito="<%= c %>" for="conceito_<%= i %>">
+            <input type="radio" id="conceito_<%= i %>" name="conceito" value="<%= c %>"
+              <%= avaliacao && avaliacao.conceito === c ? 'checked' : '' %>>
+            <span><%= c %></span>
+          </label>
+          <% }) %>
+        </div>
+      </fieldset>
+
+      <div class="form-group" style="margin-bottom:14px">
+        <label for="observacoes" class="form-label">Observações</label>
+        <textarea id="observacoes" name="observacoes" class="form-control" rows="4"
+          placeholder="Descreva brevemente a evolução do aluno nas aulas (ritmo, técnica, participação, dificuldades)..."><%= avaliacao ? (avaliacao.observacoes || '') : '' %></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="recomendacao" class="form-label">Próximos passos <span style="font-weight:400;color:#64748b">(opcional)</span></label>
+        <textarea id="recomendacao" name="recomendacao" class="form-control" rows="2"
+          placeholder="O que o aluno pode praticar ou focar nas próximas aulas..."><%= avaliacao ? (avaliacao.recomendacao || '') : '' %></textarea>
+      </div>
+
+      <% if (temLegado) { %>
+      <div style="margin-top:18px;padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:13px;color:#475569">
+        <div style="font-weight:600;color:#334155;margin-bottom:6px">Anotações anteriores mantidas neste registro:</div>
+        <% if (avaliacao.evolucao_tecnica) { %><p style="margin:0 0 4px"><strong>Evolução Técnica:</strong> <%= avaliacao.evolucao_tecnica %></p><% } %>
+        <% if (avaliacao.evolucao_musical) { %><p style="margin:0 0 4px"><strong>Evolução Musical:</strong> <%= avaliacao.evolucao_musical %></p><% } %>
+        <% if (avaliacao.pontos_positivos) { %><p style="margin:0 0 4px"><strong>Pontos Positivos:</strong> <%= avaliacao.pontos_positivos %></p><% } %>
+        <% if (avaliacao.dificuldades) { %><p style="margin:0"><strong>Dificuldades:</strong> <%= avaliacao.dificuldades %></p><% } %>
+      </div>
+      <% } %>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:12px">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Salvar Avaliação</button>
+    <a href="<%= voltarUrl %>" class="btn btn-secondary">Cancelar</a>
+  </div>
+</form>
+
+<script>
+document.querySelectorAll('#formAvaliacaoPagina .conceito-pill').forEach(function(pill) {
+  const radio = pill.querySelector('input[type="radio"]');
+  if (!radio) return;
+  pill.addEventListener('pointerdown', function() {
+    radio.dataset.wasChecked = radio.checked ? '1' : '0';
+  });
+  radio.addEventListener('click', function() {
+    if (this.dataset.wasChecked === '1') {
+      this.checked = false;
+      this.dataset.wasChecked = '0';
+    }
+  });
+});
+</script>
+
+<%- include('../partials/footer') %>

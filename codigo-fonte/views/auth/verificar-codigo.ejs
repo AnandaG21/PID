@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --verde-escuro: #174d48;
+      --verde-medio: #1fa89b;
+      --verde-claro: #38bfae;
+      --laranja: #ef7434;
+      --laranja-escuro: #d95f22;
+      --branco: #ffffff;
+      --fundo-pagina: #113d39;
+      --texto-escuro: #174d48;
+      --texto-suave: #62827e;
+      --input-fundo: #f2f7f6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #1b5b55 0%, var(--fundo-pagina) 100%);
+      font-family: 'Poppins', sans-serif;
+      padding: clamp(16px, 3vw, 40px);
+    }
+
+    .login-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 1100px;
+      min-height: 620px;
+      background: linear-gradient(135deg, var(--verde-medio) 0%, var(--verde-claro) 45%, var(--laranja) 100%);
+      border-radius: 40px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.35);
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      overflow: hidden;
+    }
+
+    .shape { position: absolute; border-radius: 32px; background: rgba(255,255,255,0.14); backdrop-filter: blur(8px); pointer-events: none; }
+    .shape-1 { width: 170px; height: 170px; top: 8%; left: 6%; }
+    .shape-2 { width: 220px; height: 220px; bottom: 4%; left: 14%; }
+    .shape-3 { width: 130px; height: 130px; bottom: 26%; left: 34%; }
+
+    .left-panel {
+      position: relative;
+      padding: clamp(40px, 5vw, 70px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: var(--branco);
+      z-index: 2;
+    }
+
+    .icon-box { width: 100%; display: flex; justify-content: flex-start; margin-top: 5px; }
+
+    .logo-container {
+      background: rgba(255,255,255,0.22);
+      backdrop-filter: blur(12px);
+      padding: 16px 24px;
+      border-radius: 24px;
+      border: 1px solid rgba(255,255,255,0.3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+    }
+
+    .logo-container .logo-img { max-width: 160px; max-height: 80px; object-fit: contain; }
+
+    .welcome-text { margin-bottom: 20px; }
+    .welcome-text h1 { font-size: clamp(30px, 3.8vw, 46px); font-weight: 800; color: var(--branco); line-height: 1.15; margin-bottom: 14px; text-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    .welcome-text p { font-size: 15px; color: rgba(255,255,255,0.95); font-weight: 400; line-height: 1.6; max-width: 440px; }
+
+    .steps { display: flex; flex-direction: column; gap: 16px; margin-top: 32px; }
+    .step { display: flex; align-items: flex-start; gap: 14px; }
+    .step-num { width: 32px; height: 32px; min-width: 32px; border-radius: 50%; background: rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #fff; }
+    .step.active .step-num { background: #fff; color: var(--verde-medio); }
+    .step-text { font-size: 13.5px; color: rgba(255,255,255,0.9); line-height: 1.5; padding-top: 5px; }
+    .step.active .step-text { font-weight: 600; color: #fff; }
+
+    .right-panel {
+      position: relative;
+      background: var(--branco);
+      border-radius: 36px;
+      margin: 14px;
+      padding: clamp(36px, 5vw, 60px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      z-index: 3;
+      box-shadow: -10px 0 40px rgba(0,0,0,0.06);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--texto-suave);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      margin-bottom: 24px;
+      width: fit-content;
+      transition: color 0.2s;
+    }
+    .back-link:hover { color: var(--verde-medio); }
+
+    .form-header { margin-bottom: 24px; }
+    .form-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: rgba(31,168,155,0.12);
+      color: var(--verde-medio);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 14px;
+    }
+    .form-header h2 { font-size: clamp(20px, 2.2vw, 26px); font-weight: 800; color: var(--texto-escuro); margin-bottom: 6px; }
+    .form-header p { font-size: 13.5px; color: var(--texto-suave); line-height: 1.5; }
+
+    .email-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #f0f7f5;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      color: var(--verde-escuro);
+      font-weight: 600;
+      margin-top: 6px;
+      border: 1px solid #dbeae7;
+    }
+    .email-chip i { color: var(--verde-medio); }
+
+    .alert {
+      margin-bottom: 20px;
+      padding: 12px 18px;
+      border-radius: 20px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .alert-error { color: #c93b18; background: #fff0ec; border: 1px solid #ffd8cc; }
+    .alert-success { color: #0d7042; background: #eafaf1; border: 1px solid #b6ecd5; }
+
+    .dev-box {
+      background: #fff8f0;
+      border: 1.5px dashed var(--laranja);
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: var(--texto-escuro);
+    }
+    .dev-box strong { color: var(--laranja-escuro); }
+    .dev-code {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 3px;
+      color: var(--verde-escuro);
+      background: #fff;
+      padding: 2px 10px;
+      border-radius: 8px;
+      border: 1px solid #fed2b7;
+      margin-left: 6px;
+    }
+
+    .field { margin-bottom: 24px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--texto-escuro);
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .code-input-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+
+    .input-codigo {
+      width: 100%;
+      max-width: 320px;
+      padding: 14px 16px;
+      background: var(--input-fundo);
+      border: 2px solid transparent;
+      border-radius: 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 12px;
+      text-align: center;
+      color: var(--texto-escuro);
+      transition: all 0.25s ease;
+      outline: none;
+    }
+    .input-codigo:focus {
+      border-color: var(--verde-medio);
+      background: var(--branco);
+      box-shadow: 0 0 0 5px rgba(31,168,155,0.15);
+    }
+    .input-codigo::placeholder {
+      color: #b5ccc8;
+      letter-spacing: 10px;
+    }
+
+    .code-hint {
+      text-align: center;
+      font-size: 12px;
+      color: var(--texto-suave);
+      margin-top: 8px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 30px;
+      background: linear-gradient(90deg, var(--verde-medio) 0%, var(--verde-claro) 100%);
+      color: var(--branco);
+      font-size: 15px;
+      font-weight: 700;
+      font-family: 'Poppins', sans-serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(31,168,155,0.35);
+      transition: all 0.3s ease;
+    }
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px rgba(31,168,155,0.45);
+      background: linear-gradient(90deg, #179387 0%, var(--verde-medio) 100%);
+    }
+    .btn-submit:active { transform: translateY(0); }
+
+    .resend-box {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid #eef4f3;
+      text-align: center;
+      font-size: 13px;
+      color: var(--texto-suave);
+    }
+
+    .btn-resend {
+      background: none;
+      border: none;
+      color: var(--laranja);
+      font-weight: 700;
+      font-size: 13px;
+      font-family: 'Poppins', sans-serif;
+      cursor: pointer;
+      padding: 0 4px;
+      text-decoration: underline;
+      transition: color 0.2s;
+    }
+    .btn-resend:hover { color: var(--laranja-escuro); }
+
+    .change-email {
+      display: block;
+      text-align: center;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--texto-suave);
+      text-decoration: none;
+    }
+    .change-email:hover { color: var(--verde-medio); text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .login-wrapper { grid-template-columns: 1fr; max-width: 520px; border-radius: 32px; }
+      .left-panel { padding: 40px 30px 28px; text-align: center; align-items: center; }
+      .icon-box { justify-content: center; }
+      .right-panel { border-radius: 28px; margin: 10px; padding: 36px 24px; }
+      .shape { display: none; }
+      .steps { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="login-wrapper">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+
+    <section class="left-panel">
+      <div class="icon-box">
+        <div class="logo-container">
+          <img src="<%= (typeof site !== 'undefined' && site.logo_url) || '/assets/img/Escola Musical.png' %>" class="logo-img" alt="Logo <%= (typeof site !== 'undefined' && site.nome_escola) || 'SEM - Escola de Música' %>">
+        </div>
+      </div>
+      <div class="welcome-text">
+        <h1>Código de Verificação</h1>
+        <p>Enviamos um código de 6 dígitos para o seu e-mail para confirmar sua identidade.</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num"><i class="bi bi-check"></i></div>
+            <div class="step-text">E-mail informado</div>
+          </div>
+          <div class="step active">
+            <div class="step-num">2</div>
+            <div class="step-text">Digite o código de 6 dígitos recebido</div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-text">Defina sua nova senha de acesso</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="right-panel">
+      <a class="back-link" href="/esqueci-senha">
+        <i class="bi bi-arrow-left"></i> Voltar
+      </a>
+
+      <div class="form-header">
+        <div class="form-icon"><i class="bi bi-shield-check"></i></div>
+        <h2>Digite o código</h2>
+        <p>Informe o código de 6 dígitos enviado para:</p>
+        <div class="email-chip">
+          <i class="bi bi-envelope-check"></i>
+          <span><%= email %></span>
+        </div>
+      </div>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-error">
+          <i class="bi bi-exclamation-circle-fill"></i>
+          <span><%= error %></span>
+        </div>
+      <% } %>
+
+      <% if (typeof success !== 'undefined' && success) { %>
+        <div class="alert alert-success">
+          <i class="bi bi-check-circle-fill"></i>
+          <span><%= success %></span>
+        </div>
+      <% } %>
+
+      <% if (typeof codigoDev !== 'undefined' && codigoDev) { %>
+        <div class="dev-box" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <i class="bi bi-info-circle-fill"></i>
+            <strong>Modo de Teste:</strong>
+            <span class="dev-code"><%= codigoDev %></span>
+          </div>
+          <button type="button" id="btnPreencherCodigoDev" data-codigo="<%= codigoDev %>" style="background:var(--laranja);color:#fff;border:none;padding:6px 14px;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+            <i class="bi bi-check2-circle"></i> Preencher
+          </button>
+        </div>
+      <% } %>
+
+      <form id="form-verificar-codigo" action="/verificar-codigo" method="POST">
+        <input type="hidden" name="email" value="<%= email %>">
+
+        <div class="field">
+          <label for="codigo">Código de 6 dígitos</label>
+          <div class="code-input-wrap">
+            <input
+              id="codigo"
+              type="text"
+              name="codigo"
+              maxlength="6"
+              pattern="[0-9]{6}"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              placeholder="000000"
+              required
+              autofocus
+              class="input-codigo"
+            >
+          </div>
+          <p class="code-hint"><i class="bi bi-clock" aria-hidden="true"></i> O código expira em 15 minutos. Se pediu mais de um, use sempre o e-mail mais recente.</p>
+        </div>
+
+        <button id="btn-verificar-codigo" type="submit" class="btn-submit">
+          <span>Verificar Código</span>
+          <i class="bi bi-arrow-right"></i>
+        </button>
+      </form>
+
+      <div class="resend-box">
+        <div>Não recebeu o código?
+          <form id="form-reenviar" action="/reenviar-codigo" method="POST" style="display:inline;">
+            <input type="hidden" name="email" value="<%= email %>">
+            <button type="submit" class="btn-resend">Reenviar código</button>
+          </form>
+        </div>
+        <a href="/esqueci-senha" class="change-email">Informar outro e-mail</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const btnPreencherDev = document.getElementById('btnPreencherCodigoDev');
+    if (btnPreencherDev) {
+      btnPreencherDev.addEventListener('click', function() {
+        const input = document.getElementById('codigo');
+        const val = this.dataset.codigo;
+        if (input && val) {
+          input.value = val;
+          input.focus();
+        }
+      });
+    }
+
+    // Apenas números no campo de código (e limpeza correta ao colar com espaços)
+    const codigoInput = document.getElementById('codigo');
+    if (codigoInput) {
+      codigoInput.addEventListener('paste', function(e) {
+        const texto = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+        const digitos = texto.replace(/[^0-9]/g, '').slice(0, 6);
+        if (digitos) {
+          e.preventDefault();
+          this.value = digitos;
+        }
+      });
+      codigoInput.addEventListener('input', function() {
+        this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);
+      });
+    }
+
+    // Evita duplo clique / envio duplicado do código
+    const formVerificar = document.getElementById('form-verificar-codigo');
+    if (formVerificar) {
+      formVerificar.addEventListener('submit', function() {
+        const btn = document.getElementById('btn-verificar-codigo');
+        if (btn && !btn.disabled) {
+          btn.disabled = true;
+          btn.style.opacity = '0.75';
+          btn.style.cursor = 'wait';
+          const span = btn.querySelector('span');
+          if (span) span.textContent = 'Verificando...';
+        }
+      });
+    }
+
+    const formReenviar = document.getElementById('form-reenviar');
+    if (formReenviar) {
+      formReenviar.addEventListener('submit', function() {
+        const btn = this.querySelector('button[type="submit"]');
+        if (btn && !btn.disabled) {
+          btn.disabled = true;
+          btn.textContent = 'Reenviando...';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

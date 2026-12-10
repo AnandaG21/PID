@@ -1,0 +1,338 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<style>
+  .integ-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 18px 22px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fff8eb 0%, #fef3c7 100%);
+    border: 1.5px solid #f59e0b;
+    margin-bottom: 22px;
+  }
+  .integ-banner h5 { margin: 0 0 4px; color: #78350f; font-weight: 800; font-size: 16px; }
+  .integ-banner p { margin: 0; color: #92400e; font-size: 13.5px; }
+  .integ-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 980px) {
+    .integ-grid { grid-template-columns: 1fr; }
+  }
+  .integ-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .integ-status-custom { background: #dcfce7; color: #166534; }
+  .integ-status-env { background: #e0f2fe; color: #075985; }
+  .integ-help-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    color: #475569;
+    margin-bottom: 16px;
+    line-height: 1.55;
+  }
+  .integ-secret-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: #059669;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+  .integ-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 16px;
+  }
+  .integ-test-bar {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--border);
+  }
+</style>
+
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-plug-fill" style="color:var(--primary)"></i> Integrações do Sistema</h1>
+    <p class="text-muted fs-sm">Configure as contas de <strong>E-mail</strong> (recuperação de senha e confirmações) e <strong>Mercado Pago</strong> (Pix, Boleto e Cartão). As senhas e tokens são armazenados criptografados.</p>
+  </div>
+  <a href="/dashboard" class="btn btn-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar</a>
+</div>
+
+<div class="integ-grid">
+
+  <!-- CARD 1: E-MAIL -->
+  <div class="card">
+    <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <h5 style="margin:0"><i class="bi bi-envelope-at-fill" style="color:var(--primary)"></i> Conta de E-mail</h5>
+      <% if (cfg.email_provider !== 'env') { %>
+        <span class="integ-status-pill integ-status-custom"><i class="bi bi-check-circle-fill"></i> Conta personalizada (<%= cfg.email_provider.toUpperCase() %>)</span>
+      <% } else { %>
+        <span class="integ-status-pill integ-status-env"><i class="bi bi-server"></i> Padrão do servidor (.env)</span>
+      <% } %>
+    </div>
+    <div class="card-body">
+      <div class="integ-help-box">
+        Usado para enviar os <strong>códigos de recuperação de senha</strong> ("Esqueci minha senha") e <strong>confirmações de pagamento</strong>.
+        No padrão atual do servidor: <strong><%= cfg.env_email_provedor %></strong>.
+      </div>
+
+      <form action="/integracoes/email" method="POST" id="form-email-config">
+        <div class="form-group">
+          <label for="email_provider" class="form-label">Provedor de E-mail</label>
+          <select id="email_provider" name="email_provider" class="form-select">
+            <option value="env" <%= cfg.email_provider === 'env' ? 'selected' : '' %>>Usar padrão do servidor (.env)</option>
+            <option value="smtp" <%= cfg.email_provider === 'smtp' ? 'selected' : '' %>>SMTP - Gmail (Senha de App) / Outro servidor SMTP</option>
+            <option value="resend" <%= cfg.email_provider === 'resend' ? 'selected' : '' %>>Resend (API HTTP)</option>
+            <option value="sendgrid" <%= cfg.email_provider === 'sendgrid' ? 'selected' : '' %>>SendGrid (API HTTP)</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="grupo-email-remetente-nome" style="<%= cfg.email_provider === 'env' ? 'display:none' : '' %>">
+          <label for="email_from_name" class="form-label">Nome exibido no remetente</label>
+          <input id="email_from_name" type="text" name="email_from_name" class="form-control" value="<%= cfg.email_from_name %>" placeholder="Ex: Ateliê Musical SNS">
+        </div>
+
+        <!-- Campos SMTP -->
+        <div id="campos-smtp" style="<%= cfg.email_provider === 'smtp' ? '' : 'display:none' %>">
+          <div style="margin-bottom:12px">
+            <button type="button" id="btn-preset-gmail" class="btn btn-secondary btn-sm">
+              <i class="bi bi-google" aria-hidden="true"></i> Preencher dados do Gmail (smtp.gmail.com)
+            </button>
+          </div>
+          <div class="form-row form-row-2">
+            <div class="form-group">
+              <label for="email_host" class="form-label">Servidor SMTP (Host)</label>
+              <input id="email_host" type="text" name="email_host" class="form-control" value="<%= cfg.email_host %>" placeholder="smtp.gmail.com">
+            </div>
+            <div class="form-group">
+              <label for="email_port" class="form-label">Porta</label>
+              <input id="email_port" type="number" name="email_port" class="form-control" value="<%= cfg.email_port || 465 %>" placeholder="465">
+            </div>
+          </div>
+          <div class="form-group">
+            <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:13.5px">
+              <input type="checkbox" id="email_secure" name="email_secure" value="true" <%= cfg.email_secure ? 'checked' : '' %>>
+              Usar conexão segura SSL/TLS direta (marcado para porta 465, desmarcado para 587)
+            </label>
+          </div>
+          <div class="form-row form-row-2">
+            <div class="form-group">
+              <label for="email_user" class="form-label">E-mail da conta (login)</label>
+              <input id="email_user" type="email" name="email_user" class="form-control" value="<%= cfg.email_user %>" placeholder="escola@gmail.com">
+            </div>
+            <div class="form-group">
+              <label for="email_from_smtp" class="form-label">E-mail remetente (opcional)</label>
+              <input id="email_from_smtp" type="email" name="email_from" class="form-control" value="<%= cfg.email_from %>" placeholder="Mesmo e-mail acima">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="email_pass" class="form-label">Senha / Senha de App</label>
+            <input id="email_pass" type="password" name="email_pass" class="form-control" autocomplete="new-password" placeholder="<%= cfg.tem_email_pass ? 'Deixe em branco para manter a senha salva' : 'Cole a Senha de App de 16 letras (sem espaços)' %>">
+            <% if (cfg.tem_email_pass) { %>
+              <div class="integ-secret-hint"><i class="bi bi-lock-fill"></i> Senha salva e criptografada - deixe em branco para manter.</div>
+            <% } %>
+            <p class="form-text">No Gmail, ative a Verificação em 2 etapas e gere uma <strong>Senha de App</strong> em myaccount.google.com/apppasswords.</p>
+          </div>
+        </div>
+
+        <!-- Campos Resend -->
+        <div id="campos-resend" style="<%= cfg.email_provider === 'resend' ? '' : 'display:none' %>">
+          <div class="form-group">
+            <label for="resend_api_key" class="form-label">Resend API Key</label>
+            <input id="resend_api_key" type="password" name="resend_api_key" class="form-control" autocomplete="new-password" placeholder="<%= cfg.tem_resend_key ? 'Deixe em branco para manter (' + cfg.resend_key_mask + ')' : 're_...' %>">
+            <% if (cfg.tem_resend_key) { %>
+              <div class="integ-secret-hint"><i class="bi bi-lock-fill"></i> Chave salva: <%= cfg.resend_key_mask %></div>
+            <% } %>
+          </div>
+          <div class="form-group">
+            <label for="resend_from" class="form-label">Remetente Resend</label>
+            <input id="resend_from" type="text" name="resend_from" class="form-control" value="<%= cfg.resend_from %>" placeholder="Ateliê Musical <no-reply@seudominio.com.br>">
+          </div>
+        </div>
+
+        <!-- Campos SendGrid -->
+        <div id="campos-sendgrid" style="<%= cfg.email_provider === 'sendgrid' ? '' : 'display:none' %>">
+          <div class="form-group">
+            <label for="sendgrid_api_key" class="form-label">SendGrid API Key</label>
+            <input id="sendgrid_api_key" type="password" name="sendgrid_api_key" class="form-control" autocomplete="new-password" placeholder="<%= cfg.tem_sendgrid_key ? 'Deixe em branco para manter (' + cfg.sendgrid_key_mask + ')' : 'SG....' %>">
+            <% if (cfg.tem_sendgrid_key) { %>
+              <div class="integ-secret-hint"><i class="bi bi-lock-fill"></i> Chave salva: <%= cfg.sendgrid_key_mask %></div>
+            <% } %>
+          </div>
+          <div class="form-group">
+            <label for="email_from_sg" class="form-label">E-mail remetente verificado no SendGrid</label>
+            <input id="email_from_sg" type="email" name="email_from" class="form-control" value="<%= cfg.email_from %>" placeholder="contato@suaescola.com.br">
+          </div>
+        </div>
+
+        <div class="integ-actions">
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Salvar E-mail</button>
+        </div>
+      </form>
+
+      <div class="integ-test-bar">
+        <form action="/integracoes/email/testar" method="POST" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input type="email" name="email_teste" class="form-control" style="flex:1;min-width:200px" value="<%= usuario ? usuario.email : '' %>" placeholder="E-mail para receber o teste" required aria-label="E-mail de destino para teste">
+          <button type="submit" class="btn btn-secondary btn-sm"><i class="bi bi-send-check" aria-hidden="true"></i> Testar envio</button>
+        </form>
+        <% if (cfg.email_provider !== 'env') { %>
+        <form action="/integracoes/email/restaurar" method="POST" style="margin-top:10px">
+          <button type="submit" class="btn btn-outline-danger btn-sm" data-confirm="Voltar a usar as credenciais de e-mail padrão do servidor (.env)?">
+            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Restaurar padrão (.env)
+          </button>
+        </form>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARD 2: MERCADO PAGO -->
+  <div class="card">
+    <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <h5 style="margin:0"><i class="bi bi-credit-card-2-front-fill" style="color:#009ee3"></i> Conta do Mercado Pago</h5>
+      <% if (cfg.mp_ativo_custom) { %>
+        <span class="integ-status-pill integ-status-custom"><i class="bi bi-check-circle-fill"></i> Conta própria da escola</span>
+      <% } else { %>
+        <span class="integ-status-pill integ-status-env"><i class="bi bi-server"></i> Padrão do servidor (.env)</span>
+      <% } %>
+    </div>
+    <div class="card-body">
+      <div class="integ-help-box">
+        Define qual conta do Mercado Pago recebe os pagamentos de mensalidades via <strong>Pix</strong>, <strong>Boleto</strong> e <strong>Cartão</strong>.
+        Para obter suas credenciais, acesse <strong>mercadopago.com.br/developers/panel/app</strong> → <em>Credenciais de produção</em> (ou <em>de teste</em>).
+      </div>
+
+      <form action="/integracoes/mercadopago" method="POST">
+        <div class="form-group">
+          <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;color:var(--text-primary)">
+            <input type="checkbox" id="mp_ativo_custom" name="mp_ativo_custom" value="1" <%= cfg.mp_ativo_custom ? 'checked' : '' %>>
+            Usar conta personalizada do Mercado Pago (substitui a conta padrão de teste do servidor)
+          </label>
+        </div>
+
+        <div id="campos-mp" style="<%= cfg.mp_ativo_custom ? '' : 'opacity:0.65' %>">
+          <div class="form-group">
+            <label for="mp_public_key" class="form-label">Public Key</label>
+            <input id="mp_public_key" type="text" name="mp_public_key" class="form-control" value="<%= cfg.mp_public_key %>" placeholder="APP_USR-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+            <p class="form-text">Necessária para o checkout transparente de Cartão de Crédito.</p>
+          </div>
+
+          <div class="form-group">
+            <label for="mp_access_token" class="form-label">Access Token</label>
+            <input id="mp_access_token" type="password" name="mp_access_token" class="form-control" autocomplete="new-password" placeholder="<%= cfg.tem_mp_access_token ? 'Deixe em branco para manter (' + cfg.mp_access_token_mask + ')' : 'APP_USR-...' %>">
+            <% if (cfg.tem_mp_access_token) { %>
+              <div class="integ-secret-hint"><i class="bi bi-lock-fill"></i> Token salvo: <%= cfg.mp_access_token_mask %></div>
+            <% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="mp_webhook_secret" class="form-label">Assinatura Secreta do Webhook <span class="text-muted">(opcional)</span></label>
+            <input id="mp_webhook_secret" type="password" name="mp_webhook_secret" class="form-control" autocomplete="new-password" placeholder="<%= cfg.tem_mp_webhook_secret ? 'Deixe em branco para manter (' + cfg.mp_webhook_secret_mask + ')' : 'Chave secreta do webhook (opcional)' %>">
+            <% if (cfg.tem_mp_webhook_secret) { %>
+              <div class="integ-secret-hint"><i class="bi bi-lock-fill"></i> Assinatura salva: <%= cfg.mp_webhook_secret_mask %></div>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#64748b;margin-top:6px;cursor:pointer">
+                <input type="checkbox" name="limpar_webhook_secret" value="1"> Remover assinatura secreta salva
+              </label>
+            <% } %>
+          </div>
+
+          <div class="form-group">
+            <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:13.5px">
+              <input type="checkbox" name="mp_sandbox" value="1" <%= cfg.mp_sandbox ? 'checked' : '' %>>
+              Modo Sandbox (ativar apenas se as credenciais acima forem de teste)
+            </label>
+          </div>
+        </div>
+
+        <div class="integ-actions">
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Salvar Mercado Pago</button>
+        </div>
+      </form>
+
+      <div class="integ-test-bar" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <form action="/integracoes/mercadopago/testar" method="POST" style="margin:0">
+          <button type="submit" class="btn btn-secondary btn-sm"><i class="bi bi-plug" aria-hidden="true"></i> Testar conexão</button>
+        </form>
+        <% if (cfg.mp_ativo_custom) { %>
+        <form action="/integracoes/mercadopago/restaurar" method="POST" style="margin:0">
+          <button type="submit" class="btn btn-outline-danger btn-sm" data-confirm="Voltar a usar as credenciais do Mercado Pago padrão do servidor (.env)?">
+            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Restaurar padrão (.env)
+          </button>
+        </form>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  const selectProv = document.getElementById('email_provider');
+  const grupoNome = document.getElementById('grupo-email-remetente-nome');
+  const blocoSmtp = document.getElementById('campos-smtp');
+  const blocoResend = document.getElementById('campos-resend');
+  const blocoSg = document.getElementById('campos-sendgrid');
+  const inputFromSmtp = document.getElementById('email_from_smtp');
+  const inputFromSg = document.getElementById('email_from_sg');
+
+  function atualizarCamposEmail() {
+    if (!selectProv) return;
+    const v = selectProv.value;
+    if (grupoNome) grupoNome.style.display = v === 'env' ? 'none' : '';
+    if (blocoSmtp) blocoSmtp.style.display = v === 'smtp' ? '' : 'none';
+    if (blocoResend) blocoResend.style.display = v === 'resend' ? '' : 'none';
+    if (blocoSg) blocoSg.style.display = v === 'sendgrid' ? '' : 'none';
+    // Evita enviar dois inputs com mesmo name="email_from" simultaneamente
+    if (inputFromSmtp) inputFromSmtp.disabled = v !== 'smtp';
+    if (inputFromSg) inputFromSg.disabled = v !== 'sendgrid';
+  }
+
+  if (selectProv) {
+    selectProv.addEventListener('change', atualizarCamposEmail);
+    atualizarCamposEmail();
+  }
+
+  const btnGmail = document.getElementById('btn-preset-gmail');
+  if (btnGmail) {
+    btnGmail.addEventListener('click', function() {
+      const host = document.getElementById('email_host');
+      const port = document.getElementById('email_port');
+      const sec = document.getElementById('email_secure');
+      if (host) host.value = 'smtp.gmail.com';
+      if (port) port.value = '465';
+      if (sec) sec.checked = true;
+    });
+  }
+
+  const chkMp = document.getElementById('mp_ativo_custom');
+  const blocoMp = document.getElementById('campos-mp');
+  if (chkMp && blocoMp) {
+    chkMp.addEventListener('change', function() {
+      blocoMp.style.opacity = this.checked ? '1' : '0.65';
+    });
+  }
+})();
+</script>
+
+<%- include('../partials/footer') %>

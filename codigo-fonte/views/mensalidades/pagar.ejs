@@ -1,0 +1,139 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-wallet2" style="color:var(--primary)"></i> Pagar Mensalidade</h1>
+    <p class="text-muted fs-sm">Escolha a forma de pagamento</p>
+  </div>
+  <a href="<%= isAdmin ? '/mensalidades' : '/dashboard' %>" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+</div>
+
+
+<div class="grid grid-2 mb-4">
+  <!-- Dados da mensalidade -->
+  <div class="card">
+    <div class="card-header"><h5>Dados da Mensalidade</h5></div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="info-item"><label>Aluno</label><span style="font-weight:700"><%= mens.aluno_nome %></span></div>
+        <div class="info-item"><label>RA</label><span class="badge badge-secondary"><%= mens.aluno_ra %></span></div>
+        <div class="info-item"><label>Referência</label><span><strong><%= mesesNomes[mens.mes_referencia-1] %>/<%= mens.ano_referencia %></strong></span></div>
+        <div class="info-item"><label>Turma</label><span><%= mens.turma_nome %></span></div>
+        <div class="info-item"><label>Valor</label>
+          <% if(mens.estaVencido){ %>
+            <div>
+              <span style="font-size:22px;font-weight:800;color:#dc2626"><%= formatarMoeda(mens.valorTotal) %></span>
+              <small style="color:#94a3b8;text-decoration:line-through;margin-left:6px"><%= formatarMoeda(mens.valor) %></small>
+            </div>
+          <% } else { %>
+            <span style="font-size:22px;font-weight:800;color:var(--primary)"><%= formatarMoeda(mens.valor) %></span>
+          <% } %>
+        </div>
+        <div class="info-item"><label>Vencimento</label>
+          <span style="font-weight:600">
+            <%= formatarData(mens.vencimento) %>
+            <% if(mens.estaVencido){ %><span class="badge badge-danger" style="margin-left:4px">Vencido</span><% } %>
+          </span>
+        </div>
+      </div>
+
+      <% if (mens.estaVencido) { %>
+      <!-- Detalhamento de juros e multa -->
+      <div style="margin-top:16px;background:#fff7ed;border:1.5px solid #fed7aa;border-radius:12px;padding:14px;font-size:13px">
+        <div style="display:flex;align-items:center;gap:6px;font-weight:700;color:#9a3412;margin-bottom:8px">
+          <i class="bi bi-exclamation-triangle-fill" style="color:#ea580c"></i> Mensalidade Vencida - Encargos por Atraso
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:3px 0;color:#64748b">
+          <span>Valor Original:</span>
+          <strong><%= formatarMoeda(mens.valor) %></strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:3px 0;color:#dc2626">
+          <span>Multa por atraso (2%):</span>
+          <strong>+ <%= formatarMoeda(mens.valorMulta || 0) %></strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:3px 0;color:#dc2626">
+          <span>Juros de mora (<%= mens.diasAtraso || 0 %> dia<%= mens.diasAtraso === 1 ? '' : 's' %>):</span>
+          <strong>+ <%= formatarMoeda(mens.valorJuros || 0) %></strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0 0;border-top:1px dashed #fed7aa;font-size:15px;font-weight:800;color:#9a3412">
+          <span>Total a Pagar:</span>
+          <span><%= formatarMoeda(mens.valorTotal) %></span>
+        </div>
+      </div>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Métodos de pagamento -->
+  <div class="card">
+    <div class="card-header"><h5><i class="bi bi-wallet2"></i> Forma de Pagamento</h5></div>
+    <div class="card-body">
+      <p class="text-muted" style="margin-bottom:20px;font-size:13px">Selecione como deseja pagar esta mensalidade:</p>
+
+      <!-- CARTÃO via Mercado Pago (abre modal) -->
+      <button type="button" onclick="abrirCheckoutMP('<%= mens.id %>', 'cartao')" class="btn btn-lg" style="width:100%;background:linear-gradient(135deg,#009ee3,#007eb5);color:#fff;border:none;padding:16px;display:flex;align-items:center;gap:14px;border-radius:14px;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(0,158,227,.28);transition:all .2s;margin-bottom:12px;cursor:pointer" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+        <span style="font-size:24px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:8px;width:38px;height:38px"><i class="bi bi-credit-card-2-front" style="color:#009ee3;font-size:20px"></i></span>
+        <div style="text-align:left">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span>Pagar com Cartão (Crédito / Débito)</span>
+            <span style="background:rgba(255,255,255,.2);font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600">Mercado Pago</span>
+          </div>
+          <div style="font-size:12px;font-weight:400;opacity:.9">Até 12x no cartão · Aprovação imediata</div>
+        </div>
+        <i class="bi bi-chevron-right" style="margin-left:auto"></i>
+      </button>
+
+      <!-- PIX via Mercado Pago (abre modal) -->
+      <button type="button" onclick="abrirCheckoutMP('<%= mens.id %>', 'pix')" class="btn btn-lg" style="width:100%;background:linear-gradient(135deg,#00c48c,#00a878);color:#fff;border:none;padding:16px;display:flex;align-items:center;gap:14px;border-radius:14px;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(0,196,140,.25);transition:all .2s;margin-bottom:12px;cursor:pointer" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+        <span style="font-size:24px" aria-hidden="true"><i class="bi bi-qr-code"></i></span>
+        <div style="text-align:left">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span>Pagar via PIX</span>
+            <span style="background:rgba(255,255,255,.2);font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600">Mercado Pago</span>
+          </div>
+          <div style="font-size:12px;font-weight:400;opacity:.85">QR Code oficial · Aprovação instantânea</div>
+        </div>
+        <i class="bi bi-chevron-right" style="margin-left:auto"></i>
+      </button>
+
+      <!-- BOLETO via Mercado Pago (abre modal) -->
+      <button type="button" onclick="abrirCheckoutMP('<%= mens.id %>', 'boleto')" class="btn btn-lg" style="width:100%;background:linear-gradient(135deg,#475569,#334155);color:#fff;border:none;padding:16px;display:flex;align-items:center;gap:14px;border-radius:14px;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(71,85,105,.25);transition:all .2s;margin-bottom:12px;cursor:pointer" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+        <span style="font-size:24px" aria-hidden="true"><i class="bi bi-upc-scan"></i></span>
+        <div style="text-align:left">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span>Gerar Boleto Bancário</span>
+            <span style="background:rgba(255,255,255,.2);font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600">Mercado Pago</span>
+          </div>
+          <div style="font-size:12px;font-weight:400;opacity:.85">Pague em qualquer banco, lotérica ou app</div>
+        </div>
+        <i class="bi bi-chevron-right" style="margin-left:auto"></i>
+      </button>
+
+      <!-- DINHEIRO: apenas admin -->
+      <% if (isAdmin) { %>
+      <a href="/mensalidades/<%= mens.id %>/baixa-manual" class="btn btn-lg" style="width:100%;background:linear-gradient(135deg,#28a745,#1e7e34);color:#fff;border:none;padding:16px;display:flex;align-items:center;gap:14px;border-radius:14px;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(40,167,69,.25);transition:all .2s;text-decoration:none;margin-bottom:12px" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+        <span style="font-size:24px" aria-hidden="true"><i class="bi bi-cash-coin"></i></span>
+        <div style="text-align:left">
+          <div>Registrar Pagamento em Dinheiro</div>
+          <div style="font-size:12px;font-weight:400;opacity:.85">Baixa manual - exclusivo para administradores</div>
+        </div>
+        <i class="bi bi-chevron-right" style="margin-left:auto"></i>
+      </a>
+      <% } %>
+
+      <!-- Segurança -->
+      <div style="margin-top:16px;text-align:center;padding:12px;background:var(--primary-light);border-radius:10px">
+        <div style="display:flex;justify-content:center;gap:16px;align-items:center;font-size:12px;color:var(--text-muted)">
+          <span><i class="bi bi-shield-lock-fill" style="color:var(--success)"></i> SSL 256-bit</span>
+          <span><i class="bi bi-lock-fill" style="color:var(--success)"></i> Dados seguros</span>
+          <span><i class="bi bi-patch-check-fill" style="color:var(--success)"></i> Criptografado</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+

@@ -1,0 +1,88 @@
+<%- include('../partials/head', {title}) %>
+  <%- include('../partials/sidebar') %>
+    <%- include('../partials/navbar', {title}) %>
+
+      <div class="page-header">
+        <div>
+          <h1><i class="bi bi-<%= professor ? 'pencil' : 'person-plus' %>" style="color:var(--primary)"></i>
+            <%= professor ? 'Editar Professor' : 'Novo Professor' %>
+          </h1>
+          <% if (professor) { %>
+            <p class="text-muted fs-sm">Código: <%= professor.codigo %>
+            </p>
+            <% } %>
+        </div>
+        <a href="/professores" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+      </div>
+
+      <form action="/professores<%= professor ? '/' + professor.id + '?_method=PUT' : '' %>" method="POST">
+        <div class="card mb-3">
+          <div class="card-header">
+            <h5><i class="bi bi-person-vcard"></i> Dados Pessoais</h5>
+          </div>
+          <div class="card-body">
+            <div class="form-row form-row-3">
+              <div class="form-group"><label for="prof_codigo" class="form-label">Código</label><input id="prof_codigo" type="text" class="form-control"
+                  value="<%= codigo %>" readonly style="background:#f8fafc"></div>
+              <div class="form-group" style="grid-column:span 2"><label for="prof_nome" class="form-label">Nome Completo <span
+                    class="required" aria-hidden="true">*</span></label><input id="prof_nome" type="text" name="nome" class="form-control" required
+                  value="<%= professor ? professor.nome : '' %>"></div>
+            </div>
+            <div class="form-row form-row-3">
+              <div class="form-group"><label for="prof_cpf" class="form-label">CPF</label><input id="prof_cpf" type="text" name="cpf"
+                  class="form-control" data-mask="cpf" value="<%= professor ? (professor.cpf||'') : '' %>"></div>
+              <div class="form-group"><label for="prof_rg" class="form-label">RG</label><input id="prof_rg" type="text" name="rg"
+                  class="form-control" value="<%= professor ? (professor.rg||'') : '' %>"></div>
+              <div class="form-group"><label for="prof_nasc" class="form-label">Data Nasc.</label><input id="prof_nasc" type="date"
+                  name="data_nascimento" class="form-control"
+                  value="<%= professor && professor.data_nascimento ? formatarDataISO(professor.data_nascimento) : '' %>">
+              </div>
+            </div>
+            <div class="form-row form-row-2">
+              <div class="form-group"><label for="prof_email" class="form-label">E-mail</label><input id="prof_email" type="email" name="email"
+                  class="form-control" value="<%= professor ? (professor.email||'') : '' %>"></div>
+              <div class="form-group"><label for="prof_telefone" class="form-label">Telefone</label><input id="prof_telefone" type="text" name="telefone"
+                  class="form-control" data-mask="telefone" value="<%= professor ? (professor.telefone||'') : '' %>">
+              </div>
+            </div>
+            <div class="form-group"><label for="prof_espec" class="form-label">Especialidades Musicais</label><input id="prof_espec" type="text"
+                name="especialidades" class="form-control"
+                value="<%= professor ? (professor.especialidades||'') : '' %>"
+                placeholder="Ex: Violão, Guitarra, Teoria Musical"></div>
+            <div class="form-row form-row-2">
+              <div class="form-group"><label for="prof_status" class="form-label">Status</label><select id="prof_status" name="status" class="form-select">
+                  <option value="ativo" <%=!professor||professor.status==='ativo' ?'selected':'' %>>Ativo</option>
+                  <option value="inativo" <%=professor&&professor.status==='inativo' ?'selected':'' %>>Inativo</option>
+                </select></div>
+            </div>
+            <div class="form-group"><label for="prof_obs" class="form-label">Observações</label><textarea id="prof_obs" name="observacoes"
+                class="form-control" rows="2"><%= professor ? (professor.observacoes||'') : '' %></textarea></div>
+          </div>
+        </div>
+
+        <!-- Cursos vinculados -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5><i class="bi bi-music-note-list"></i> Cursos que Ministra</h5>
+          </div>
+          <div class="card-body">
+            <div style="display:flex;flex-wrap:wrap;gap:12px">
+              <% cursos.forEach(c=> { %>
+                <label class="form-check"
+                  style="cursor:pointer;padding:8px 14px;border:1px solid var(--border);border-radius:8px;color:#000000;background:<%= cursosSelecionados.includes(c.id)?'var(--primary-light)':'' %>">
+                  <input type="checkbox" class="form-check-input" name="curso_ids" value="<%= c.id %>"
+                    <%=cursosSelecionados.includes(c.id) ? 'checked' : '' %>>
+                  <%= c.nome %>
+                </label>
+                <% }) %>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px">
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Salvar</button>
+          <a href="/professores" class="btn btn-secondary">Cancelar</a>
+        </div>
+      </form>
+
+      <%- include('../partials/footer') %>

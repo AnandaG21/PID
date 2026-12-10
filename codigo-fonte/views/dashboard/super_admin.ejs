@@ -1,0 +1,171 @@
+<%- include('../partials/head', {title}) %>
+  <%- include('../partials/sidebar') %>
+    <%- include('../partials/navbar', {title}) %>
+
+      <style>
+        .super-integ-card {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 18px;
+          flex-wrap: wrap;
+          padding: 20px 24px;
+          border-radius: 16px;
+          border: 1.5px solid var(--border);
+          background: #ffffff;
+          box-shadow: var(--shadow-sm);
+          margin-bottom: 24px;
+        }
+
+        .super-integ-card.ativo {
+          border-color: #22c55e;
+          background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+        }
+
+        .super-integ-card.inativo {
+          border-color: #f59e0b;
+          background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);
+        }
+
+        .super-integ-title {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          flex-wrap: wrap;
+          margin-bottom: 6px;
+        }
+
+        .super-integ-title h5 {
+          margin: 0;
+          font-weight: 800;
+          color: var(--text-primary);
+          font-size: 16px;
+        }
+
+        .super-integ-desc {
+          margin: 0;
+          font-size: 13.5px;
+          color: var(--text-secondary);
+          max-width: 680px;
+          line-height: 1.55;
+        }
+      </style>
+
+      <div class="page-header mb-4">
+        <div>
+          <h1 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span><i class="bi bi-shield-fill-check" style="color:var(--primary)"></i> Painel do Adm Superior</span>
+            <span class="badge badge-warning" style="font-size:12px"></span>
+          </h1>
+          <p class="text-muted fs-sm">Gerencie os usuários do sistema e controle a liberação da página de integrações
+            para o administrador da escola.</p>
+        </div>
+        <a href="/usuarios/novo" class="btn btn-primary">
+          <i class="bi bi-person-plus" aria-hidden="true"></i> Novo Usuário
+        </a>
+      </div>
+
+      <!-- Controle da página de Integrações (sem acesso às contas da escola) -->
+      <section class="super-integ-card <%= permitirAdminIntegracoes ? 'ativo' : 'inativo' %>"
+        aria-label="Liberação da página de Integrações">
+        <div>
+          <div class="super-integ-title">
+            <h5><i class="bi bi-plug-fill" style="color:var(--primary)" aria-hidden="true"></i> Página de Integrações
+            </h5>
+            <% if (permitirAdminIntegracoes) { %>
+              <span class="badge badge-success">Habilitada para o Admin</span>
+              <% } else { %>
+                <% } %>
+          </div>
+          <p class="super-integ-desc">
+            <% if (permitirAdminIntegracoes) { %>
+              O Administrador da escola consegue acessar a tela <strong>Integrações</strong> para cadastrar as contas
+              próprias de E-mail (recuperação de senha) e Mercado Pago.
+              <% } else { %>
+                Habilite quando quiser liberar para a escola configurar suas próprias contas de E-mail e Mercado Pago.
+                <% } %>
+          </p>
+        </div>
+        <form action="/integracoes/permissao" method="POST" style="margin:0">
+          <input type="hidden" name="permitir_admin_integracoes" value="<%= permitirAdminIntegracoes ? '0' : '1' %>">
+          <button type="submit" class="btn <%= permitirAdminIntegracoes ? 'btn-danger' : 'btn-success' %>">
+            <i class="bi <%= permitirAdminIntegracoes ? 'bi-lock-fill' : 'bi-unlock-fill' %>" aria-hidden="true"></i>
+            <%= permitirAdminIntegracoes ? 'Desabilitar Página de Integrações' : 'Habilitar Página de Integrações' %>
+          </button>
+        </form>
+      </section>
+
+      <!-- Usuários do Sistema -->
+      <div class="card">
+        <div class="card-header"
+          style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <h5 style="margin:0"><i class="bi bi-person-gear" style="color:var(--primary)" aria-hidden="true"></i>
+            Usuários do Sistema (<%= usuarios.length %>)</h5>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="table-responsive">
+            <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
+              <thead>
+                <tr style="background:#e6f4ea !important">
+                  <th scope="col"
+                    style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">
+                    Nome</th>
+                  <th scope="col"
+                    style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">
+                    E-mail</th>
+                  <th scope="col"
+                    style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">
+                    Perfil</th>
+                  <th scope="col"
+                    style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">
+                    Ativo</th>
+                  <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center">Ações
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <% const pCores={ super_admin: 'badge-warning' , admin: 'badge-danger' , professor: 'badge-info' ,
+                  aluno: 'badge-success' , responsavel: 'badge-secondary' }; %>
+                  <% const pLabels={ super_admin: 'Adm Superior' , admin: 'Administrador' , professor: 'Professor' ,
+                    aluno: 'Aluno' , responsavel: 'Responsável' }; %>
+                  <% const usuariosOrdenados = [...usuarios].sort((a, b) => (a.perfil === 'super_admin' ? 0 : 1) - (b.perfil === 'super_admin' ? 0 : 1)); %>
+                    <% usuariosOrdenados.forEach(u=> { %>
+                      <tr>
+                        <td style="text-align:center;border-right:1px solid var(--border);font-weight:600">
+                          <%= u.nome %>
+                        </td>
+                        <td style="text-align:center;border-right:1px solid var(--border)" class="text-muted">
+                          <%= u.email %>
+                        </td>
+                        <td style="text-align:center;border-right:1px solid var(--border)">
+                          <span class="badge <%= pCores[u.perfil] || 'badge-secondary' %>">
+                            <%= pLabels[u.perfil] || u.perfil %>
+                          </span>
+                        </td>
+                        <td style="text-align:center;border-right:1px solid var(--border)">
+                          <% if (u.ativo) { %><span class="badge badge-success">Sim</span>
+                            <% } else { %><span class="badge badge-danger">Não</span>
+                              <% } %>
+                        </td>
+                        <td class="actions" style="text-align:center">
+                          <a href="/usuarios/<%= u.id %>/editar" class="btn btn-secondary btn-sm btn-icon"
+                            aria-label="Editar <%= u.nome %>" title="Editar"><i class="bi bi-pencil"
+                              aria-hidden="true"></i></a>
+                          <% if (u.id !==usuario.id) { %>
+                            <form action="/usuarios/<%= u.id %>?_method=DELETE" method="POST"
+                              style="margin:0;display:inline">
+                              <button type="submit" class="btn btn-outline-danger btn-sm btn-icon"
+                                data-confirm="Excluir usuário?" aria-label="Excluir <%= u.nome %>" title="Excluir"><i
+                                  class="bi bi-trash" aria-hidden="true"></i></button>
+                            </form>
+                            <% } %>
+                        </td>
+                      </tr>
+                      <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <%- include('../partials/footer') %>

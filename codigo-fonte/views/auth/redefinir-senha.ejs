@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --verde-escuro: #174d48;
+      --verde-medio: #1fa89b;
+      --verde-claro: #38bfae;
+      --laranja: #ef7434;
+      --laranja-escuro: #d95f22;
+      --branco: #ffffff;
+      --fundo-pagina: #113d39;
+      --texto-escuro: #174d48;
+      --texto-suave: #62827e;
+      --input-fundo: #f2f7f6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #1b5b55 0%, var(--fundo-pagina) 100%);
+      font-family: 'Poppins', sans-serif;
+      padding: clamp(16px, 3vw, 40px);
+    }
+
+    .login-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 1100px;
+      min-height: 620px;
+      background: linear-gradient(135deg, var(--verde-medio) 0%, var(--verde-claro) 45%, var(--laranja) 100%);
+      border-radius: 40px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.35);
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      overflow: hidden;
+    }
+
+    .shape { position: absolute; border-radius: 32px; background: rgba(255,255,255,0.14); backdrop-filter: blur(8px); pointer-events: none; }
+    .shape-1 { width: 170px; height: 170px; top: 8%; left: 6%; }
+    .shape-2 { width: 220px; height: 220px; bottom: 4%; left: 14%; }
+    .shape-3 { width: 130px; height: 130px; bottom: 26%; left: 34%; }
+
+    .left-panel {
+      position: relative;
+      padding: clamp(40px, 5vw, 70px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: var(--branco);
+      z-index: 2;
+    }
+
+    .icon-box { width: 100%; display: flex; justify-content: flex-start; margin-top: 5px; }
+    .logo-container {
+      background: rgba(255,255,255,0.22);
+      backdrop-filter: blur(12px);
+      padding: 16px 24px;
+      border-radius: 24px;
+      border: 1px solid rgba(255,255,255,0.3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+    }
+    .logo-container .logo-img { max-width: 160px; max-height: 80px; object-fit: contain; }
+
+    .welcome-text { margin-bottom: 20px; }
+    .welcome-text h1 { font-size: clamp(28px, 3.5vw, 44px); font-weight: 800; color: var(--branco); line-height: 1.15; margin-bottom: 14px; text-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    .welcome-text p { font-size: 15px; color: rgba(255,255,255,0.95); font-weight: 400; line-height: 1.6; max-width: 440px; }
+
+    .tip-box {
+      background: rgba(255,255,255,0.15);
+      border-radius: 20px;
+      padding: 20px 24px;
+      border: 1px solid rgba(255,255,255,0.25);
+      margin-top: 24px;
+    }
+    .tip-box p { font-size: 13.5px; color: rgba(255,255,255,0.9); line-height: 1.6; }
+    .tip-box ul { margin-top: 10px; padding-left: 18px; }
+    .tip-box ul li { font-size: 13px; color: rgba(255,255,255,0.85); margin-bottom: 6px; line-height: 1.4; }
+
+    .right-panel {
+      position: relative;
+      background: var(--branco);
+      border-radius: 36px;
+      margin: 14px;
+      padding: clamp(36px, 5vw, 60px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      z-index: 3;
+      box-shadow: -10px 0 40px rgba(0,0,0,0.06);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--texto-suave);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      margin-bottom: 28px;
+      transition: all 0.2s ease;
+    }
+    .back-link:hover { color: var(--laranja); transform: translateX(-3px); }
+
+    .form-header { text-align: center; margin-bottom: 28px; }
+    .form-icon { width: 60px; height: 60px; border-radius: 18px; background: linear-gradient(135deg, var(--laranja), #ff8b4d); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; box-shadow: 0 8px 20px rgba(239,116,52,0.3); }
+    .form-icon i { font-size: 26px; color: #fff; }
+    .form-header h2 { font-size: 28px; font-weight: 800; color: var(--texto-escuro); margin-bottom: 6px; }
+    .form-header p { font-size: 13.5px; color: var(--texto-suave); }
+
+    .email-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--input-fundo);
+      padding: 10px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      color: var(--texto-suave);
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .email-badge i { color: var(--verde-medio); }
+
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--texto-escuro); margin-bottom: 7px; padding-left: 4px; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-wrap i.field-icon { position: absolute; left: 20px; color: var(--verde-medio); font-size: 18px; }
+
+    input {
+      width: 100%;
+      padding: 15px 48px 15px 52px;
+      border: 1.5px solid transparent;
+      background: var(--input-fundo);
+      border-radius: 30px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--texto-escuro);
+      outline: none;
+      transition: all 0.25s ease;
+    }
+    input::placeholder { color: #92aca7; font-weight: 400; }
+    input:focus { background: #fff; border-color: var(--verde-medio); box-shadow: 0 0 0 4px rgba(31,168,155,0.15); }
+
+    .toggle-password {
+      position: absolute;
+      right: 18px;
+      background: none;
+      border: none;
+      color: #92aca7;
+      cursor: pointer;
+      font-size: 18px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s;
+    }
+    .toggle-password:hover { color: var(--verde-medio); }
+    .toggle-password i { position: static; color: inherit; font-size: 18px; }
+
+    .hint { font-size: 11.5px; color: var(--texto-suave); padding-left: 4px; margin-top: 6px; }
+
+    .btn-submit {
+      width: 100%;
+      margin-top: 8px;
+      padding: 16px;
+      border: none;
+      border-radius: 30px;
+      background: linear-gradient(90deg, var(--laranja) 0%, #ff8b4d 100%);
+      color: var(--branco);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(239,116,52,0.35);
+      transition: all 0.3s ease;
+    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 15px 30px rgba(239,116,52,0.45); background: linear-gradient(90deg, var(--laranja-escuro) 0%, var(--laranja) 100%); }
+    .btn-submit:active { transform: translateY(0); }
+
+    .alert {
+      margin-bottom: 20px;
+      padding: 12px 18px;
+      border-radius: 20px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .alert-error { color: #c93b18; background: #fff0ec; border: 1px solid #ffd8cc; }
+
+    @media (max-width: 900px) {
+      .login-wrapper { grid-template-columns: 1fr; max-width: 520px; border-radius: 32px; }
+      .left-panel { padding: 40px 30px 28px; text-align: center; align-items: center; }
+      .icon-box { justify-content: center; }
+      .right-panel { border-radius: 28px; margin: 10px; padding: 36px 24px; }
+      .shape { display: none; }
+      .tip-box { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="login-wrapper">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+
+    <section class="left-panel">
+      <div class="icon-box">
+        <div class="logo-container">
+          <img src="<%= (typeof site !== 'undefined' && site.logo_url) || '/assets/img/Escola Musical.png' %>" class="logo-img" alt="Logo <%= (typeof site !== 'undefined' && site.nome_escola) || 'SEM - Escola de Música' %>">
+        </div>
+      </div>
+      <div class="welcome-text">
+        <h1>Crie sua Nova Senha</h1>
+        <p>Escolha uma senha forte para proteger sua conta no sistema.</p>
+        <div class="tip-box">
+          <p><strong>Dicas para uma senha segura:</strong></p>
+          <ul>
+            <li>Use pelo menos 6 caracteres</li>
+            <li>Combine letras maiúsculas e minúsculas</li>
+            <li>Inclua números e símbolos</li>
+            <li>Evite sequências previsíveis</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="right-panel">
+      <a class="back-link" href="/login">
+        <i class="bi bi-arrow-left"></i> Cancelar e ir para o login
+      </a>
+
+      <div class="form-header">
+        <div class="form-icon"><i class="bi bi-shield-lock"></i></div>
+        <h2>Redefinir Senha</h2>
+        <p>Crie uma nova senha para sua conta.</p>
+      </div>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-error" role="alert">
+          <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+          <span><%= error %></span>
+        </div>
+      <% } %>
+
+      <div class="email-badge">
+        <i class="bi bi-envelope-check"></i>
+        <span><%= email %></span>
+      </div>
+
+      <form id="form-redefinir-senha" action="/redefinir-senha" method="POST">
+        <% if (typeof token !== 'undefined' && token) { %>
+          <input type="hidden" name="token" value="<%= token %>">
+        <% } %>
+        <input type="hidden" name="email" value="<%= email %>">
+
+        <div class="field">
+          <label for="nova_senha">Nova senha</label>
+          <div class="input-wrap">
+            <i class="bi bi-lock field-icon" aria-hidden="true"></i>
+            <input id="nova_senha" type="password" name="nova_senha" placeholder="Mínimo 6 caracteres" autocomplete="new-password" minlength="6" required>
+            <button type="button" class="toggle-password" data-target="nova_senha" aria-label="Mostrar senha" aria-pressed="false">
+              <i class="bi bi-eye" aria-hidden="true"></i>
+            </button>
+          </div>
+          <p class="hint">Use pelo menos 6 caracteres.</p>
+        </div>
+
+        <div class="field">
+          <label for="confirmar_senha">Confirme a nova senha</label>
+          <div class="input-wrap">
+            <i class="bi bi-lock-fill field-icon" aria-hidden="true"></i>
+            <input id="confirmar_senha" type="password" name="confirmar_senha" placeholder="Repita a nova senha" autocomplete="new-password" minlength="6" required>
+            <button type="button" class="toggle-password" data-target="confirmar_senha" aria-label="Mostrar confirmação" aria-pressed="false">
+              <i class="bi bi-eye" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit">
+          <i class="bi bi-check-circle"></i>
+          <span>Salvar Nova Senha</span>
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    document.querySelectorAll('.toggle-password').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.target;
+        const input = document.getElementById(targetId);
+        const icon = btn.querySelector('i');
+        if (input.type === 'password') {
+          input.type = 'text';
+          icon.classList.replace('bi-eye', 'bi-eye-slash');
+          btn.setAttribute('aria-pressed', 'true');
+        } else {
+          input.type = 'password';
+          icon.classList.replace('bi-eye-slash', 'bi-eye');
+          btn.setAttribute('aria-pressed', 'false');
+        }
+      });
+    });
+
+    const formRedefinir = document.getElementById('form-redefinir-senha');
+    if (formRedefinir) {
+      formRedefinir.addEventListener('submit', function() {
+        const btn = this.querySelector('button[type="submit"]');
+        if (btn && !btn.disabled) {
+          btn.disabled = true;
+          btn.style.opacity = '0.75';
+          btn.style.cursor = 'wait';
+          const span = btn.querySelector('span');
+          if (span) span.textContent = 'Salvando...';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

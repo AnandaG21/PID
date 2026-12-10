@@ -1,0 +1,43 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+<div class="page-header">
+  <div><h1><i class="bi bi-person-gear" style="color:var(--primary)"></i> Usuários do Sistema</h1></div>
+  <a href="/usuarios/novo" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Novo Usuário</a>
+</div>
+<div class="card"><div class="card-body" style="padding:0">
+  <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
+    <thead>
+      <tr style="background:#e6f4ea !important">
+        <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Nome</th>
+        <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">E-mail</th>
+        <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Perfil</th>
+        <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Ativo</th>
+        <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center">Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% usuarios.forEach(u=>{ %>
+      <tr>
+        <td style="text-align:center;border-right:1px solid var(--border);font-weight:600"><%= u.nome %></td>
+        <td style="text-align:center;border-right:1px solid var(--border)" class="text-muted"><%= u.email %></td>
+        <td style="text-align:center;border-right:1px solid var(--border)">
+          <% const pCores = { super_admin: 'badge-warning', admin: 'badge-danger', professor: 'badge-info', aluno: 'badge-success', responsavel: 'badge-secondary' }; %>
+          <% const pLabels = { super_admin: 'Adm Superior', admin: 'Administrador', professor: 'Professor', aluno: 'Aluno', responsavel: 'Responsável' }; %>
+          <span class="badge <%= pCores[u.perfil]||'badge-secondary' %>"><%= pLabels[u.perfil] || u.perfil %></span>
+        </td>
+        <td style="text-align:center;border-right:1px solid var(--border)"><% if(u.ativo){ %><span class="badge badge-success">Sim</span><% }else{ %><span class="badge badge-danger">Não</span><% } %></td>
+        <td class="actions" style="text-align:center">
+          <a href="/usuarios/<%= u.id %>/editar" class="btn btn-secondary btn-sm btn-icon" aria-label="Editar <%= u.nome %>" title="Editar"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+          <% if (u.id !== usuario.id) { %>
+          <form action="/usuarios/<%= u.id %>?_method=DELETE" method="POST" style="margin:0;display:inline">
+            <button type="submit" class="btn btn-outline-danger btn-sm btn-icon" data-confirm="Excluir usuário?" aria-label="Excluir <%= u.nome %>" title="Excluir"><i class="bi bi-trash" aria-hidden="true"></i></button>
+          </form>
+          <% } %>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div></div>
+<%- include('../partials/footer') %>

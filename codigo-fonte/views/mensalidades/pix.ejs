@@ -1,0 +1,238 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<%
+  const valorFinal = Number(parseFloat(mens.valorTotal || mens.valor || 0).toFixed(2));
+  const refTexto = `${mesesNomes[mens.mes_referencia - 1]}/${mens.ano_referencia}`;
+%>
+
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-qr-code" aria-hidden="true" style="color:#00a878"></i> Pagar via Pix</h1>
+    <p class="text-muted fs-sm">Checkout transparente oficial do Mercado Pago · Aprovação instantânea</p>
+  </div>
+  <a href="<%= voltarUrl %>" class="btn btn-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar</a>
+</div>
+
+<div class="grid grid-2">
+  <!-- Esquerda: Resumo da mensalidade (mesmo padrão da tela de Cartão) -->
+  <div class="card">
+    <div class="card-header"><h5><i class="bi bi-receipt" aria-hidden="true"></i> Resumo da Mensalidade</h5></div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="info-item"><label>Aluno</label><span style="font-weight:700"><%= mens.aluno_nome %></span></div>
+        <div class="info-item"><label>Referência</label><span><strong><%= refTexto %></strong></span></div>
+        <div class="info-item"><label>Curso</label><span><%= mens.curso_nome %></span></div>
+        <div class="info-item"><label>Turma</label><span><%= mens.turma_nome %></span></div>
+        <div class="info-item"><label>Vencimento</label><span><%= formatarData(mens.vencimento) %></span></div>
+      </div>
+
+      <% if (mens.estaVencido) { %>
+      <div style="margin-top:16px;background:#fff7ed;border:1.5px solid #fed7aa;border-radius:12px;padding:14px;font-size:13px">
+        <div style="font-weight:700;color:#9a3412;margin-bottom:6px">
+          <i class="bi bi-exclamation-triangle-fill" aria-hidden="true" style="color:#ea580c"></i> Encargos por atraso (<%= mens.diasAtraso %> dia<%= mens.diasAtraso === 1 ? '' : 's' %>)
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:2px 0;color:#64748b">
+          <span>Valor original:</span><strong><%= formatarMoeda(mens.valor) %></strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:2px 0;color:#dc2626">
+          <span>Multa (2%):</span><strong>+ <%= formatarMoeda(mens.valorMulta || 0) %></strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:2px 0;color:#dc2626">
+          <span>Juros de mora:</span><strong>+ <%= formatarMoeda(mens.valorJuros || 0) %></strong>
+        </div>
+      </div>
+      <% } %>
+
+      <div style="background:linear-gradient(135deg,#00c48c,#00a878);border-radius:14px;padding:20px;text-align:center;margin:20px 0;color:#fff">
+        <div style="font-size:13px;opacity:.92;margin-bottom:4px">Total a pagar</div>
+        <div style="font-size:34px;font-weight:900;letter-spacing:-1px"><%= formatarMoeda(valorFinal) %></div>
+        <div style="font-size:12px;opacity:.88;margin-top:6px">Aprovação instantânea · Pague pelo app de qualquer banco</div>
+      </div>
+
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;font-size:12.5px;color:#475569;text-align:center">
+        <div style="margin-bottom:<%= ticketUrl ? '10px' : '0' %>">
+          <i class="bi bi-shield-lock-fill" aria-hidden="true" style="color:#059669"></i>
+          Cobrança oficial gerada pelo <strong>Mercado Pago</strong>. Você pode pagar com qualquer banco ou carteira digital.
+        </div>
+        <% if (ticketUrl) { %>
+        <a href="<%= ticketUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="width:100%">
+          <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Prefere abrir no site do Mercado Pago?
+        </a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Direita: QR Code + Pix Copia e Cola oficiais -->
+  <div class="card">
+    <div class="card-header" style="display:flex;align-items:center;justify-content:space-between">
+      <h5 style="margin:0"><i class="bi bi-qr-code" aria-hidden="true"></i> QR Code Pix</h5>
+      <span class="badge" style="background:#009ee3;color:#fff;font-size:11px"><i class="bi bi-shield-check" aria-hidden="true"></i> Mercado Pago</span>
+    </div>
+    <div class="card-body">
+      <div id="mp-pix-feedback" role="status" aria-live="polite" style="display:none;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;font-weight:600"></div>
+
+      <div style="text-align:center">
+        <p style="font-size:13.5px;color:#334155;margin:0 0 4px">Escaneie o QR Code com o aplicativo do seu banco</p>
+        <% if (expiraTexto) { %>
+          <p style="font-size:12px;color:#64748b;margin:0 0 16px"><i class="bi bi-clock" aria-hidden="true"></i> Válido até <strong><%= expiraTexto %></strong></p>
+        <% } else { %>
+          <p style="font-size:12px;color:#64748b;margin:0 0 16px"><i class="bi bi-clock" aria-hidden="true"></i> Válido por até <strong>24 horas</strong></p>
+        <% } %>
+
+        <% if (qrCodeBase64) { %>
+          <div style="display:inline-block;padding:14px;background:#ffffff;border:2px solid #e2e8f0;border-radius:16px;box-shadow:0 4px 16px rgba(15,23,42,0.06);margin-bottom:20px">
+            <img src="data:image/png;base64,<%= qrCodeBase64 %>" alt="QR Code Pix oficial do Mercado Pago no valor de <%= formatarMoeda(valorFinal) %>" style="width:220px;height:220px;display:block">
+          </div>
+        <% } else if (ticketUrl) { %>
+          <div style="padding:24px;background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:14px;margin-bottom:20px">
+            <p style="font-size:13px;color:#475569;margin:0 0 12px">A imagem do QR Code está disponível na página oficial do Mercado Pago.</p>
+            <a href="<%= ticketUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Abrir QR Code no Mercado Pago
+            </a>
+          </div>
+        <% } %>
+      </div>
+
+      <% if (codigoPix) { %>
+      <div class="form-group" style="margin-bottom:18px">
+        <label for="codigo-pix" class="form-label" style="font-size:12.5px;font-weight:700;color:#1e293b">
+          Pix Copia e Cola
+        </label>
+        <div style="display:flex;gap:8px;align-items:stretch">
+          <input type="text" id="codigo-pix" readonly class="form-control" value="<%= codigoPix %>" style="font-family:monospace;font-size:12px;background:#f8fafc;color:#0f172a" onclick="this.select()">
+          <button type="button" id="btn-copiar-pix" onclick="copiarCodigoPix()" class="btn" style="background:#00a878;color:#fff;font-weight:700;flex-shrink:0;display:inline-flex;align-items:center;gap:6px;padding:0 16px;white-space:nowrap">
+            <i class="bi bi-clipboard" id="ico-copiar-pix" aria-hidden="true"></i>
+            <span id="txt-copiar-pix">Copiar</span>
+          </button>
+        </div>
+        <div id="msg-copia-pix" role="status" aria-live="polite" style="display:none;color:#059669;font-size:12px;font-weight:600;margin-top:6px">
+          <i class="bi bi-check-circle-fill" aria-hidden="true"></i> Código Pix copiado! Cole na opção "Pix Copia e Cola" do seu banco.
+        </div>
+      </div>
+      <% } %>
+
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;font-size:12px;color:#475569;margin-bottom:16px">
+        <div style="font-weight:700;color:#1e293b;margin-bottom:6px">Como pagar:</div>
+        <ol style="margin:0;padding-left:18px;line-height:1.65">
+          <li>Abra o aplicativo do seu banco e acesse a área <strong>Pix</strong>.</li>
+          <li>Escolha <strong>Ler QR Code</strong> ou <strong>Pix Copia e Cola</strong>.</li>
+          <li>Confira o valor (<strong><%= formatarMoeda(valorFinal) %></strong>) e confirme o pagamento.</li>
+        </ol>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;border-top:1px solid #e2e8f0">
+        <span id="pix-status-live" style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:#475569">
+          <span style="width:14px;height:14px;border:2px solid #cbd5e1;border-top-color:#00a878;border-radius:50%;animation:mpSpin 0.8s linear infinite;display:inline-block" aria-hidden="true"></span>
+          Aguardando confirmação automática...
+        </span>
+        <button type="button" id="btn-verificar-pix" onclick="verificarPixAgora(true)" class="btn btn-secondary btn-sm">
+          <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Já paguei, verificar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function copiarCodigoPix() {
+  const input = document.getElementById('codigo-pix');
+  const msg = document.getElementById('msg-copia-pix');
+  const ico = document.getElementById('ico-copiar-pix');
+  const txt = document.getElementById('txt-copiar-pix');
+  if (!input) return;
+
+  const sinalizarCopia = () => {
+    if (msg) msg.style.display = 'block';
+    if (ico) ico.className = 'bi bi-check2';
+    if (txt) txt.textContent = 'Copiado!';
+    setTimeout(() => {
+      if (ico) ico.className = 'bi bi-clipboard';
+      if (txt) txt.textContent = 'Copiar';
+    }, 3000);
+  };
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(input.value).then(sinalizarCopia).catch(() => {
+      input.select();
+      document.execCommand('copy');
+      sinalizarCopia();
+    });
+  } else {
+    input.select();
+    document.execCommand('copy');
+    sinalizarCopia();
+  }
+}
+
+let pixChecando = false;
+let pixConfirmado = false;
+const pixInicio = Date.now();
+const pixVoltarUrl = <%- JSON.stringify(voltarUrl).replace(/</g, '\\u003c') %>;
+
+function mostrarFeedbackPix(tipo, texto) {
+  const el = document.getElementById('mp-pix-feedback');
+  if (!el) return;
+  const estilos = {
+    sucesso: 'background:#ecfdf5;border:1.5px solid #6ee7b7;color:#065f46;',
+    aviso: 'background:#fffbeb;border:1.5px solid #fde68a;color:#92400e;',
+    erro: 'background:#fef2f2;border:1.5px solid #fecaca;color:#991b1b;'
+  };
+  el.style.cssText = 'display:block;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;font-weight:600;' + (estilos[tipo] || estilos.aviso);
+  el.textContent = texto;
+}
+
+async function verificarPixAgora(manual = false) {
+  if (pixConfirmado || pixChecando) return;
+  if (!manual && (document.visibilityState === 'hidden' || Date.now() - pixInicio > 15 * 60 * 1000)) return;
+
+  const btn = document.getElementById('btn-verificar-pix');
+  pixChecando = true;
+  if (manual && btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="bi bi-hourglass-split" aria-hidden="true"></i> Verificando...';
+  }
+
+  try {
+    const res = await fetch('/mensalidades/<%= mens.id %>/verificar-status', {
+      headers: { 'Accept': 'application/json' }
+    });
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    if (res.redirected || !ct.includes('application/json')) {
+      if (manual) window.location.href = res.url || '/';
+      return;
+    }
+    const data = await res.json();
+    if (data.pago) {
+      pixConfirmado = true;
+      clearInterval(pixTimer);
+      const live = document.getElementById('pix-status-live');
+      if (live) live.innerHTML = '<i class="bi bi-check-circle-fill" style="color:#059669" aria-hidden="true"></i> <strong style="color:#059669">Pagamento confirmado!</strong>';
+      mostrarFeedbackPix('sucesso', 'Pagamento Pix confirmado pelo Mercado Pago! Redirecionando...');
+      setTimeout(() => { window.location.href = data.redirect || pixVoltarUrl; }, 1400);
+      return;
+    }
+    if (manual) {
+      mostrarFeedbackPix('aviso', '⏳ Pagamento ainda não identificado pelo Mercado Pago. Se você acabou de pagar, aguarde alguns segundos.');
+    }
+  } catch {
+    if (manual) mostrarFeedbackPix('erro', 'Erro de conexão ao consultar status. Tente novamente.');
+  } finally {
+    pixChecando = false;
+    if (manual && btn && !pixConfirmado) {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Já paguei, verificar';
+    }
+  }
+}
+
+const pixTimer = setInterval(() => verificarPixAgora(false), 6000);
+window.addEventListener('focus', () => verificarPixAgora(false));
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') verificarPixAgora(false);
+});
+</script>
+
+<%- include('../partials/footer') %>

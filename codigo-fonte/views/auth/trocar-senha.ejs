@@ -1,0 +1,233 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-shield-lock" style="color:var(--primary)"></i> Trocar Senha</h1>
+    <p class="text-muted fs-sm">Atualize sua senha de acesso ao sistema</p>
+  </div>
+  <a href="/dashboard" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+</div>
+
+<div class="grid grid-2 mb-4" style="align-items:start">
+  <!-- Card com o formulário -->
+  <div class="card">
+    <div class="card-header">
+      <h5><i class="bi bi-key"></i> Formulário de Alteração</h5>
+    </div>
+    <div class="card-body">
+      <form action="/trocar-senha" method="POST" id="formTrocarSenha">
+        <!-- Senha atual -->
+        <div class="form-group mb-3">
+          <label class="form-label" for="senha_atual">Senha Atual <span class="text-danger">*</span></label>
+          <div style="position:relative">
+            <input 
+              id="senha_atual" 
+              type="password" 
+              name="senha_atual" 
+              class="form-control" 
+              placeholder="Digite sua senha atual" 
+              required
+              autocomplete="current-password"
+              style="padding-right:42px"
+            >
+            <button 
+              type="button" 
+              class="btn-toggle-eye" 
+              onclick="toggleSenha('senha_atual', this)"
+              style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#64748b;cursor:pointer;padding:4px;font-size:16px"
+              aria-label="Mostrar senha"
+            >
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Nova senha -->
+        <div class="form-group mb-3">
+          <label class="form-label" for="nova_senha">Nova Senha <span class="text-danger">*</span></label>
+          <div style="position:relative">
+            <input 
+              id="nova_senha" 
+              type="password" 
+              name="nova_senha" 
+              class="form-control" 
+              placeholder="Mínimo de 6 caracteres" 
+              minlength="6"
+              required
+              autocomplete="new-password"
+              style="padding-right:42px"
+            >
+            <button 
+              type="button" 
+              class="btn-toggle-eye" 
+              onclick="toggleSenha('nova_senha', this)"
+              style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#64748b;cursor:pointer;padding:4px;font-size:16px"
+              aria-label="Mostrar senha"
+            >
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+          <!-- Barra de força -->
+          <div style="margin-top:8px">
+            <div style="height:6px;background:#e2e8f0;border-radius:4px;overflow:hidden">
+              <div id="forcaBarra" style="height:100%;width:0%;background:#e2e8f0;transition:all 0.3s ease"></div>
+            </div>
+            <div id="forcaTexto" aria-live="polite" style="font-size:11.5px;color:#475569;margin-top:4px">Digite a nova senha</div>
+          </div>
+        </div>
+
+        <!-- Confirmar nova senha -->
+        <div class="form-group mb-4">
+          <label class="form-label" for="confirmar_senha">Confirmar Nova Senha <span class="text-danger">*</span></label>
+          <div style="position:relative">
+            <input 
+              id="confirmar_senha" 
+              type="password" 
+              name="confirmar_senha" 
+              class="form-control" 
+              placeholder="Repita a nova senha" 
+              minlength="6"
+              required
+              autocomplete="new-password"
+              style="padding-right:42px"
+            >
+            <button 
+              type="button" 
+              class="btn-toggle-eye" 
+              onclick="toggleSenha('confirmar_senha', this)"
+              style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#64748b;cursor:pointer;padding:4px;font-size:16px"
+              aria-label="Mostrar confirmação"
+            >
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+          <div id="matchTexto" aria-live="polite" style="font-size:12px;margin-top:5px;font-weight:600"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;font-size:15px;font-weight:700">
+          <i class="bi bi-check-circle"></i> Salvar Nova Senha
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Recomendações de segurança -->
+  <div class="card">
+    <div class="card-header">
+      <h5><i class="bi bi-shield-check"></i> Recomendações de Segurança</h5>
+    </div>
+    <div class="card-body">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;align-items:flex-start;gap:12px">
+          <span style="font-size:20px;color:var(--primary);line-height:1"><i class="bi bi-rulers" aria-hidden="true"></i></span>
+          <div>
+            <strong style="display:block;font-size:13.5px;color:#1e293b">Pelo menos 6 caracteres</strong>
+            <span style="font-size:12.5px;color:#64748b">Senhas maiores oferecem muito mais proteção para sua conta.</span>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:flex-start;gap:12px">
+          <span style="font-size:20px;color:var(--primary);line-height:1"><i class="bi bi-fonts" aria-hidden="true"></i></span>
+          <div>
+            <strong style="display:block;font-size:13.5px;color:#1e293b">Misture maiúsculas e minúsculas</strong>
+            <span style="font-size:12.5px;color:#64748b">Utilize uma combinação de letras maiúsculas (A-Z) e minúsculas (a-z).</span>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:flex-start;gap:12px">
+          <span style="font-size:20px;color:var(--primary);line-height:1"><i class="bi bi-123" aria-hidden="true"></i></span>
+          <div>
+            <strong style="display:block;font-size:13.5px;color:#1e293b">Inclua números e símbolos</strong>
+            <span style="font-size:12.5px;color:#64748b">Adicionar números e caracteres especiais (ex: @, #, $) torna a senha mais forte.</span>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:flex-start;gap:12px">
+          <span style="font-size:20px;color:var(--primary);line-height:1"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+          <div>
+            <strong style="display:block;font-size:13.5px;color:#1e293b">Segurança pessoal</strong>
+            <span style="font-size:12.5px;color:#64748b">Nunca compartilhe sua senha com terceiros. A escola nunca solicita sua senha por mensagem.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleSenha(id, btn) {
+    const input = document.getElementById(id);
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.classList.replace('bi-eye', 'bi-eye-slash');
+      btn.setAttribute('aria-pressed', 'true');
+    } else {
+      input.type = 'password';
+      icon.classList.replace('bi-eye-slash', 'bi-eye');
+      btn.setAttribute('aria-pressed', 'false');
+    }
+  }
+
+  const novaInput = document.getElementById('nova_senha');
+  const confInput = document.getElementById('confirmar_senha');
+  const forcaBarra = document.getElementById('forcaBarra');
+  const forcaTexto = document.getElementById('forcaTexto');
+  const matchTexto = document.getElementById('matchTexto');
+
+  function calcularForca(s) {
+    let score = 0;
+    if (s.length >= 6) score++;
+    if (s.length >= 10) score++;
+    if (/[A-Z]/.test(s)) score++;
+    if (/[0-9]/.test(s)) score++;
+    if (/[^A-Za-z0-9]/.test(s)) score++;
+    return score;
+  }
+
+  novaInput.addEventListener('input', function() {
+    const val = this.value;
+    if (!val) {
+      forcaBarra.style.width = '0%';
+      forcaBarra.style.background = '#e2e8f0';
+      forcaTexto.textContent = 'Digite a nova senha';
+      forcaTexto.style.color = '#64748b';
+      verificarCoincidencia();
+      return;
+    }
+    const score = calcularForca(val);
+    const niveis = [
+      { w: '25%', cor: '#dc2626', txt: 'Muito fraca' },
+      { w: '50%', cor: '#ea580c', txt: 'Fraca' },
+      { w: '75%', cor: '#d97706', txt: 'Média' },
+      { w: '90%', cor: '#16a34a', txt: 'Forte' },
+      { w: '100%', cor: '#0d9488', txt: 'Muito forte' }
+    ];
+    const lvl = niveis[Math.min(score - 1, 4)] || niveis[0];
+    forcaBarra.style.width = lvl.w;
+    forcaBarra.style.background = lvl.cor;
+    forcaTexto.textContent = 'Força: ' + lvl.txt;
+    forcaTexto.style.color = lvl.cor;
+    verificarCoincidencia();
+  });
+
+  confInput.addEventListener('input', verificarCoincidencia);
+
+  function verificarCoincidencia() {
+    if (!confInput.value) {
+      matchTexto.textContent = '';
+      return;
+    }
+    if (novaInput.value === confInput.value) {
+      matchTexto.textContent = '✓ As senhas conferem';
+      matchTexto.style.color = '#16a34a';
+    } else {
+      matchTexto.textContent = '✗ As senhas não conferem';
+      matchTexto.style.color = '#dc2626';
+    }
+  }
+</script>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,193 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<%
+  const valorFinal = Number(parseFloat(mens.valorTotal || mens.valor || 0).toFixed(2));
+  const refTexto = `${mesesNomes[mens.mes_referencia - 1]}/${mens.ano_referencia}`;
+%>
+
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-credit-card-2-front" aria-hidden="true" style="color:var(--primary)"></i> Pagar com Cartão</h1>
+    <p class="text-muted fs-sm">Checkout transparente oficial do Mercado Pago · Crédito ou débito</p>
+  </div>
+  <a href="<%= voltarUrl %>" class="btn btn-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar</a>
+</div>
+
+<div class="grid grid-2">
+  <!-- Resumo da mensalidade -->
+  <div class="card">
+    <div class="card-header"><h5><i class="bi bi-receipt" aria-hidden="true"></i> Resumo da Mensalidade</h5></div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="info-item"><label>Aluno</label><span style="font-weight:700"><%= mens.aluno_nome %></span></div>
+        <div class="info-item"><label>Referência</label><span><strong><%= refTexto %></strong></span></div>
+        <div class="info-item"><label>Curso</label><span><%= mens.curso_nome %></span></div>
+        <div class="info-item"><label>Turma</label><span><%= mens.turma_nome %></span></div>
+        <div class="info-item"><label>Vencimento</label><span><%= formatarData(mens.vencimento) %></span></div>
+      </div>
+
+      <% if (mens.estaVencido) { %>
+      <div style="margin-top:16px;background:#fff7ed;border:1.5px solid #fed7aa;border-radius:12px;padding:14px;font-size:13px">
+        <div style="font-weight:700;color:#9a3412;margin-bottom:6px">
+          <i class="bi bi-exclamation-triangle-fill" aria-hidden="true" style="color:#ea580c"></i> Encargos por atraso (<%= mens.diasAtraso %> dia<%= mens.diasAtraso === 1 ? '' : 's' %>)
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:2px 0;color:#64748b">
+          <span>Valor original:</span><strong><%= formatarMoeda(mens.valor) %></strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:2px 0;color:#dc2626">
+          <span>Multa (2%):</span><strong>+ <%= formatarMoeda(mens.valorMulta || 0) %></strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:2px 0;color:#dc2626">
+          <span>Juros de mora:</span><strong>+ <%= formatarMoeda(mens.valorJuros || 0) %></strong>
+        </div>
+      </div>
+      <% } %>
+
+      <div style="background:linear-gradient(135deg,#009ee3,#007eb5);border-radius:14px;padding:20px;text-align:center;margin:20px 0;color:#fff">
+        <div style="font-size:13px;opacity:.9;margin-bottom:4px">Total a pagar</div>
+        <div style="font-size:34px;font-weight:900;letter-spacing:-1px"><%= formatarMoeda(valorFinal) %></div>
+        <div style="font-size:12px;opacity:.85;margin-top:6px">Até 12x no crédito · Aprovação segura via Mercado Pago</div>
+      </div>
+
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;font-size:12.5px;color:#475569;text-align:center">
+        <div style="margin-bottom:10px">
+          <i class="bi bi-shield-lock-fill" aria-hidden="true" style="color:#059669"></i>
+          Seus dados são criptografados diretamente pelo <strong>Mercado Pago</strong> e nunca passam pelo nosso servidor.
+        </div>
+        <a href="/mensalidades/<%= mens.id %>/checkout-pro?metodo=cartao" class="btn btn-secondary btn-sm" style="width:100%">
+          <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Prefere pagar pelo site do Mercado Pago?
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card Payment Brick oficial do Mercado Pago -->
+  <div class="card">
+    <div class="card-header" style="display:flex;align-items:center;justify-content:space-between">
+      <h5 style="margin:0"><i class="bi bi-credit-card" aria-hidden="true"></i> Dados do Cartão</h5>
+      <span class="badge" style="background:#009ee3;color:#fff;font-size:11px"><i class="bi bi-shield-check" aria-hidden="true"></i> Mercado Pago</span>
+    </div>
+    <div class="card-body">
+      <div id="mp-card-feedback" role="alert" aria-live="polite" style="display:none;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;font-weight:600"></div>
+      <div id="mp-card-loading" role="status" style="text-align:center;padding:36px 12px;color:#64748b;font-size:13.5px">
+        <div style="width:36px;height:36px;border:4px solid #e2e8f0;border-top-color:#009ee3;border-radius:50%;animation:mpSpin 0.8s linear infinite;margin:0 auto 12px"></div>
+        Carregando formulário seguro do Mercado Pago...
+      </div>
+      <div id="cardPaymentBrick_container"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://sdk.mercadopago.com/js/v2"></script>
+<script>
+(async function initCardBrick() {
+  const feedbackEl = document.getElementById('mp-card-feedback');
+  const loadingEl = document.getElementById('mp-card-loading');
+
+  function mostrarFeedback(tipo, texto) {
+    if (!feedbackEl) return;
+    const estilos = {
+      erro: 'background:#fef2f2;border:1.5px solid #fecaca;color:#991b1b;',
+      sucesso: 'background:#ecfdf5;border:1.5px solid #6ee7b7;color:#065f46;',
+      aviso: 'background:#fffbeb;border:1.5px solid #fde68a;color:#92400e;'
+    };
+    feedbackEl.style.cssText = 'display:block;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;font-weight:600;' + (estilos[tipo] || estilos.aviso);
+    feedbackEl.textContent = texto;
+    feedbackEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  try {
+    const mp = new MercadoPago(<%- JSON.stringify(publicKey).replace(/</g, '\\u003c') %>, { locale: 'pt-BR' });
+    const bricksBuilder = mp.bricks();
+
+    const initialization = {
+      amount: <%- JSON.stringify(valorFinal) %>,
+      payer: {
+        email: <%- JSON.stringify(payerEmail || '').replace(/</g, '\\u003c') %>
+      }
+    };
+    const cpfInicial = <%- JSON.stringify(payerCpf || '').replace(/</g, '\\u003c') %>;
+    if (cpfInicial) {
+      initialization.payer.identification = { type: 'CPF', number: cpfInicial };
+    }
+
+    await bricksBuilder.create('cardPayment', 'cardPaymentBrick_container', {
+      initialization,
+      customization: {
+        visual: {
+          style: { theme: 'default' }
+        },
+        paymentMethods: {
+          minInstallments: 1,
+          maxInstallments: 12
+        }
+      },
+      callbacks: {
+        onReady: () => {
+          if (loadingEl) loadingEl.style.display = 'none';
+        },
+        onSubmit: async (cardFormData, additionalData) => {
+          if (feedbackEl) feedbackEl.style.display = 'none';
+          try {
+            const payload = {
+              token: cardFormData.token,
+              payment_method_id: cardFormData.payment_method_id,
+              payment_type_id: cardFormData.payment_type_id || additionalData?.paymentTypeId || '',
+              installments: cardFormData.installments,
+              issuer_id: cardFormData.issuer_id,
+              payer: cardFormData.payer
+            };
+
+            const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+            const res = await fetch('/mensalidades/<%= mens.id %>/cartao', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-Token': csrfMeta ? csrfMeta.getAttribute('content') : ''
+              },
+              body: JSON.stringify(payload)
+            });
+
+            const ct = (res.headers.get('content-type') || '').toLowerCase();
+            if (res.redirected || !ct.includes('application/json')) {
+              window.location.href = res.url || '/';
+              return;
+            }
+
+            const data = await res.json();
+            if (data.ok && data.status === 'approved') {
+              mostrarFeedback('sucesso', (data.mensagem || 'Pagamento aprovado! Redirecionando...'));
+              setTimeout(() => { window.location.href = data.redirect || <%- JSON.stringify(voltarUrl).replace(/</g, '\\u003c') %>; }, 1200);
+              return;
+            }
+            if (data.ok && data.status === 'pending') {
+              mostrarFeedback('aviso', '⏳ ' + (data.mensagem || 'Pagamento em análise. Redirecionando...'));
+              setTimeout(() => { window.location.href = data.redirect || <%- JSON.stringify(voltarUrl).replace(/</g, '\\u003c') %>; }, 1800);
+              return;
+            }
+
+            mostrarFeedback('erro', data.erro || 'Não foi possível aprovar o pagamento. Revise os dados ou tente outro cartão.');
+          } catch (err) {
+            console.error(err);
+            mostrarFeedback('erro', 'Erro de conexão ao processar pagamento. Tente novamente ou use o site do Mercado Pago.');
+          }
+        },
+        onError: (error) => {
+          console.error('Erro Card Payment Brick:', error);
+          if (loadingEl) loadingEl.style.display = 'none';
+          mostrarFeedback('aviso', 'Não foi possível carregar o formulário de cartão aqui. Clique em "Prefere pagar pelo site do Mercado Pago?" ao lado.');
+        }
+      }
+    });
+  } catch (err) {
+    console.error('Falha ao inicializar Mercado Pago Brick:', err);
+    if (loadingEl) loadingEl.style.display = 'none';
+    mostrarFeedback('aviso', 'Não foi possível iniciar o formulário seguro. Use o botão ao lado para pagar pelo site do Mercado Pago.');
+  }
+})();
+</script>
+
+<%- include('../partials/footer') %>

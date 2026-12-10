@@ -1,0 +1,385 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-person-plus-fill" style="color:var(--primary)"></i> Adicionar Curso ao Aluno</h1>
+    <p class="text-muted fs-sm">Matricule um aluno já cadastrado em um segundo (ou mais) curso, sem choque de horário.</p>
+  </div>
+  <div style="display:flex;gap:8px">
+    <a href="/matriculas/nova" class="btn btn-secondary"><i class="bi bi-person-add"></i> Novo Aluno</a>
+    <a href="/matriculas" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+  </div>
+</div>
+
+<!-- Passo 1: Buscar aluno por CPF -->
+<div class="card mb-4">
+  <div class="card-header">
+    <h5><i class="bi bi-search"></i> Passo 1 - Identificar o Aluno pelo CPF</h5>
+  </div>
+  <div class="card-body">
+    <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
+      <div class="form-group" style="flex:1;min-width:220px;margin:0">
+        <label class="form-label">CPF do Aluno <span class="required">*</span></label>
+        <input type="text" id="cpfBusca" class="form-control" placeholder="000.000.000-00"
+          data-mask="cpf" value="<%= cpf %>" style="font-size:16px;letter-spacing:.5px">
+      </div>
+      <button type="button" id="btnBuscar" class="btn btn-primary" style="height:42px;padding:0 24px">
+        <i class="bi bi-search"></i> Buscar Aluno
+      </button>
+    </div>
+    <div id="buscaStatus" style="margin-top:10px;font-size:13px;display:none"></div>
+  </div>
+</div>
+
+<!-- Resultado da busca -->
+<div id="resultadoAluno" style="display:none">
+
+  <!-- Card do aluno encontrado -->
+  <div id="cardAluno" class="card mb-4" style="border:2px solid var(--success)">
+    <div class="card-body" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+      <img id="alunoFoto" src="" alt="Foto" style="width:64px;height:64px;border-radius:50%;object-fit:cover;display:none;border:3px solid var(--success)">
+      <div style="flex:1">
+        <div style="font-size:19px;font-weight:800" id="alunoNome">—</div>
+        <div style="color:var(--text-muted);font-size:13px;margin-top:3px">
+          RA: <strong id="alunoRA">—</strong> &nbsp;|&nbsp; CPF: <strong id="alunoCpf">—</strong> &nbsp;|&nbsp; <span id="alunoEmail">—</span>
+        </div>
+      </div>
+      <span style="background:var(--success);color:#fff;padding:6px 16px;border-radius:20px;font-size:12px;font-weight:700">
+        <i class="bi bi-check-circle"></i> Aluno encontrado
+      </span>
+    </div>
+  </div>
+
+  <!-- Matrículas existentes -->
+  <div id="matriculasExistentes" class="card mb-4">
+    <div class="card-header"><h5><i class="bi bi-list-check"></i> Matrículas Ativas</h5></div>
+    <div class="card-body" id="listaMatriculas">
+      <p class="text-muted">Nenhuma matrícula ativa.</p>
+    </div>
+  </div>
+
+  <!-- Passo 2: Formulário de nova matrícula -->
+  <div class="card mb-4">
+    <div class="card-header"><h5><i class="bi bi-music-note-list"></i> Passo 2 - Selecionar Novo Curso e Turma</h5></div>
+    <div class="card-body">
+      <form action="/matriculas/adicionar-curso" method="POST" id="formAdicionarCurso">
+        <input type="hidden" name="aluno_id" id="hiddenAlunoId">
+
+        <div class="form-row form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="curso_id_novo">Curso / Modalidade <span class="required">*</span></label>
+            <select id="curso_id_novo" name="curso_id_ref" class="form-select" required>
+              <option value="">Selecione o curso</option>
+              <% cursos.forEach(c => { %>
+              <option value="<%= c.id %>" data-valor="<%= c.valor || '' %>"><%= c.nome %></option>
+              <% }) %>
+            </select>
+            <p class="form-text">Selecione o curso para filtrar as turmas disponíveis.</p>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="turma_id_novo">Turma <span class="required">*</span></label>
+            <select id="turma_id_novo" name="turma_id" class="form-select" required>
+              <option value="">Selecione um curso primeiro</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Alerta de conflito de horário (preenchido via JS) -->
+        <div id="alertaConflito" style="display:none;background:#fff4e6;border:1.5px solid #f59e0b;border-radius:10px;padding:12px 16px;margin-bottom:16px">
+          <i class="bi bi-exclamation-triangle-fill" style="color:#f59e0b"></i>
+          <span id="textoConflito" style="font-size:13px;margin-left:6px"></span>
+        </div>
+
+        <!-- Horários do aluno já matriculado (visível após selecionar turma) -->
+        <div id="resumoHorarios" style="display:none;background:#f0f9ff;border:1.5px solid #0ea5e9;border-radius:10px;padding:12px 16px;margin-bottom:16px">
+          <strong style="font-size:13px;color:#0369a1"><i class="bi bi-calendar3"></i> Horários atuais do aluno:</strong>
+          <div id="listaHorariosMini" style="margin-top:8px;font-size:13px"></div>
+        </div>
+
+        <div class="card mb-3" style="border:none;background:var(--bg-secondary,#f8fafc)">
+          <div class="card-body" style="padding:16px">
+            <h6 style="margin-bottom:14px"><i class="bi bi-cash-stack"></i> Configuração Financeira</h6>
+            <div class="form-row form-row-3">
+              <div class="form-group">
+                <label class="form-label">Valor da Mensalidade (R$)</label>
+                <input type="number" id="valor_mensalidade_novo" name="valor_mensalidade" class="form-control" step="0.01" placeholder="0.00">
+                <p class="form-text">Preenchido automaticamente</p>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Dia de Vencimento</label>
+                <select name="dia_vencimento" class="form-select">
+                  <% [5,10,15,20,25].forEach(d => { %>
+                  <option value="<%= d %>" <%= d===10?'selected':'' %>>Dia <%= d %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Data de Matrícula</label>
+                <input type="date" name="data_matricula" class="form-control" value="<%= hojeISOBR() %>">
+              </div>
+            </div>
+            <div class="form-check mb-2">
+              <input type="checkbox" id="gerar_mens_novo" name="gerar_mensalidades" class="form-check-input" value="1">
+              <label for="gerar_mens_novo" class="form-label" style="cursor:pointer">
+                <i class="bi bi-calendar-plus"></i> Gerar mensalidades automaticamente
+              </label>
+            </div>
+            <div id="parcelasSectionNovo" style="display:none">
+              <div class="form-group">
+                <label class="form-label">Quantidade de Parcelas (meses)</label>
+                <select name="qtd_parcelas" class="form-select" style="width:200px">
+                  <% for(let i=1;i<=12;i++){ %><option value="<%= i %>"><%= i %> <%= i===1?'mês':'meses' %></option><% } %>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px">
+          <button type="submit" id="btnSubmitMatricula" class="btn btn-primary btn-lg">
+            <i class="bi bi-check-lg"></i> Confirmar Nova Matrícula
+          </button>
+          <a href="/matriculas" class="btn btn-secondary btn-lg">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Não encontrado -->
+<div id="naoEncontrado" style="display:none">
+  <div style="background:#fff5f5;border:1.5px solid #ef4444;border-radius:12px;padding:20px 24px;display:flex;gap:16px;align-items:flex-start;margin-bottom:20px">
+    <i class="bi bi-person-x-fill" style="font-size:28px;color:#ef4444;flex-shrink:0"></i>
+    <div>
+      <strong style="font-size:15px;color:#b91c1c">Aluno não encontrado</strong>
+      <p style="font-size:13px;color:#64748b;margin:4px 0 12px">
+        Nenhum aluno cadastrado com este CPF. Para matricular um aluno novo, use o formulário de Nova Matrícula.
+      </p>
+      <a href="/matriculas/nova" class="btn btn-primary btn-sm"><i class="bi bi-person-add"></i> Nova Matrícula (Aluno Novo)</a>
+    </div>
+  </div>
+</div>
+
+<script>var _cpfInicial = '<%= (typeof cpf !== "undefined" && cpf) ? cpf : "" %>';</script>
+<script>
+  // Dados das matrículas do aluno (para verificação de conflito de horário no cliente)
+  let matriculasAluno = [];
+
+  // Máscaras básicas
+  const cpfInput = document.getElementById('cpfBusca');
+  cpfInput.addEventListener('input', function () {
+    let v = this.value.replace(/\D/g, '').slice(0, 11);
+    if (v.length > 9) v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+    else if (v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d{3})/, '$1.$2.$3');
+    else if (v.length > 3) v = v.replace(/(\d{3})(\d{3})/, '$1.$2');
+    this.value = v;
+  });
+
+  // Busca por CPF
+  document.getElementById('btnBuscar').addEventListener('click', buscarAluno);
+  cpfInput.addEventListener('keydown', e => { if (e.key === 'Enter') buscarAluno(); });
+
+  async function buscarAluno() {
+    const cpf = cpfInput.value.replace(/\D/g, '');
+    const status = document.getElementById('buscaStatus');
+    const resultado = document.getElementById('resultadoAluno');
+    const naoEnc = document.getElementById('naoEncontrado');
+
+    resultado.style.display = 'none';
+    naoEnc.style.display = 'none';
+    status.style.display = 'none';
+    matriculasAluno = [];
+
+    if (cpf.length !== 11) {
+      status.innerHTML = '<span style="color:#ef4444"><i class="bi bi-x-circle"></i> Informe um CPF com 11 dígitos.</span>';
+      status.style.display = 'block';
+      return;
+    }
+
+    const btn = document.getElementById('btnBuscar');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Buscando...';
+    status.innerHTML = '<span style="color:#64748b"><i class="bi bi-hourglass-split"></i> Pesquisando...</span>';
+    status.style.display = 'block';
+
+    try {
+      const res = await fetch('/matriculas/buscar-cpf?cpf=' + encodeURIComponent(cpf));
+      const data = await res.json();
+
+      if (data.encontrado) {
+        const a = data.aluno;
+        matriculasAluno = data.matriculas || [];
+
+        // Preenche card do aluno
+        document.getElementById('alunoNome').textContent = a.nome;
+        document.getElementById('alunoRA').textContent = a.ra;
+        document.getElementById('alunoCpf').textContent = a.cpf || cpf;
+        document.getElementById('alunoEmail').textContent = a.email || '—';
+        document.getElementById('hiddenAlunoId').value = a.id;
+
+        const fotoEl = document.getElementById('alunoFoto');
+        if (a.foto_url) { fotoEl.src = a.foto_url; fotoEl.style.display = 'block'; }
+        else fotoEl.style.display = 'none';
+
+        // Lista matrículas existentes (DOM seguro contra XSS)
+        const listaEl = document.getElementById('listaMatriculas');
+        listaEl.textContent = '';
+        if (matriculasAluno.length === 0) {
+          const pVazio = document.createElement('p');
+          pVazio.className = 'text-muted';
+          pVazio.textContent = 'Este aluno não possui matrículas ativas.';
+          listaEl.appendChild(pVazio);
+        } else {
+          matriculasAluno.forEach(m => {
+            const hi = m.horario_inicio ? m.horario_inicio.slice(0,5) : '—';
+            const hf = m.horario_fim ? m.horario_fim.slice(0,5) : '—';
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;border:1px solid var(--border);margin-bottom:8px';
+            const icon = document.createElement('i');
+            icon.className = 'bi bi-music-note-beamed';
+            icon.style.cssText = 'color:var(--primary);font-size:18px';
+            icon.setAttribute('aria-hidden', 'true');
+            const info = document.createElement('div');
+            const titulo = document.createElement('div');
+            titulo.style.fontWeight = '700';
+            titulo.textContent = m.curso_nome || '';
+            const sub = document.createElement('div');
+            sub.style.cssText = 'font-size:12px;color:#64748b';
+            sub.textContent = `${m.turma_nome || ''} · ${m.dia_semana || '—'} ${hi}–${hf} · Matrícula: ${m.numero || ''}`;
+            info.appendChild(titulo);
+            info.appendChild(sub);
+            row.appendChild(icon);
+            row.appendChild(info);
+            listaEl.appendChild(row);
+          });
+        }
+
+        // Mostra resumo de horários
+        atualizarResumoHorarios();
+
+        resultado.style.display = 'block';
+        status.innerHTML = '<span style="color:#16a34a"><i class="bi bi-check-circle"></i> Aluno encontrado! Selecione o novo curso abaixo.</span>';
+      } else {
+        naoEnc.style.display = 'block';
+        status.innerHTML = '';
+        status.style.display = 'none';
+      }
+    } catch (err) {
+      status.innerHTML = '<span style="color:#ef4444"><i class="bi bi-x-circle"></i> Erro na busca. Tente novamente.</span>';
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="bi bi-search"></i> Buscar Aluno';
+    }
+  }
+
+  // Seletor de Curso → carrega turmas
+  document.getElementById('curso_id_novo').addEventListener('change', async function () {
+    const turmaSelect = document.getElementById('turma_id_novo');
+    const cursoSelecionado = this.options[this.selectedIndex];
+    document.getElementById('valor_mensalidade_novo').value = cursoSelecionado?.dataset.valor || '';
+
+    if (!this.value) {
+      turmaSelect.innerHTML = '<option value="">Selecione um curso primeiro</option>';
+      return;
+    }
+
+    turmaSelect.innerHTML = '<option value="">Carregando turmas...</option>';
+    try {
+      const response = await fetch('/matriculas/turmas/' + this.value);
+      const turmas = await response.json();
+      const disponiveis = turmas.filter(t => t.vagas > 0);
+      turmaSelect.textContent = '';
+      const optPadrao = document.createElement('option');
+      optPadrao.value = '';
+      optPadrao.textContent = disponiveis.length ? 'Selecione a turma' : 'Nenhuma turma com vaga';
+      turmaSelect.appendChild(optPadrao);
+      disponiveis.forEach(t => {
+        const hi = t.horario_inicio ? t.horario_inicio.slice(0,5) : '';
+        const hf = t.horario_fim ? t.horario_fim.slice(0,5) : '';
+        const hor = t.dia_semana && hi ? ` - ${t.dia_semana} ${hi}–${hf}` : '';
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.dataset.dia = t.dia_semana || '';
+        opt.dataset.inicio = t.horario_inicio || '';
+        opt.dataset.fim = t.horario_fim || '';
+        opt.textContent = `${t.nome}${hor} - ${t.vagas} vaga(s)`;
+        turmaSelect.appendChild(opt);
+      });
+    } catch (error) {
+      turmaSelect.innerHTML = '<option value="">Não foi possível carregar as turmas</option>';
+    }
+  });
+
+  // Verificação de conflito ao selecionar turma
+  document.getElementById('turma_id_novo').addEventListener('change', function () {
+    const opt = this.options[this.selectedIndex];
+    const dia = opt.dataset.dia;
+    const inicio = opt.dataset.inicio;
+    const fim = opt.dataset.fim;
+    verificarConflito(dia, inicio, fim);
+  });
+
+  function verificarConflito(dia, inicio, fim) {
+    const alerta = document.getElementById('alertaConflito');
+    const texto = document.getElementById('textoConflito');
+    const btn = document.getElementById('btnSubmitMatricula');
+
+    if (!dia || !inicio || !fim || matriculasAluno.length === 0) {
+      alerta.style.display = 'none';
+      btn.disabled = false;
+      return;
+    }
+
+    const conflito = matriculasAluno.find(m => {
+      if (!m.dia_semana || !m.horario_inicio || !m.horario_fim) return false;
+      if (m.dia_semana.toLowerCase() !== dia.toLowerCase()) return false;
+      const mIni = m.horario_inicio.slice(0,5);
+      const mFim = m.horario_fim.slice(0,5);
+      return mIni < fim.slice(0,5) && mFim > inicio.slice(0,5);
+    });
+
+    if (conflito) {
+      const hi = conflito.horario_inicio.slice(0,5);
+      const hf = conflito.horario_fim.slice(0,5);
+      texto.textContent = `Conflito de horário! O aluno já tem "${conflito.turma_nome}" na ${conflito.dia_semana} das ${hi} às ${hf}.`;
+      alerta.style.display = 'block';
+      btn.disabled = true;
+    } else {
+      alerta.style.display = 'none';
+      btn.disabled = false;
+    }
+  }
+
+  function atualizarResumoHorarios() {
+    const resumo = document.getElementById('resumoHorarios');
+    const lista = document.getElementById('listaHorariosMini');
+    if (matriculasAluno.length === 0) {
+      resumo.style.display = 'none';
+      return;
+    }
+    lista.textContent = '';
+    matriculasAluno.forEach(m => {
+      const hi = m.horario_inicio ? m.horario_inicio.slice(0,5) : '—';
+      const hf = m.horario_fim ? m.horario_fim.slice(0,5) : '—';
+      const badge = document.createElement('span');
+      badge.style.cssText = 'display:inline-block;background:#e0f2fe;color:#0369a1;border-radius:6px;padding:3px 10px;margin:2px;font-size:12px';
+      badge.textContent = `${m.dia_semana || '—'} ${hi}–${hf} · ${m.curso_nome || ''}`;
+      lista.appendChild(badge);
+    });
+    resumo.style.display = 'block';
+  }
+
+  // Gerar mensalidades toggle
+  document.getElementById('gerar_mens_novo').addEventListener('change', function () {
+    document.getElementById('parcelasSectionNovo').style.display = this.checked ? 'block' : 'none';
+  });
+
+  // Auto-busca se CPF veio por querystring
+  if (typeof _cpfInicial === 'string' && _cpfInicial.replace(/\D/g, '').length === 11) {
+    window.addEventListener('DOMContentLoaded', () => buscarAluno());
+  }
+</script>
+
+<%- include('../partials/footer') %>

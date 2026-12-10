@@ -1,0 +1,186 @@
+<% const perfil = usuario ? usuario.perfil : ''; %>
+<aside class="sidebar">
+  <!-- Brand -->
+  <div class="sidebar-brand">
+    <div class="brand-icon"><i class="bi bi-music-note-beamed" aria-hidden="true"></i></div>
+    <div class="brand-text">
+      <div class="brand-name">Escola de Música</div>
+      <div class="brand-sub">SEM v1.0</div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sidebar-nav" aria-label="Menu lateral">
+
+    <!-- Dashboard -->
+    <div class="nav-item">
+      <a href="/dashboard" class="nav-link">
+        <i class="bi bi-speedometer2 nav-icon"></i>
+        <span class="nav-text">Dashboard</span>
+      </a>
+    </div>
+
+    <% if (perfil === 'super_admin') { %>
+
+    <!-- ADM SUPERIOR -->
+    <div class="nav-section-title">Adm Superior</div>
+
+    <div class="nav-item">
+      <a href="/usuarios" class="nav-link">
+        <i class="bi bi-person-gear nav-icon"></i>
+        <span class="nav-text">Usuários</span>
+      </a>
+    </div>
+
+    <% } else if (perfil === 'admin') { %>
+
+    <!-- ACADÊMICO -->
+    <div class="nav-section-title">Acadêmico</div>
+
+    <div class="nav-item">
+      <a href="/alunos" class="nav-link">
+        <i class="bi bi-person-badge nav-icon"></i>
+        <span class="nav-text">Alunos</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="/professores" class="nav-link">
+        <i class="bi bi-person-workspace nav-icon"></i>
+        <span class="nav-text">Professores</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="/cursos" class="nav-link">
+        <i class="bi bi-music-note-beamed nav-icon"></i>
+        <span class="nav-text">Cursos / Modalidades</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="/turmas" class="nav-link">
+        <i class="bi bi-people nav-icon"></i>
+        <span class="nav-text">Turmas</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="/matriculas" class="nav-link">
+        <i class="bi bi-file-earmark-check nav-icon"></i>
+        <span class="nav-text">Matrículas</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="/diario" class="nav-link">
+        <i class="bi bi-journal-text nav-icon"></i>
+        <span class="nav-text">Diário de Classe</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="/desempenho" class="nav-link">
+        <i class="bi bi-graph-up nav-icon"></i>
+        <span class="nav-text">Desempenho</span>
+      </a>
+    </div>
+
+    <!-- FINANCEIRO -->
+    <div class="nav-section-title">Financeiro</div>
+
+    <div class="nav-item">
+      <a href="/mensalidades" class="nav-link">
+        <i class="bi bi-cash-stack nav-icon"></i>
+        <span class="nav-text">Mensalidades</span>
+      </a>
+    </div>
+
+    <!-- ADMINISTRAÇÃO -->
+    <div class="nav-section-title">Administração</div>
+
+    <div class="nav-item">
+      <a href="/relatorios" class="nav-link">
+        <i class="bi bi-bar-chart-line nav-icon"></i>
+        <span class="nav-text">Relatórios</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="/responsaveis" class="nav-link">
+        <i class="bi bi-person-hearts nav-icon"></i>
+        <span class="nav-text">Responsáveis</span>
+      </a>
+    </div>
+    <% if (podeAcessarIntegracoes) { %>
+    <div class="nav-item">
+      <a href="/integracoes" class="nav-link">
+        <i class="bi bi-plug-fill nav-icon"></i>
+        <span class="nav-text">Integrações</span>
+      </a>
+    </div>
+    <% } %>
+
+    <% } else if (perfil === 'professor') { %>
+
+    <!-- PROFESSOR -->
+    <div class="nav-section-title">Meu Painel</div>
+
+    <div class="nav-item">
+      <a href="/horarios" class="nav-link">
+        <i class="bi bi-calendar3 nav-icon"></i>
+        <span class="nav-text">Meus Horários</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="/diario" class="nav-link">
+        <i class="bi bi-journal-text nav-icon"></i>
+        <span class="nav-text">Diário de Classe</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="/desempenho" class="nav-link">
+        <i class="bi bi-graph-up nav-icon"></i>
+        <span class="nav-text">Desempenho</span>
+      </a>
+    </div>
+
+    <% } else if (perfil === 'aluno') { %>
+
+    <!-- ALUNO -->
+    <div class="nav-section-title">Minha Conta</div>
+
+    <div class="nav-item">
+      <a href="/mensalidades" class="nav-link">
+        <i class="bi bi-cash-stack nav-icon"></i>
+        <span class="nav-text">Minhas Mensalidades</span>
+      </a>
+    </div>
+
+    <% } else if (perfil === 'responsavel') { %>
+
+    <!-- RESPONSÁVEL -->
+    <div class="nav-section-title">Acompanhamento</div>
+    <div class="nav-item">
+      <a href="/mensalidades" class="nav-link">
+        <i class="bi bi-cash-stack nav-icon"></i>
+        <span class="nav-text">Mensalidades</span>
+      </a>
+    </div>
+
+    <% } %>
+
+  </nav>
+
+  <!-- Footer com usuário -->
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="user-avatar">
+        <%= usuario ? usuario.nome.charAt(0).toUpperCase() : '?' %>
+      </div>
+      <div class="user-info">
+        <div class="user-name"><%= usuario ? usuario.nome : '' %></div>
+        <% const perfilLabels = { super_admin: 'Adm Superior', admin: 'Administrador', professor: 'Professor', aluno: 'Aluno', responsavel: 'Responsável' }; %>
+        <div class="user-role"><%= perfilLabels[perfil] || perfil %></div>
+      </div>
+      <form action="/logout" method="POST" style="margin:0">
+        <button type="submit" class="user-logout" title="Sair" aria-label="Sair do sistema">
+          <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+</aside>

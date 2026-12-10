@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title><%= (typeof site !== 'undefined' && site.nome_escola) || 'SEM - Escola de Música' %></title>
+  <meta name="description" content="">
+  <meta name="keywords" content="">
+
+  <!-- Favicons -->
+  <link href="/assets/img/favicon.svg" rel="icon" type="image/svg+xml">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400;1,500;1,600;1,700;1,800&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900&family=Raleway:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900&display=swap" rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="/assets/vendor/aos/aos.css" rel="stylesheet">
+
+  <!-- Main CSS File -->
+  <link href="/assets/css/main.css" rel="stylesheet">
+</head>
+
+<body class="pricing-page">
+  <a href="#main-content" class="skip-link">Pular para o conteúdo principal</a>
+
+  <header id="header" class="header d-flex align-items-center sticky-top">
+    <div class="container-fluid container-xl position-relative d-flex align-items-center">
+
+      <a href="/" class="logo d-flex align-items-center me-auto" aria-label="<%= (typeof site !== 'undefined' && site.nome_escola) || 'Escola de Música' %>">
+        <img class="site-logo" data-site-field="logo_url" src="<%= (typeof site !== 'undefined' && site.logo_url) || '/assets/img/Escola%20Musical.png' %>" alt="<%= (typeof site !== 'undefined' && site.nome_escola) || 'Escola de Música' %>">
+      </a>
+
+      <nav id="navmenu" class="navmenu" aria-label="Menu principal">
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/about">Sobre</a></li>
+          <li><a href="/courses">Cursos</a></li>
+          <li><a href="/trainers">Professores</a></li>
+          <li><a href="/pricing" class="active" aria-current="page">Mensalidades</a></li>
+          <li><a href="/contact">Contato</a></li>
+          <li class="dropdown"><a href="#" aria-haspopup="true" aria-expanded="false"><span class="btn-getstarted">Entrar</span> <i class="bi bi-chevron-down toggle-dropdown" aria-hidden="true"></i></a>
+            <ul>
+              <li><a href="/administrador">Administrador</a></li>
+              <li><a href="/professor">Professor</a></li>
+              <li><a href="/aluno">Aluno / Responsável</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" class="mobile-nav-toggle d-xl-none bi bi-list" aria-label="Abrir menu de navegação" aria-expanded="false" aria-controls="navmenu"></button>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main-content" class="main">
+
+    <!-- Page Title -->
+    <div class="page-title" data-aos="fade">
+      <div class="heading">
+        <div class="container">
+          <div class="row d-flex justify-content-center text-center">
+            <div class="col-lg-8">
+              <h1 data-site-field="precos_pagina_titulo"><%= site.precos_pagina_titulo %></h1>
+              <p class="mb-0" style="color: white;" data-site-field="precos_pagina_subtitulo"><%= site.precos_pagina_subtitulo %></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <div class="container">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li class="current" aria-current="page">Mensalidades</li>
+          </ol>
+        </div>
+      </nav>
+    </div><!-- End Page Title -->
+
+    <!-- Pricing Section -->
+    <section id="courses" class="courses section">
+
+      <!-- Section Title -->
+      <div class="container section-title" data-aos="fade-up">
+        <h2 data-site-field="precos_secao_titulo"><%= site.precos_secao_titulo %></h2>
+        <p data-site-field="precos_secao_subtitulo"><%= site.precos_secao_subtitulo %></p>
+      </div><!-- End Section Title -->
+
+      <div class="container">
+
+        <div class="row">
+
+          <div class="col-lg-4 col-md-6 d-flex align-items-stretch" data-aos="zoom-in" data-aos-delay="100">
+            <div class="course-item">
+              <img data-site-field="curso1_img" src="<%= site.curso1_img %>" class="img-fluid" alt="<%= site.curso1_titulo %>">
+              <div class="course-content">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h3><a href="/courses" data-site-field="curso1_titulo"><%= site.curso1_titulo %></a></h3>
+                  <p class="price" data-site-field="curso1_preco_cheio"><%= site.curso1_preco_cheio %></p>
+                </div>
+                <p class="description" data-site-field="curso1_desc"><%= site.curso1_desc %></p>
+                <div class="trainer d-flex justify-content-between align-items-center">
+                  <div class="trainer-rank d-flex align-items-center">
+                    <i class="bi bi-person user-icon" aria-hidden="true"></i>&nbsp;<span data-site-field="curso1_alunos"><%= site.curso1_alunos %></span>&nbsp;alunos
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div> <!-- End Course Item-->
+
+          <div class="col-lg-4 col-md-6 d-flex align-items-stretch mt-4 mt-md-0" data-aos="zoom-in" data-aos-delay="200">
+            <div class="course-item">
+              <img data-site-field="curso2_img" src="<%= site.curso2_img %>" class="img-fluid" alt="<%= site.curso2_titulo %>">
+              <div class="course-content">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h3><a href="/courses" data-site-field="curso2_titulo"><%= site.curso2_titulo %></a></h3>
+                  <p class="price" data-site-field="curso2_preco_cheio"><%= site.curso2_preco_cheio %></p>
+                </div>
+                <p class="description" data-site-field="curso2_desc"><%= site.curso2_desc %></p>
+                <div class="trainer d-flex justify-content-between align-items-center">
+                  <div class="trainer-rank d-flex align-items-center">
+                    <i class="bi bi-person user-icon" aria-hidden="true"></i>&nbsp;<span data-site-field="curso2_alunos"><%= site.curso2_alunos %></span>&nbsp;alunos
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div> <!-- End Course Item-->
+
+          <div class="col-lg-4 col-md-6 d-flex align-items-stretch mt-4 mt-lg-0" data-aos="zoom-in" data-aos-delay="300">
+            <div class="course-item">
+              <img data-site-field="curso3_img" src="<%= site.curso3_img %>" class="img-fluid" alt="<%= site.curso3_titulo %>">
+              <div class="course-content">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h3><a href="/courses" data-site-field="curso3_titulo"><%= site.curso3_titulo %></a></h3>
+                  <p class="price" data-site-field="curso3_preco_cheio"><%= site.curso3_preco_cheio %></p>
+                </div>
+                <p class="description" data-site-field="curso3_desc"><%= site.curso3_desc %></p>
+                <div class="trainer d-flex justify-content-between align-items-center">
+                  <div class="trainer-rank d-flex align-items-center">
+                    <i class="bi bi-person user-icon" aria-hidden="true"></i>&nbsp;<span data-site-field="curso3_alunos"><%= site.curso3_alunos %></span>&nbsp;alunos
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div> <!-- End Course Item-->
+
+        </div>
+
+      </div>
+
+    </section><!-- /Courses Section -->
+
+  </main>
+
+  <footer id="footer" class="footer position-relative light-background">
+
+    <div class="container footer-top">
+      <div class="row gy-4">
+        <div class="col-lg-4 col-md-6 footer-about">
+          <a href="/" class="logo d-flex align-items-center">
+            <span class="sitename"><%= (typeof site !== 'undefined' && site.nome_escola) || 'SEM - Escola de Música' %></span>
+          </a>
+          <div class="footer-contact pt-3">
+            <p><%= (typeof site !== 'undefined' && site.endereco) || 'Avenida da Saudade, 572' %></p>
+            <p><%= (typeof site !== 'undefined' && site.cidade) || 'Presidente Prudente, SP' %></p>
+            <p class="mt-3"><strong>Telefone:</strong> <span><%= (typeof site !== 'undefined' && site.telefone) || '(18) 3272-2754' %></span></p>
+            <p><strong>Contato:</strong> <span><%= (typeof site !== 'undefined' && site.rodape_subtexto) || 'Agende uma aula experimental.' %></span></p>
+          </div>
+          <%
+            const igUrl = (typeof site !== 'undefined' && site.instagram_url && /^https?:\/\//i.test(site.instagram_url)) ? site.instagram_url : '';
+            const waNum = ((typeof site !== 'undefined' && site.whatsapp) || '').replace(/\D/g, '');
+          %>
+          <% if (igUrl || waNum) { %>
+          <div class="social-links d-flex mt-4">
+            <% if (igUrl) { %><a href="<%= igUrl %>" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a><% } %>
+            <% if (waNum) { %><a href="https://wa.me/<%= waNum.startsWith('55') ? waNum : '55' + waNum %>" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a><% } %>
+          </div>
+          <% } %>
+        </div>
+
+        <div class="col-lg-2 col-md-3 footer-links">
+          <h4>Links</h4>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/about">Sobre</a></li>
+            <li><a href="/courses">Cursos</a></li>
+            <li><a href="/trainers">Professores</a></li>
+            <li><a href="/pricing">Mensalidades</a></li>
+            <li><a href="/contact">Contato</a></li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scroll Top -->
+  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center" aria-label="Voltar ao topo"><i class="bi bi-arrow-up-short" aria-hidden="true"></i></a>
+
+  <!-- Preloader -->
+  <div id="preloader"></div>
+
+  <!-- Vendor JS Files -->
+  <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/assets/vendor/aos/aos.js"></script>
+
+  <!-- Main JS File -->
+  <script src="/assets/js/main.js"></script>
+
+</body>
+
+</html>

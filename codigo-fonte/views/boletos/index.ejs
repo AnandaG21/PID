@@ -1,0 +1,44 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+<div class="page-header">
+  <div><h1><i class="bi bi-upc-scan" style="color:var(--primary)"></i> Boletos</h1><p class="text-muted fs-sm"><%= boletos.length %> boleto(s)</p></div>
+</div>
+<div class="card mb-3"><div class="card-body" style="padding:14px 20px">
+  <form method="GET" action="/boletos" class="filter-bar">
+    <select name="status" class="form-select" aria-label="Filtrar por status" style="width:auto"><option value="">Todos</option><option value="aberto" <%= filtros.status==='aberto'?'selected':'' %>>Aberto</option><option value="pago" <%= filtros.status==='pago'?'selected':'' %>>Pago</option><option value="vencido" <%= filtros.status==='vencido'?'selected':'' %>>Vencido</option><option value="cancelado" <%= filtros.status==='cancelado'?'selected':'' %>>Cancelado</option></select>
+    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel" aria-hidden="true"></i> Filtrar</button>
+    <a href="/boletos" class="btn btn-secondary btn-sm">Limpar</a>
+  </form>
+</div></div>
+<div class="card"><div class="card-body" style="padding:0">
+  <% if(boletos.length===0){ %><div class="empty-state"><div class="empty-icon" aria-hidden="true"><i class="bi bi-receipt"></i></div><h5>Nenhum boleto gerado</h5><p>Os boletos são gerados a partir das mensalidades.</p></div><% }else{ %>
+  <table class="table">
+    <thead><tr><th scope="col">Código</th><th scope="col">Aluno</th><th scope="col">Descrição</th><th scope="col">Valor</th><th scope="col">Vencimento</th><th scope="col">Status</th><th scope="col">Ações</th></tr></thead>
+    <tbody>
+      <% boletos.forEach(b=>{ %>
+      <tr>
+        <td class="fs-sm text-muted"><%= b.codigo.slice(0,12) %>...</td>
+        <td><strong><%= b.aluno_nome %></strong></td>
+        <td><%= b.descricao || '—' %></td>
+        <td style="font-weight:600"><%= formatarMoeda(b.valor) %></td>
+        <td><%= formatarData(b.vencimento) %></td>
+        <td>
+          <% if(b.status==='pago'){ %><span class="badge badge-success">Pago</span>
+          <% }else if(b.status==='cancelado'){ %><span class="badge badge-secondary">Cancelado</span>
+          <% }else if(b.status==='vencido'){ %><span class="badge badge-danger">Vencido</span>
+          <% }else{ %><span class="badge badge-info">Aberto</span><% } %>
+        </td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap">
+          <a href="/boletos/<%= b.id %>" class="btn btn-primary btn-sm"><i class="bi bi-printer" aria-hidden="true"></i> Detalhes</a>
+          <% if (b.pdf_url && b.status !== 'cancelado') { %>
+            <a href="<%= b.pdf_url %>" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="background:#009ee3;color:#fff"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Mercado Pago</a>
+          <% } %>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</div></div>
+<%- include('../partials/footer') %>

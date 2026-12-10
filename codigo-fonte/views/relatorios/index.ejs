@@ -1,0 +1,44 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header">
+  <h1><i class="bi bi-bar-chart-line" style="color:var(--primary)"></i> Relatórios</h1>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-body" style="text-align:center;padding:32px">
+      <div style="font-size:42px;margin-bottom:12px;color:var(--primary)" aria-hidden="true"><i class="bi bi-people"></i></div>
+      <h4 style="font-weight:700;margin-bottom:8px">Alunos por Turma</h4>
+      <p class="text-muted">Lista completa de alunos matriculados em cada turma</p>
+      <a href="/relatorios/alunos-turma" class="btn btn-primary mt-3"><i class="bi bi-arrow-right"></i> Gerar Relatório</a>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body" style="text-align:center;padding:32px">
+      <div style="font-size:42px;margin-bottom:12px;color:var(--primary)" aria-hidden="true"><i class="bi bi-bar-chart-line"></i></div>
+      <h4 style="font-weight:700;margin-bottom:8px">Frequência de Alunos</h4>
+      <p class="text-muted">Percentual de presença e faltas por turma/aluno</p>
+      <a href="/relatorios/frequencia" class="btn btn-primary mt-3"><i class="bi bi-arrow-right"></i> Gerar Relatório</a>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body" style="text-align:center;padding:32px">
+      <div style="font-size:42px;margin-bottom:12px;color:var(--primary)" aria-hidden="true"><i class="bi bi-cash-stack"></i></div>
+      <h4 style="font-weight:700;margin-bottom:8px">Situação Financeira</h4>
+      <p class="text-muted">Relatório de mensalidades pagas, pendentes e vencidas</p>
+      <a href="/relatorios/mensalidades" class="btn btn-primary mt-3"><i class="bi bi-arrow-right"></i> Gerar Relatório</a>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body" style="text-align:center;padding:32px">
+      <div style="font-size:42px;margin-bottom:12px;color:var(--primary)" aria-hidden="true"><i class="bi bi-file-earmark-check"></i></div>
+      <h4 style="font-weight:700;margin-bottom:8px">Comprovante de Matrícula</h4>
+      <p class="text-muted">Gere e imprima comprovantes a partir da lista de matrículas</p>
+      <a href="/matriculas" class="btn btn-primary mt-3"><i class="bi bi-arrow-right"></i> Ver Matrículas</a>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

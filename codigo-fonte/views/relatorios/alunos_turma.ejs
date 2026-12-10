@@ -1,0 +1,86 @@
+<%- include('../partials/head', {title}) %>
+  <%- include('../partials/sidebar') %>
+    <%- include('../partials/navbar', {title}) %>
+      <div class="page-header no-print">
+        <h1><i class="bi bi-people" style="color:var(--primary)"></i> Alunos por Turma</h1>
+        <div style="display:flex;gap:10px">
+          <% if (turmaSelecionada) { %><button type="button" class="btn btn-secondary" onclick="baixarPDF(this, '#main-content', 'alunos-por-turma.pdf')"><i
+                class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Baixar PDF</button>
+            <button type="button" class="btn btn-secondary" onclick="imprimirPDF(this, '#main-content')"><i
+                class="bi bi-printer" aria-hidden="true"></i> Imprimir</button>
+            <% } %>
+              <a href="/relatorios" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+        </div>
+      </div>
+      <div class="card mb-3 no-print">
+        <div class="card-body" style="padding:14px 20px">
+          <form method="GET" action="/relatorios/alunos-turma" class="filter-bar">
+            <select name="turma_id" class="form-select" aria-label="Selecionar turma">
+              <option value="">Selecione a turma</option>
+              <% turmas.forEach(t=>{ %><option value="<%= t.id %>" <%=turmaId==t.id?'selected':'' %>><%= t.nome %> (<%=
+                      t.curso_nome %>)</option>
+                <% }) %>
+            </select>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Gerar</button>
+          </form>
+        </div>
+      </div>
+      <% if (turmaSelecionada) { %>
+        <div class="card">
+          <div class="card-header">
+            <h5>Turma: <strong>
+                <%= turmaSelecionada.nome %>
+              </strong> - <%= turmaSelecionada.curso_nome %>
+            </h5>
+            <span class="badge badge-info">
+              <%= alunos.length %> aluno(s)
+            </span>
+          </div>
+          <div class="card-body" style="padding:0">
+            <% if (alunos.length === 0) { %>
+              <div class="empty-state" style="padding:30px"><p>Nenhum aluno matriculado nesta turma.</p></div>
+            <% } else { %>
+            <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
+              <thead>
+                <tr style="background:#e6f4ea !important">
+                  <th scope="col"
+                    style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">
+                    RA</th>
+                  <th scope="col"
+                    style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">
+                    Nome</th>
+                  <th scope="col"
+                    style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">
+                    Matrícula</th>
+                  <th scope="col"
+                    style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">
+                    Data Matr.</th>
+                  <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center">Status Matr.</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% alunos.forEach((a)=>{ %>
+                  <tr>
+                    <td style="text-align:center;border-right:1px solid var(--border)"><span
+                        class="badge badge-secondary">
+                        <%= a.ra %>
+                      </span></td>
+                    <td style="text-align:center;border-right:1px solid var(--border)"><strong>
+                        <%= a.nome %>
+                      </strong></td>
+                    <td style="text-align:center;border-right:1px solid var(--border)">
+                      <%= a.matricula_numero %>
+                    </td>
+                    <td style="text-align:center;border-right:1px solid var(--border)">
+                      <%= formatarData(a.data_matricula) %>
+                    </td>
+                    <td style="text-align:center"><span class="badge badge-success">Ativa</span></td>
+                  </tr>
+                  <% }) %>
+              </tbody>
+            </table>
+            <% } %>
+          </div>
+        </div>
+        <% } %>
+          <%- include('../partials/footer') %>

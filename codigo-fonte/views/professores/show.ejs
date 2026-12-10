@@ -1,0 +1,79 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-person-workspace" style="color:var(--primary)"></i> <%= professor.nome %></h1>
+    <p class="text-muted fs-sm">Código: <strong><%= professor.codigo %></strong> · <% if(professor.status==='ativo'){ %><span class="badge badge-success">Ativo</span><% }else{ %><span class="badge badge-danger">Inativo</span><% } %></p>
+  </div>
+  <div style="display:flex;gap:10px">
+    <% if (isAdmin) { %>
+    <a href="/professores/<%= professor.id %>/editar" class="btn btn-secondary"><i class="bi bi-pencil"></i> Editar</a>
+    <form action="/professores/<%= professor.id %>/status?_method=PUT" method="POST" style="margin:0">
+      <button class="btn <%= professor.status==='ativo'?'btn-warning':'btn-success' %>" data-confirm="Confirmar?"><i class="bi bi-arrow-repeat"></i> <%= professor.status==='ativo'?'Desativar':'Ativar' %></button>
+    </form>
+    <% } %>
+    <a href="/professores" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+  </div>
+</div>
+<div class="grid grid-2 mb-4">
+  <div class="card">
+    <div class="card-header"><h5><i class="bi bi-person-vcard"></i> Dados do Professor</h5></div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="info-item"><label>CPF</label><span><%= professor.cpf||'—' %></span></div>
+        <div class="info-item"><label>Telefone</label><span><%= professor.telefone||'—' %></span></div>
+        <div class="info-item"><label>E-mail</label><span><%= professor.email||'—' %></span></div>
+        <div class="info-item"><label>Especialidades</label><span><%= professor.especialidades||'—' %></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h5><i class="bi bi-music-note-list"></i> Cursos que Ministra</h5></div>
+    <div class="card-body">
+      <% if(cursosProf.length===0){ %><p class="text-muted">Nenhum curso vinculado.</p><% } %>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <% cursosProf.forEach(c=>{ %><span class="badge badge-purple" style="color:#000000"><%= c.nome %></span><% }) %>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header"><h5><i class="bi bi-people"></i> Turmas</h5></div>
+  <div class="card-body" style="padding:0">
+    <% if(turmas.length===0){ %><div class="empty-state" style="padding:30px"><p>Nenhuma turma.</p></div>
+    <% }else{ %>
+    <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
+      <thead>
+        <tr>
+          <th style="color:#000000;text-align:center;width:22%;border-right:1px solid var(--border)">Turma</th>
+          <th style="color:#000000;text-align:center;width:16%;border-right:1px solid var(--border)">Curso</th>
+          <th style="color:#000000;text-align:center;width:14%;border-right:1px solid var(--border)">Período</th>
+          <th style="color:#000000;text-align:center;width:28%;border-right:1px solid var(--border)">Horário</th>
+          <th style="color:#000000;text-align:center;width:10%;border-right:1px solid var(--border)">Alunos</th>
+          <th style="color:#000000;text-align:center;width:10%">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% turmas.forEach(t=>{ %>
+        <tr style="color:#000000">
+          <td style="text-align:center;border-right:1px solid var(--border)"><a href="/turmas/<%= t.id %>" style="font-weight:600;color:#000000"><%= t.nome %></a></td>
+          <td style="text-align:center;border-right:1px solid var(--border)"><span class="badge badge-purple" style="color:#000000"><%= t.curso_nome %></span></td>
+          <td style="color:#000000;text-align:center;border-right:1px solid var(--border)"><%= ({ manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' })[t.periodo] || '—' %></td>
+          <td style="color:#000000;text-align:center;border-right:1px solid var(--border)">
+            <% if (t.dia_semana || t.horario_inicio) { %>
+              <%= t.dia_semana || '' %><% if (t.dia_semana && (t.horario_inicio || t.horario_fim)) { %> / <% } %><%= t.horario_inicio ? t.horario_inicio.slice(0,5) : '' %><% if (t.horario_fim) { %> - <%= t.horario_fim.slice(0,5) %><% } %>
+            <% } else { %>
+              —
+            <% } %>
+          </td>
+          <td style="text-align:center;border-right:1px solid var(--border)"><span class="badge badge-info" style="color:#000000"><%= t.total_alunos %></span></td>
+          <td style="text-align:center"><% if(t.status==='ativa'){ %><span class="badge badge-success" style="color:#000000">Ativa</span><% }else{ %><span class="badge badge-secondary" style="color:#000000">Inativa</span><% } %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

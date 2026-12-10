@@ -1,0 +1,534 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-cash-stack" style="color:var(--primary)"></i> Mensalidades</h1>
+    <p class="text-muted fs-sm">Gerencie e acompanhe as mensalidades</p>
+  </div>
+  <% if (isAdmin) { %>
+  <button class="btn btn-primary" onclick="document.getElementById('modal-gerar').style.display='flex'">
+    <i class="bi bi-plus-circle"></i> Nova Mensalidade
+  </button>
+  <% } else { %>
+  <a href="/dashboard" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+  <% } %>
+</div>
+
+
+<!-- Cards de resumo -->
+<div class="grid grid-3 mb-4">
+  <div class="stat-card">
+    <div class="stat-info">
+      <div class="stat-label">Receita Recebida</div>
+      <div class="stat-value" style="font-size:20px;color:var(--success)"><%= formatarMoeda(resumo.receita_recebida) %></div>
+      <div class="stat-sub"><%= resumo.total_pagas %> pagas</div>
+    </div>
+    <div class="stat-icon green"><i class="bi bi-check-circle"></i></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-info">
+      <div class="stat-label">Em Aberto</div>
+      <div class="stat-value" style="font-size:20px;color:var(--warning)"><%= formatarMoeda(resumo.receita_pendente) %></div>
+      <div class="stat-sub"><%= resumo.total_pendentes %> pendente(s)<% if (Number(resumo.total_vencidas) > 0) { %> + <%= resumo.total_vencidas %> vencida(s)<% } %></div>
+    </div>
+    <div class="stat-icon amber"><i class="bi bi-clock"></i></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-info">
+      <div class="stat-label">Vencidas</div>
+      <div class="stat-value" style="font-size:20px;color:var(--danger)"><%= resumo.total_vencidas %></div>
+      <div class="stat-sub">em atraso</div>
+    </div>
+    <div class="stat-icon red"><i class="bi bi-exclamation-circle"></i></div>
+  </div>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-3"><div class="card-body" style="padding:14px 20px">
+  <form method="GET" action="/mensalidades" class="filter-bar" id="form-filtros-mensalidades">
+    <% if (isAdmin) { %>
+      <div class="search-bar">
+        <i class="bi bi-search search-icon"></i>
+        <input type="text" name="search" id="input-busca-aluno" value="<%= filtros.search %>" placeholder="Digite o nome do aluno..." oninput="filtrarEmTempoReal()" autocomplete="off">
+      </div>
+    <% } %>
+
+    <!-- Filtro por Cursos -->
+    <select name="curso_id" id="filtro-curso" class="form-select" style="width:auto" onchange="filtrarEmTempoReal()">
+      <option value="">Todos os cursos</option>
+      <% if (typeof cursos !== 'undefined' && cursos && cursos.length) { %>
+        <% cursos.forEach(c => { %>
+          <option value="<%= c.id %>" <%= filtros.curso_id == c.id ? 'selected' : '' %>><%= c.nome %></option>
+        <% }) %>
+      <% } %>
+    </select>
+
+    <select name="status" class="form-select" style="width:auto">
+      <option value="">Todos os status</option>
+      <option value="pago" <%= filtros.status==='pago'?'selected':'' %>>Pago</option>
+      <option value="pendente" <%= filtros.status==='pendente'?'selected':'' %>>Pendente</option>
+      <option value="vencido" <%= filtros.status==='vencido'?'selected':'' %>>Vencido</option>
+      <option value="cancelado" <%= filtros.status==='cancelado'?'selected':'' %>>Cancelado</option>
+    </select>
+    <select name="mes" class="form-select" style="width:auto">
+      <option value="">Todos os meses</option>
+      <% mesesNomes.forEach((m,i)=>{ %><option value="<%= i+1 %>" <%= filtros.mes==(i+1)?'selected':'' %>><%= m %></option><% }) %>
+    </select>
+    <input type="number" name="ano" class="form-control" style="width:90px" value="<%= filtros.ano %>" placeholder="Ano" min="2020" max="2035">
+    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel"></i> Filtrar</button>
+    <a href="/mensalidades" class="btn btn-secondary btn-sm">Limpar</a>
+  </form>
+</div></div>
+
+<!-- Lista de Alunos (Formato Accordion) -->
+<% 
+  // Agrupa as mensalidades por aluno / matrícula
+  const gruposMap = new Map();
+  mensalidades.forEach(m => {
+    const key = m.aluno_id + '_' + m.matricula_id;
+    if (!gruposMap.has(key)) {
+      gruposMap.set(key, {
+        aluno_id: m.aluno_id,
+        aluno_nome: m.aluno_nome,
+        aluno_ra: m.aluno_ra,
+        aluno_foto: m.aluno_foto || null,
+        matricula_id: m.matricula_id,
+        matricula_numero: m.matricula_numero,
+        turma_nome: m.turma_nome,
+        curso_id: m.curso_id || '',
+        curso_nome: m.curso_nome,
+        itens: [],
+        total_pagas: 0,
+        total_pendentes: 0,
+        total_vencidas: 0,
+        valor_total: 0
+      });
+    }
+    const g = gruposMap.get(key);
+    g.itens.push(m);
+    if (m.status !== 'cancelado') g.valor_total += parseFloat(m.valor || 0);
+    if (m.status === 'pago') g.total_pagas++;
+    else if (m.status === 'vencido') g.total_vencidas++;
+    else if (m.status === 'pendente') g.total_pendentes++;
+  });
+  const listaGrupos = Array.from(gruposMap.values());
+%>
+
+<% if (listaGrupos.length === 0) { %>
+<div class="card">
+  <div class="card-body">
+    <div class="empty-state"><div class="empty-icon"><i class="bi bi-cash-stack" aria-hidden="true"></i></div><h5>Nenhuma mensalidade encontrada</h5></div>
+  </div>
+</div>
+<% } else { %>
+
+<% if (typeof listaTruncada !== 'undefined' && listaTruncada) { %>
+<div class="alert alert-warning mb-3" role="status" style="font-size:13px">
+  <i class="bi bi-info-circle" aria-hidden="true"></i> Exibindo os primeiros 1.000 registros. Use os filtros de mês, ano, curso ou busca para refinar a listagem.
+</div>
+<% } %>
+
+<!-- Barra de Ações do Accordion -->
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding:0 4px">
+  <div style="font-weight:700;color:var(--text-primary);font-size:14px;display:flex;align-items:center;gap:6px">
+    <i class="bi bi-people-fill" style="color:var(--primary);font-size:16px"></i>
+    <span id="contador-alunos-encontrados"><strong><%= listaGrupos.length %></strong> aluno<%= listaGrupos.length > 1 ? 's' : '' %> encontrado<%= listaGrupos.length > 1 ? 's' : '' %></span>
+  </div>
+  <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-all" onclick="toggleAllAccordions()" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:6px 14px;font-weight:600">
+    <i class="bi bi-arrows-expand" id="icon-toggle-all"></i>
+    <span id="text-toggle-all">Expandir Todos</span>
+  </button>
+</div>
+
+<!-- Feedback caso a busca em tempo real não retorne nada -->
+<div id="busca-vazia-feedback" class="card mb-3" style="display:none;border-radius:16px">
+  <div class="card-body">
+    <div class="empty-state" style="padding:28px 20px"><div class="empty-icon"><i class="bi bi-search" aria-hidden="true"></i></div><h5>Nenhum aluno encontrado para esse filtro</h5><p class="text-muted">Tente outro nome ou altere o filtro de curso.</p></div>
+  </div>
+</div>
+
+<!-- Accordions dos Alunos -->
+<div class="aluno-accordion-container">
+  <% listaGrupos.forEach((g) => { %>
+  <div class="card mb-3 aluno-accordion-item" 
+       data-nome="<%= g.aluno_nome.toLowerCase() %>" 
+       data-ra="<%= (g.aluno_ra || '').toLowerCase() %>" 
+       data-curso-id="<%= g.curso_id %>"
+       data-curso-nome="<%= (g.curso_nome || '').toLowerCase() %>"
+       data-turma-nome="<%= (g.turma_nome || '').toLowerCase() %>"
+       style="border-radius:16px;border:1px solid var(--border);box-shadow:0 2px 8px rgba(92,66,34,0.04);overflow:hidden;transition:all 0.2s ease">
+    
+    <!-- Cabeçalho do Aluno (Clicável) -->
+    <div class="aluno-accordion-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleAlunoAccordion(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAlunoAccordion(this);}" style="padding:14px 20px;background:#ffffff;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;gap:16px;transition:background 0.2s">
+      
+      <!-- Lado Esquerdo: Foto/Avatar + Nome e Matrícula -->
+      <div style="display:flex;align-items:center;gap:14px;flex:1;min-width:0">
+        <% if (g.aluno_foto) { %>
+          <img src="<%= g.aluno_foto %>" alt="<%= g.aluno_nome %>" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #fed7aa;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.06)">
+        <% } else { %>
+          <div style="width:42px;height:42px;border-radius:50%;background:#fff0df;color:var(--primary);border:2px solid #fed7aa;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex-shrink:0">
+            <%= g.aluno_nome.charAt(0).toUpperCase() %>
+          </div>
+        <% } %>
+
+        <div style="min-width:0;flex:1">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <% if(isAdmin){ %>
+              <a href="/alunos/<%= g.aluno_id %>" onclick="event.stopPropagation()" style="font-weight:700;font-size:15px;color:var(--text-primary);text-decoration:none">
+                <%= g.aluno_nome %>
+              </a>
+            <% } else { %>
+              <span style="font-weight:700;font-size:15px;color:var(--text-primary)"><%= g.aluno_nome %></span>
+            <% } %>
+            <span style="background:#f1f5f9;color:#475569;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;border:1px solid #e2e8f0"><%= g.aluno_ra %></span>
+          </div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span style="display:inline-flex;align-items:center;gap:4px">
+              <i class="bi bi-music-note-beamed" style="color:var(--primary)"></i> <%= g.turma_nome %> &bull; <%= g.curso_nome %>
+            </span>
+            <span style="color:#cbd5e1">&bull;</span>
+            <span style="color:#64748b">
+              <i class="bi bi-card-list"></i>
+              <% if(isAdmin){ %>
+                <a href="/matriculas/<%= g.matricula_id %>" onclick="event.stopPropagation()" style="color:#64748b;text-decoration:none"><%= g.matricula_numero %></a>
+              <% } else { %>
+                <%= g.matricula_numero %>
+              <% } %>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lado Direito: Apenas VENCIDAS (se houver) + Setinha -->
+      <div style="display:flex;align-items:center;gap:12px;flex-shrink:0">
+        <% if (g.total_vencidas > 0) { %>
+          <span style="background:#fee2e2;color:#dc2626;border:1px solid #fecaca;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px">
+            <i class="bi bi-exclamation-triangle-fill"></i> <%= g.total_vencidas %> vencida<%= g.total_vencidas > 1 ? 's' : '' %>
+          </span>
+        <% } %>
+
+        <!-- Botão com a Setinha que gira -->
+        <div class="accordion-chevron-box" style="width:34px;height:34px;border-radius:50%;background:#f8fafc;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;color:#475569;transition:all 0.25s ease;flex-shrink:0">
+          <i class="bi bi-chevron-down" style="font-size:14px;font-weight:bold;transition:transform 0.25s ease"></i>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Tabela expansível de mensalidades deste aluno -->
+    <div class="aluno-accordion-body" style="display:none;border-top:1px solid var(--border);background:#fafafa">
+      <div style="overflow-x:auto">
+        <table class="table mb-0" style="table-layout:fixed;width:100%;border-collapse:collapse;background:#ffffff">
+          <thead>
+            <tr style="background:#f8fafc">
+              <th style="text-align:center;border-right:1px solid var(--border);width:10%;font-size:12px;color:#64748b;font-weight:700">MÊS/ANO</th>
+              <th style="text-align:center;border-right:1px solid var(--border);width:10%;font-size:12px;color:#64748b;font-weight:700">VALOR</th>
+              <th style="text-align:center;border-right:1px solid var(--border);width:11%;font-size:12px;color:#64748b;font-weight:700">VENCIMENTO</th>
+              <th style="text-align:center;border-right:1px solid var(--border);width:11%;font-size:12px;color:#64748b;font-weight:700">PAGO EM</th>
+              <th style="text-align:center;border-right:1px solid var(--border);width:10%;font-size:12px;color:#64748b;font-weight:700">MÉTODO</th>
+              <th style="text-align:center;border-right:1px solid var(--border);width:10%;font-size:12px;color:#64748b;font-weight:700">STATUS</th>
+              <th style="text-align:center;width:38%;font-size:12px;color:#64748b;font-weight:700">AÇÕES</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% g.itens.forEach(m => { %>
+            <tr>
+              <td style="text-align:center;border-right:1px solid var(--border)">
+                <strong><%= mesesNomes[m.mes_referencia-1] %>/<%= m.ano_referencia %></strong>
+              </td>
+              <td style="text-align:center;border-right:1px solid var(--border);font-weight:600">
+                <% if(m.status !== 'pago' && m.status !== 'cancelado' && m.estaVencido) { %>
+                  <span style="font-weight:700;color:#dc2626;font-size:13px"><%= formatarMoeda(m.valorTotal) %></span>
+                <% } else if(m.status === 'pago') { %>
+                  <%= formatarMoeda(m.valor_pago != null ? m.valor_pago : m.valor) %>
+                <% } else if(m.status === 'cancelado') { %>
+                  <span style="color:#94a3b8;text-decoration:line-through"><%= formatarMoeda(m.valor) %></span>
+                <% } else { %>
+                  <%= formatarMoeda(m.valor) %>
+                <% } %>
+              </td>
+              <td style="text-align:center;border-right:1px solid var(--border)">
+                <%= formatarData(m.vencimento) %>
+              </td>
+              <td style="text-align:center;border-right:1px solid var(--border)">
+                <%= m.data_pagamento ? formatarData(m.data_pagamento) : '—' %>
+              </td>
+              <td style="text-align:center;border-right:1px solid var(--border)">
+                <% if(m.status==='pago' && m.metodo_pagamento==='pix'){ %><span style="color:#00c48c;font-weight:600;font-size:12px"><i class="bi bi-qr-code"></i> Pix</span>
+                <% }else if(m.status==='pago' && m.metodo_pagamento==='boleto'){ %><span style="color:#6c757d;font-weight:600;font-size:12px"><i class="bi bi-upc-scan"></i> Boleto</span>
+                <% }else if(m.status==='pago' && m.metodo_pagamento==='dinheiro'){ %><span style="color:#28a745;font-weight:600;font-size:12px"><i class="bi bi-cash"></i> Dinheiro</span>
+                <% }else if(m.status==='pago' && m.metodo_pagamento==='transferencia'){ %><span style="color:#0284c7;font-weight:600;font-size:12px"><i class="bi bi-bank"></i> Transferência</span>
+                <% }else if(m.status==='pago' && m.metodo_pagamento==='cartao_credito'){ %><span style="color:#6f42c1;font-weight:600;font-size:12px"><i class="bi bi-credit-card"></i> Crédito</span>
+                <% }else if(m.status==='pago' && m.metodo_pagamento==='cartao_debito'){ %><span style="color:#6f42c1;font-weight:600;font-size:12px"><i class="bi bi-credit-card-2-back"></i> Débito</span>
+                <% }else if(m.status==='pago' && m.metodo_pagamento && m.metodo_pagamento.startsWith('cartao')){ %><span style="color:#6f42c1;font-weight:600;font-size:12px"><i class="bi bi-credit-card"></i> Cartão</span>
+                <% }else{ %><span class="text-muted" style="font-size:12px">—</span><% } %>
+              </td>
+              <td style="text-align:center;border-right:1px solid var(--border)">
+                <% if(m.status==='pago'){ %>
+                  <span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:#16a34a">
+                    <i class="bi bi-check-circle-fill"></i> Pago
+                  </span>
+                <% }else if(m.status==='cancelado'){ %>
+                  <span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:#64748b">
+                    <i class="bi bi-slash-circle-fill"></i> Cancelado
+                  </span>
+                <% }else if(m.status==='vencido' || m.estaVencido){ %>
+                  <span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:#dc2626">
+                    <i class="bi bi-exclamation-circle-fill"></i> Vencido
+                  </span>
+                <% }else{ %>
+                  <span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:#d97706">
+                    <i class="bi bi-clock-fill"></i> Pendente
+                  </span>
+                <% } %>
+              </td>
+              <td class="actions" style="text-align:center;padding:8px 6px">
+                <% if(m.status!=='pago' && m.status!=='cancelado'){ %>
+                  <div class="pay-options-group">
+                    <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'pix')" class="pay-btn-opt" title="Pagar com Pix via Mercado Pago">
+                      <i class="bi bi-qr-code" style="color:#00a878"></i> Pix
+                    </button>
+                    <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'cartao')" class="pay-btn-opt" title="Pagar com Cartão via Mercado Pago">
+                      <i class="bi bi-credit-card" style="color:#4f46e5"></i> Cartão
+                    </button>
+                    <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'boleto')" class="pay-btn-opt" title="Gerar Boleto via Mercado Pago">
+                      <i class="bi bi-upc-scan" style="color:#475569"></i> Boleto
+                    </button>
+                    <% if(isAdmin){ %>
+                      <button type="button" 
+                              class="pay-btn-opt pay-btn-dinheiro" 
+                              data-id="<%= m.id %>"
+                              data-aluno="<%= g.aluno_nome || m.aluno_nome || '' %>"
+                              data-ref="<%= mesesNomes[m.mes_referencia-1] %>/<%= m.ano_referencia %>"
+                              data-valor="<%= m.valorTotal || m.valor %>"
+                              data-original="<%= m.valor %>"
+                              data-vencida="<%= m.estaVencido ? '1' : '0' %>"
+                              data-dias="<%= m.diasAtraso || 0 %>"
+                              onclick="abrirModalDinheiro(this)" 
+                              title="Registrar Pagamento em Dinheiro">
+                        <i class="bi bi-cash" style="color:#16a34a"></i> Dinheiro
+                      </button>
+                    <% } %>
+                  </div>
+                <% } else if(m.status==='pago') { %>
+                  <a href="/mensalidades/<%= m.id %>/recibo" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm btn-icon" style="height:32px;width:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center" title="Recibo PDF" aria-label="Baixar recibo em PDF"><i class="bi bi-file-earmark-pdf"></i></a>
+                <% } %>
+                <% if(isAdmin && m.status!=='pago'){ %>
+                  <a href="/mensalidades/<%= m.id %>/editar" class="btn btn-warning btn-sm btn-icon" style="height:32px;width:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center" title="Editar"><i class="bi bi-pencil"></i></a>
+                <% } %>
+                <a href="/mensalidades/<%= m.id %>" class="btn btn-secondary btn-sm btn-icon" style="height:32px;width:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center" title="Ver Detalhes"><i class="bi bi-eye"></i></a>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+  <% }) %>
+</div>
+
+<script>
+function toggleAlunoAccordion(header) {
+  const item = header.closest('.aluno-accordion-item');
+  if (!item) return;
+  const body = item.querySelector('.aluno-accordion-body');
+  const chevronBox = item.querySelector('.accordion-chevron-box');
+  if (!body) return;
+
+  const isHidden = body.style.display === 'none';
+  header.setAttribute('aria-expanded', String(isHidden));
+  if (isHidden) {
+    body.style.display = 'block';
+    if (chevronBox) {
+      chevronBox.style.transform = 'rotate(180deg)';
+      chevronBox.style.background = 'var(--primary-light, #fff0df)';
+      chevronBox.style.color = 'var(--primary, #ef7434)';
+    }
+    item.style.borderColor = 'var(--primary, #ef7434)';
+  } else {
+    body.style.display = 'none';
+    if (chevronBox) {
+      chevronBox.style.transform = 'rotate(0deg)';
+      chevronBox.style.background = '#f8fafc';
+      chevronBox.style.color = '#475569';
+    }
+    item.style.borderColor = 'var(--border)';
+  }
+}
+
+let todosAbertos = false;
+function toggleAllAccordions() {
+  todosAbertos = !todosAbertos;
+  const cards = document.querySelectorAll('.aluno-accordion-item');
+  cards.forEach(item => {
+    const header = item.querySelector('.aluno-accordion-header');
+    const body = item.querySelector('.aluno-accordion-body');
+    const chevronBox = item.querySelector('.accordion-chevron-box');
+    if (!body) return;
+    if (header) header.setAttribute('aria-expanded', String(todosAbertos));
+
+    if (todosAbertos) {
+      body.style.display = 'block';
+      if (chevronBox) {
+        chevronBox.style.transform = 'rotate(180deg)';
+        chevronBox.style.background = 'var(--primary-light, #fff0df)';
+        chevronBox.style.color = 'var(--primary, #ef7434)';
+      }
+      item.style.borderColor = 'var(--primary, #ef7434)';
+    } else {
+      body.style.display = 'none';
+      if (chevronBox) {
+        chevronBox.style.transform = 'rotate(0deg)';
+        chevronBox.style.background = '#f8fafc';
+        chevronBox.style.color = '#475569';
+      }
+      item.style.borderColor = 'var(--border)';
+    }
+  });
+
+  const icon = document.getElementById('icon-toggle-all');
+  const text = document.getElementById('text-toggle-all');
+  if (icon && text) {
+    if (todosAbertos) {
+      icon.className = 'bi bi-arrows-collapse';
+      text.textContent = 'Recolher Todos';
+    } else {
+      icon.className = 'bi bi-arrows-expand';
+      text.textContent = 'Expandir Todos';
+    }
+  }
+}
+
+function filtrarEmTempoReal() {
+  const buscaInput = document.getElementById('input-busca-aluno');
+  const termo = buscaInput ? buscaInput.value.trim().toLowerCase() : '';
+  const cursoSelect = document.getElementById('filtro-curso');
+  const cursoId = cursoSelect ? cursoSelect.value : '';
+
+  const cards = document.querySelectorAll('.aluno-accordion-item');
+  let visiveis = 0;
+
+  cards.forEach(card => {
+    const nome = card.dataset.nome || '';
+    const ra = card.dataset.ra || '';
+    const cId = card.dataset.cursoId || '';
+    const cursoNome = card.dataset.cursoNome || '';
+    const turmaNome = card.dataset.turmaNome || '';
+
+    const bateBusca = !termo || nome.includes(termo) || ra.includes(termo) || cursoNome.includes(termo) || turmaNome.includes(termo);
+    const bateCurso = !cursoId || cId === cursoId;
+
+    if (bateBusca && bateCurso) {
+      card.style.display = '';
+      visiveis++;
+    } else {
+      card.style.display = 'none';
+    }
+  });
+
+  const contadorEl = document.getElementById('contador-alunos-encontrados');
+  if (contadorEl) {
+    contadorEl.innerHTML = '<strong>' + visiveis + '</strong> aluno' + (visiveis !== 1 ? 's' : '') + ' encontrado' + (visiveis !== 1 ? 's' : '');
+  }
+
+  const feedbackEl = document.getElementById('busca-vazia-feedback');
+  if (feedbackEl) {
+    feedbackEl.style.display = (visiveis === 0 && cards.length > 0) ? 'block' : 'none';
+  }
+}
+</script>
+
+<style>
+.aluno-accordion-header:hover {
+  background: #fdfbf7 !important;
+}
+.aluno-accordion-item:hover {
+  box-shadow: 0 4px 16px rgba(92, 66, 34, 0.08) !important;
+}
+</style>
+
+<% } %>
+
+<!-- MODAL: GERAR MENSALIDADE (admin) -->
+<% if (isAdmin) { %>
+<div id="modal-gerar" role="dialog" aria-modal="true" aria-labelledby="modal-gerar-titulo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;align-items:center;justify-content:center;padding:20px">
+  <div class="card" style="width:100%;max-width:520px;max-height:90vh;overflow-y:auto">
+    <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+      <h5 id="modal-gerar-titulo" style="margin:0"><i class="bi bi-plus-circle" aria-hidden="true" style="color:var(--primary)"></i> Nova Mensalidade</h5>
+      <button type="button" onclick="document.getElementById('modal-gerar').style.display='none'" aria-label="Fechar modal" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--text-muted);padding:4px 8px">&times;</button>
+    </div>
+    <div class="card-body">
+      <form action="/mensalidades/gerar" method="POST">
+        <div class="form-group">
+          <label for="sel-matricula" class="form-label">Aluno / Matrícula <span class="required" aria-hidden="true">*</span></label>
+          <select name="matricula_id" id="sel-matricula" class="form-select" required onchange="preencherAluno(this)">
+            <option value="">— Selecione a matrícula ativa —</option>
+            <% matriculas.forEach(mt=>{ %>
+            <option value="<%= mt.id %>" data-aluno="<%= mt.aluno_id %>" data-valor="<%= mt.valor_padrao || '' %>">
+              <%= mt.aluno_nome %> - <%= mt.turma_nome %> (Nº <%= mt.id %>)
+            </option>
+            <% }) %>
+          </select>
+          <input type="hidden" name="aluno_id" id="inp-aluno-id">
+        </div>
+        <% const hojeBrStr = typeof hojeISOBR === 'function' ? hojeISOBR() : new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+           const [anoAtualBr, mesAtualBr] = hojeBrStr.split('-').map(Number); %>
+        <div class="form-row form-row-2">
+          <div class="form-group">
+            <label for="gerar-mes" class="form-label">Mês <span class="required" aria-hidden="true">*</span></label>
+            <select id="gerar-mes" name="mes_referencia" class="form-select" required>
+              <% mesesNomes.forEach((m,i)=>{ %>
+              <option value="<%= i+1 %>" <%= (mesAtualBr === i + 1)?'selected':'' %>><%= m %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="gerar-ano" class="form-label">Ano <span class="required" aria-hidden="true">*</span></label>
+            <input id="gerar-ano" type="number" name="ano_referencia" class="form-control" value="<%= anoAtualBr %>" min="2020" max="2030" required>
+          </div>
+        </div>
+        <div class="form-row form-row-2">
+          <div class="form-group">
+            <label for="inp-valor" class="form-label">Valor (R$) <span class="required" aria-hidden="true">*</span></label>
+            <input type="number" name="valor" id="inp-valor" class="form-control" step="0.01" min="0.01" required placeholder="0,00">
+          </div>
+          <div class="form-group">
+            <label for="gerar-vencimento" class="form-label">Vencimento <span class="required" aria-hidden="true">*</span></label>
+            <input id="gerar-vencimento" type="date" name="vencimento" class="form-control" required
+              value="<%= hojeBrStr.slice(0, 8) %>10">
+          </div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button type="submit" class="btn btn-primary" style="flex:1"><i class="bi bi-check-circle"></i> Gerar Mensalidade</button>
+          <button type="button" onclick="document.getElementById('modal-gerar').style.display='none'" class="btn btn-secondary">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function preencherAluno(sel) {
+  const opt = sel.options[sel.selectedIndex];
+  document.getElementById('inp-aluno-id').value = opt.dataset.aluno || '';
+  const valor = opt.dataset.valor;
+  if (valor) document.getElementById('inp-valor').value = parseFloat(valor).toFixed(2);
+}
+// Fecha modal clicando fora ou pressionando Escape
+document.getElementById('modal-gerar').addEventListener('click', function(e) {
+  if (e.target === this) this.style.display = 'none';
+});
+document.addEventListener('keydown', function(e) {
+  const modalGerar = document.getElementById('modal-gerar');
+  if (e.key === 'Escape' && modalGerar && modalGerar.style.display !== 'none') {
+    modalGerar.style.display = 'none';
+  }
+});
+</script>
+<% } %>
+
+<%- include('../partials/footer') %>

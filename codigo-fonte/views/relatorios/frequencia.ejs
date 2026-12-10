@@ -1,0 +1,67 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+<div class="page-header no-print">
+  <h1><i class="bi bi-calendar-check" style="color:var(--primary)"></i> Relatório de Frequência</h1>
+  <div style="display:flex;gap:10px">
+    <% if (dados.length>0) { %><button type="button" class="btn btn-secondary" onclick="baixarPDF(this, '#main-content', 'relatorio-frequencia.pdf')"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Baixar PDF</button><button type="button" class="btn btn-secondary" onclick="imprimirPDF(this, '#main-content')"><i class="bi bi-printer" aria-hidden="true"></i> Imprimir</button><% } %>
+    <a href="/relatorios" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+  </div>
+</div>
+<div class="card mb-3 no-print"><div class="card-body" style="padding:14px 20px">
+  <form method="GET" action="/relatorios/frequencia" class="filter-bar">
+    <select name="turma_id" class="form-select" aria-label="Selecionar turma" style="width:auto"><option value="">Selecione a turma</option><% turmas.forEach(t=>{ %><option value="<%= t.id %>" <%= filtros.turma_id==t.id?'selected':'' %>><%= t.nome %></option><% }) %></select>
+    <input type="date" name="data_inicio" class="form-control" style="width:auto" value="<%= filtros.data_inicio %>" aria-label="Data de início" title="Data início">
+    <input type="date" name="data_fim" class="form-control" style="width:auto" value="<%= filtros.data_fim %>" aria-label="Data de fim" title="Data fim">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-search" aria-hidden="true"></i> Gerar</button>
+  </form>
+</div></div>
+<% if (dados.length > 0) { %>
+<div class="card">
+  <div class="card-header"><h5>Frequência dos Alunos</h5></div>
+  <div class="card-body" style="padding:0">
+    <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
+      <thead>
+        <tr style="background:#e6f4ea !important">
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Aluno</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">RA</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Aulas</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Presenças</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Faltas</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">%</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center">Situação</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% dados.forEach(d=>{ %>
+        <tr>
+          <td style="text-align:center;border-right:1px solid var(--border)"><strong><%= d.aluno_nome %></strong></td>
+          <td style="text-align:center;border-right:1px solid var(--border)"><span class="badge badge-secondary"><%= d.ra %></span></td>
+          <td style="text-align:center;border-right:1px solid var(--border)"><%= d.total_aulas %></td>
+          <td style="text-align:center;border-right:1px solid var(--border);color:var(--success);font-weight:600"><%= d.presencas %></td>
+          <td style="text-align:center;border-right:1px solid var(--border);color:var(--danger);font-weight:600"><%= d.faltas %></td>
+          <td style="text-align:center;border-right:1px solid var(--border)">
+            <div style="display:flex;align-items:center;justify-content:center;gap:8px">
+              <div role="progressbar" aria-label="Frequência de <%= d.aluno_nome %>" aria-valuenow="<%= parseFloat(d.percentual) %>" aria-valuemin="0" aria-valuemax="100" style="background:#e2e8f0;border-radius:4px;height:8px;width:80px;overflow:hidden">
+                <div class="freq-bar-fill" data-width="<%= d.percentual %>" data-ok="<%= parseFloat(d.percentual)>=75 ? '1' : '0' %>" style="height:100%"></div>
+              </div>
+              <strong><%= d.percentual %>%</strong>
+            </div>
+          </td>
+          <td style="text-align:center"><% if(parseFloat(d.percentual)>=75){ %><span class="badge badge-success">Regular</span><% }else{ %><span class="badge badge-danger">Em risco</span><% } %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<% } else if (filtros.turma_id) { %>
+<div class="card"><div class="card-body"><div class="empty-state" style="padding:30px"><p>Nenhum aluno ativo encontrado para esta turma no período selecionado.</p></div></div></div>
+<% } %>
+<script>
+  document.querySelectorAll('.freq-bar-fill').forEach((el) => {
+    el.style.width = (el.dataset.width || 0) + '%';
+    el.style.background = el.dataset.ok === '1' ? 'var(--success)' : 'var(--danger)';
+  });
+</script>
+<%- include('../partials/footer') %>

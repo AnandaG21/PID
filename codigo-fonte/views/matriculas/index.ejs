@@ -1,0 +1,81 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-file-earmark-check" style="color:var(--primary)"></i> Matrículas</h1>
+    <p class="text-muted fs-sm"><%= matriculas.length %> matrícula(s) encontrada(s)</p>
+  </div>
+  <div style="display:flex;gap:8px">
+    <a href="/matriculas/adicionar-curso" class="btn btn-secondary"><i class="bi bi-person-plus"></i> Adicionar Curso</a>
+    <a href="/matriculas/nova" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nova Matrícula</a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body" style="padding:14px 20px">
+    <form method="GET" action="/matriculas" class="filter-bar">
+      <div class="search-bar">
+        <i class="bi bi-search search-icon"></i>
+        <input type="text" name="search" value="<%= search %>" placeholder="Buscar aluno, nº matrícula, RA...">
+      </div>
+      <select name="status" class="form-select" style="width:auto">
+        <option value="">Todos os status</option>
+        <option value="ativa" <%= statusFiltro==='ativa'?'selected':'' %>>Ativa</option>
+        <option value="cancelada" <%= statusFiltro==='cancelada'?'selected':'' %>>Cancelada</option>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel"></i> Filtrar</button>
+      <a href="/matriculas" class="btn btn-secondary btn-sm">Limpar</a>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body" style="padding:0">
+    <% if (matriculas.length === 0) { %>
+    <div class="empty-state"><div class="empty-icon"><i class="bi bi-file-earmark-check" aria-hidden="true"></i></div><h5>Nenhuma matrícula encontrada</h5></div>
+    <% } else { %>
+    <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
+      <thead>
+        <tr style="background:#e6f4ea !important">
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Nº</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Aluno</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Curso</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Turma</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Professor</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Data</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Status</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% matriculas.forEach(m => { %>
+        <tr>
+          <td style="text-align:center;border-right:1px solid var(--border)"><a href="/matriculas/<%= m.id %>" style="font-weight:600;font-size:12px"><%= m.numero %></a></td>
+          <td style="text-align:center;border-right:1px solid var(--border)">
+            <a href="/alunos/<%= m.aluno_id %>" style="font-weight:600"><%= m.aluno_nome %></a>
+            <span class="badge badge-secondary fs-sm"><%= m.aluno_ra %></span>
+          </td>
+          <td style="text-align:center;border-right:1px solid var(--border)"><span class="badge badge-purple"><%= m.curso_nome %></span></td>
+          <td style="text-align:center;border-right:1px solid var(--border)"><%= m.turma_nome %></td>
+          <td class="text-muted" style="text-align:center;border-right:1px solid var(--border)"><%= m.professor_nome %></td>
+          <td style="text-align:center;border-right:1px solid var(--border)"><%= formatarData(m.data_matricula) %></td>
+          <td style="text-align:center;border-right:1px solid var(--border)">
+            <% if(m.status==='ativa'){ %><span class="badge badge-success">Ativa</span>
+            <% }else if(m.status==='cancelada'){ %><span class="badge badge-danger">Cancelada</span>
+            <% }else{ %><span class="badge badge-secondary"><%= m.status %></span><% } %>
+          </td>
+          <td class="actions" style="text-align:center;justify-content:center">
+            <a href="/matriculas/<%= m.id %>" class="btn btn-secondary btn-sm btn-icon" aria-label="Ver detalhes e opções da matrícula <%= m.numero %>" title="Ver Detalhes da Matrícula"><i class="bi bi-eye" aria-hidden="true"></i></a>
+            <a href="/relatorios/comprovante/<%= m.id %>" class="btn btn-secondary btn-sm btn-icon" aria-label="Imprimir comprovante de <%= m.aluno_nome %> (abre em nova aba)" title="Comprovante" target="_blank" rel="noopener noreferrer"><i class="bi bi-printer" aria-hidden="true"></i></a>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

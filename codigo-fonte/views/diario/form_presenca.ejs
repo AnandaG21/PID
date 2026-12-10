@@ -1,0 +1,48 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header mb-4">
+  <div>
+    <h1 style="font-weight:700;color:#000000;display:inline-block;border-bottom:3px solid var(--primary,#ea580c);padding-bottom:6px;margin:0"><i class="bi bi-journal-check" style="color:var(--primary)"></i> Registrar Presença</h1>
+  </div>
+  <a href="<%= isProfessor ? '/dashboard' : '/diario' %>" class="btn btn-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar</a>
+</div>
+
+<form action="/diario<%= diario ? '/' + diario.id + '?_method=PUT' : '' %>" method="POST">
+  <div class="card mb-3">
+    <div class="card-header"><h5><i class="bi bi-info-circle"></i> Dados da Turma</h5></div>
+    <div class="card-body">
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label">Turma <span class="required">*</span></label>
+          <select id="turma_id_diario" name="turma_id" class="form-select" required <%= diario ? 'disabled' : '' %>>
+            <option value="">Selecione a turma</option>
+            <% turmas.forEach(t=>{ %>
+            <option value="<%= t.id %>" <%= (diario && diario.turma_id==t.id) || (!diario && turmaSelecionada==t.id) ? 'selected' : '' %>><%= t.nome %> (<%= t.curso_nome %>)</option>
+            <% }) %>
+          </select>
+          <% if (diario) { %><input type="hidden" name="turma_id" value="<%= diario.turma_id %>"><% } %>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Data da Aula <span class="required">*</span></label>
+          <input type="date" name="data_aula" class="form-control" required value="<%= diario ? formatarDataISO(diario.data_aula) : hoje %>">
+        </div>
+      </div>
+      <!-- Campos ocultos vazios para compatibilidade -->
+      <input type="hidden" name="conteudo" value="Chamada realizada">
+    </div>
+  </div>
+
+  <!-- Lista de presença dinâmica (só para novos registros) -->
+  <% if (!diario) { %>
+  <div id="alunos_presenca"></div>
+  <% } %>
+
+  <div style="display:flex;gap:12px;margin-top:16px">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Salvar Registro</button>
+    <a href="<%= isProfessor ? '/dashboard' : '/diario' %>" class="btn btn-secondary">Cancelar</a>
+  </div>
+</form>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --verde-escuro: #174d48;
+      --verde-medio: #1fa89b;
+      --verde-claro: #38bfae;
+      --laranja: #ef7434;
+      --laranja-escuro: #d95f22;
+      --branco: #ffffff;
+      --fundo-pagina: #113d39;
+      --texto-escuro: #174d48;
+      --texto-suave: #62827e;
+      --input-fundo: #f2f7f6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #1b5b55 0%, var(--fundo-pagina) 100%);
+      font-family: 'Poppins', sans-serif;
+      padding: clamp(16px, 3vw, 40px);
+    }
+
+    .login-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 1100px;
+      min-height: 620px;
+      background: linear-gradient(135deg, var(--verde-medio) 0%, var(--verde-claro) 45%, var(--laranja) 100%);
+      border-radius: 40px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.35);
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      overflow: hidden;
+    }
+
+    .shape { position: absolute; border-radius: 32px; background: rgba(255,255,255,0.14); backdrop-filter: blur(8px); pointer-events: none; }
+    .shape-1 { width: 170px; height: 170px; top: 8%; left: 6%; }
+    .shape-2 { width: 220px; height: 220px; bottom: 4%; left: 14%; }
+    .shape-3 { width: 130px; height: 130px; bottom: 26%; left: 34%; }
+
+    .left-panel {
+      position: relative;
+      padding: clamp(40px, 5vw, 70px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: var(--branco);
+      z-index: 2;
+    }
+
+    .icon-box { width: 100%; display: flex; justify-content: flex-start; margin-top: 5px; }
+
+    .logo-container {
+      background: rgba(255,255,255,0.22);
+      backdrop-filter: blur(12px);
+      padding: 16px 24px;
+      border-radius: 24px;
+      border: 1px solid rgba(255,255,255,0.3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+    }
+
+    .logo-container .logo-img { max-width: 160px; max-height: 80px; object-fit: contain; }
+
+    .welcome-text { margin-bottom: 20px; }
+    .welcome-text h1 { font-size: clamp(32px, 3.8vw, 48px); font-weight: 800; color: var(--branco); line-height: 1.15; margin-bottom: 14px; text-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    .welcome-text p { font-size: 15px; color: rgba(255,255,255,0.95); font-weight: 400; line-height: 1.6; max-width: 440px; }
+
+    .steps { display: flex; flex-direction: column; gap: 16px; margin-top: 32px; }
+    .step { display: flex; align-items: flex-start; gap: 14px; }
+    .step-num { width: 32px; height: 32px; min-width: 32px; border-radius: 50%; background: rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #fff; }
+    .step-text { font-size: 13.5px; color: rgba(255,255,255,0.9); line-height: 1.5; padding-top: 5px; }
+
+    .right-panel {
+      position: relative;
+      background: var(--branco);
+      border-radius: 36px;
+      margin: 14px;
+      padding: clamp(36px, 5vw, 60px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      z-index: 3;
+      box-shadow: -10px 0 40px rgba(0,0,0,0.06);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--texto-suave);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      margin-bottom: 28px;
+      transition: all 0.2s ease;
+    }
+    .back-link:hover { color: var(--laranja); transform: translateX(-3px); }
+
+    .form-header { text-align: center; margin-bottom: 28px; }
+    .form-icon { width: 60px; height: 60px; border-radius: 18px; background: linear-gradient(135deg, var(--verde-medio), var(--verde-claro)); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; box-shadow: 0 8px 20px rgba(31,168,155,0.3); }
+    .form-icon i { font-size: 26px; color: #fff; }
+    .form-header h2 { font-size: 28px; font-weight: 800; color: var(--texto-escuro); margin-bottom: 6px; }
+    .form-header p { font-size: 13.5px; color: var(--texto-suave); }
+
+    .field { margin-bottom: 20px; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-wrap i { position: absolute; left: 20px; color: var(--verde-medio); font-size: 18px; }
+
+    input {
+      width: 100%;
+      padding: 16px 20px 16px 52px;
+      border: 1.5px solid transparent;
+      background: var(--input-fundo);
+      border-radius: 30px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--texto-escuro);
+      outline: none;
+      transition: all 0.25s ease;
+    }
+    input::placeholder { color: #92aca7; font-weight: 400; }
+    input:focus { background: #fff; border-color: var(--verde-medio); box-shadow: 0 0 0 4px rgba(31,168,155,0.15); }
+
+    .btn-submit {
+      width: 100%;
+      margin-top: 12px;
+      padding: 16px;
+      border: none;
+      border-radius: 30px;
+      background: linear-gradient(90deg, var(--laranja) 0%, #ff8b4d 100%);
+      color: var(--branco);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(239,116,52,0.35);
+      transition: all 0.3s ease;
+    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 15px 30px rgba(239,116,52,0.45); background: linear-gradient(90deg, var(--laranja-escuro) 0%, var(--laranja) 100%); }
+    .btn-submit:active { transform: translateY(0); }
+
+    .alert {
+      margin-bottom: 20px;
+      padding: 12px 18px;
+      border-radius: 20px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .alert-error { color: #c93b18; background: #fff0ec; border: 1px solid #ffd8cc; }
+    .alert-success { color: #0d6b5b; background: #e8faf7; border: 1px solid #b6ece4; }
+
+    /* Box especial para exibir o link de redefinição */
+    .reset-link-box {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: #f0fdf9;
+      border: 1.5px dashed var(--verde-medio);
+    }
+    .reset-link-box p { font-size: 12px; color: var(--texto-suave); margin-bottom: 10px; font-weight: 600; }
+    .reset-link-box a {
+      word-break: break-all;
+      font-size: 12px;
+      color: var(--verde-medio);
+      font-weight: 600;
+      text-decoration: none;
+      background: rgba(31,168,155,0.08);
+      padding: 8px 12px;
+      border-radius: 10px;
+      display: block;
+      line-height: 1.5;
+      transition: background 0.2s;
+    }
+    .reset-link-box a:hover { background: rgba(31,168,155,0.16); }
+
+    .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0 16px; }
+    .divider hr { flex: 1; border: none; border-top: 1px solid #e4eeec; }
+    .divider span { font-size: 12px; color: var(--texto-suave); font-weight: 600; white-space: nowrap; }
+
+    .link-login { display: block; text-align: center; font-size: 13.5px; color: var(--texto-suave); font-weight: 600; text-decoration: none; transition: color 0.2s; }
+    .link-login span { color: var(--laranja); }
+    .link-login:hover span { text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .login-wrapper { grid-template-columns: 1fr; max-width: 520px; border-radius: 32px; }
+      .left-panel { padding: 40px 30px 28px; text-align: center; align-items: center; }
+      .icon-box { justify-content: center; }
+      .right-panel { border-radius: 28px; margin: 10px; padding: 36px 24px; }
+      .shape { display: none; }
+      .steps { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="login-wrapper">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+
+    <section class="left-panel">
+      <div class="icon-box">
+        <div class="logo-container">
+          <img src="<%= (typeof site !== 'undefined' && site.logo_url) || '/assets/img/Escola Musical.png' %>" class="logo-img" alt="Logo <%= (typeof site !== 'undefined' && site.nome_escola) || 'SEM - Escola de Música' %>">
+        </div>
+      </div>
+      <div class="welcome-text">
+        <h1>Recuperação de Senha</h1>
+        <p>Não se preocupe! Vamos ajudar você a recuperar o acesso à sua conta.</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-text">Informe seu e-mail cadastrado no sistema.</div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-text">Receba um código de 6 dígitos no seu e-mail.</div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-text">Digite o código e defina sua nova senha.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="right-panel">
+      <a class="back-link" href="/login">
+        <i class="bi bi-arrow-left"></i> Voltar ao login
+      </a>
+
+      <div class="form-header">
+        <div class="form-icon"><i class="bi bi-key"></i></div>
+        <h2>Esqueci minha senha</h2>
+        <p>Informe seu e-mail para receber o código de recuperação.</p>
+      </div>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-error" role="alert">
+          <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+          <span><%= error %></span>
+        </div>
+      <% } %>
+
+      <% if (typeof success !== 'undefined' && success) { %>
+        <div class="alert alert-success" role="status" aria-live="polite">
+          <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+          <span><%= success %></span>
+        </div>
+      <% } %>
+
+      <form id="form-esqueci-senha" action="/esqueci-senha" method="POST">
+        <div class="field">
+          <label for="email" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Seu e-mail cadastrado</label>
+          <div class="input-wrap">
+            <i class="bi bi-envelope" aria-hidden="true"></i>
+            <input id="email" type="email" name="email" placeholder="Seu e-mail cadastrado" autocomplete="email" required autofocus>
+          </div>
+        </div>
+
+        <button id="btn-enviar-codigo" type="submit" class="btn-submit">
+          <i class="bi bi-send"></i>
+          <span>Enviar Código de Recuperação</span>
+        </button>
+      </form>
+
+      <div class="divider">
+        <hr><span>ou</span><hr>
+      </div>
+
+      <a href="/login" class="link-login">Lembrou a senha? <span>Fazer login</span></a>
+    </section>
+  </main>
+  <script>
+    const formEsqueci = document.getElementById('form-esqueci-senha');
+    if (formEsqueci) {
+      formEsqueci.addEventListener('submit', function() {
+        const btn = document.getElementById('btn-enviar-codigo');
+        if (btn && !btn.disabled) {
+          btn.disabled = true;
+          btn.style.opacity = '0.75';
+          btn.style.cursor = 'wait';
+          const span = btn.querySelector('span');
+          if (span) span.textContent = 'Enviando código...';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

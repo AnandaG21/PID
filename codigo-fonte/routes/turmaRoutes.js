@@ -1,0 +1,12 @@
+﻿const express = require("express");
+const router = express.Router();
+const c = require("../controllers/turmaController");
+const { apenasAdmin, adminOuProfessor } = require("../middleware/authMiddleware");
+router.get("/", apenasAdmin, c.listar);
+router.get("/nova", apenasAdmin, c.novo);
+router.post("/", apenasAdmin, c.criar);
+router.get("/:id", adminOuProfessor, c.visualizar);
+router.get("/:id/editar", apenasAdmin, c.editar);
+router.put("/:id", apenasAdmin, c.atualizar);
+router.put("/:id/status", apenasAdmin, c.toggleStatus);
+module.exports = router;

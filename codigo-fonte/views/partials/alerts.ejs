@@ -1,0 +1,21 @@
+<% if (success) { %>
+<div class="alert alert-success" role="status" aria-live="polite">
+  <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+  <%= success %>
+  <button type="button" class="alert-close" aria-label="Fechar alerta"><span aria-hidden="true">✕</span></button>
+</div>
+<% } %>
+<% if (error) { %>
+<div class="alert alert-error" role="alert" aria-live="assertive">
+  <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+  <%= error %>
+  <button type="button" class="alert-close" aria-label="Fechar alerta"><span aria-hidden="true">✕</span></button>
+</div>
+<% } %>
+<% if (warning) { %>
+<div class="alert alert-warning" role="status" aria-live="polite">
+  <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+  <%= warning %>
+  <button type="button" class="alert-close" aria-label="Fechar alerta"><span aria-hidden="true">✕</span></button>
+</div>
+<% } %>

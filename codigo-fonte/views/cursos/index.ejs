@@ -1,0 +1,43 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+<div class="page-header">
+  <div><h1><i class="bi bi-music-note-beamed" style="color:var(--primary)"></i> Cursos e Modalidades</h1>
+  <p class="text-muted fs-sm"><%= cursos.length %> curso(s)</p></div>
+  <% if (isAdmin) { %><a href="/cursos/novo" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Novo Curso</a><% } %>
+</div>
+<div class="filter-bar mb-3">
+  <form method="GET" action="/cursos" class="filter-bar">
+    <select name="status" class="form-select"><option value="">Todos</option><option value="ativo" <%= statusFiltro==='ativo'?'selected':'' %>>Ativo</option><option value="inativo" <%= statusFiltro==='inativo'?'selected':'' %>>Inativo</option></select>
+    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel"></i> Filtrar</button>
+    <a href="/cursos" class="btn btn-secondary btn-sm">Limpar</a>
+  </form>
+</div>
+<div class="grid grid-auto">
+  <% cursos.forEach(c => { %>
+  <div class="card">
+    <div class="card-body">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+        <h5 style="font-size:15px;font-weight:700;margin:0"><%= c.nome %></h5>
+        <% if(c.status==='ativo'){ %><span class="badge badge-success">Ativo</span><% }else{ %><span class="badge badge-danger">Inativo</span><% } %>
+      </div>
+      <% if(c.descricao){ %><p class="text-muted fs-sm mb-2"><%= c.descricao.slice(0,80) %>...</p><% } %>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
+        <% if(c.nivel){ %><span class="badge badge-info"><i class="bi bi-bar-chart"></i> <%= c.nivel %></span><% } %>
+        <% if(c.valor){ %><span class="badge badge-purple">R$ <%= parseFloat(c.valor).toFixed(2).replace('.',',') %>/mês</span><% } %>
+        <% if(c.faixa_etaria){ %><span class="badge badge-secondary"><i class="bi bi-people"></i> <%= c.faixa_etaria %></span><% } %>
+      </div>
+      <% if (isAdmin) { %>
+      <div class="actions" style="display:flex;gap:8px;align-items:center">
+        <a href="/cursos/<%= c.id %>/editar" class="btn btn-secondary btn-sm"><i class="bi bi-pencil"></i> Editar</a>
+        <form action="/cursos/<%= c.id %>?_method=DELETE" method="POST" style="margin:0">
+          <button type="submit" class="btn btn-danger btn-sm" data-confirm="Tem certeza que deseja excluir o curso <%= c.nome %>?" title="Excluir"><i class="bi bi-trash"></i> Excluir</button>
+        </form>
+      </div>
+      <% } %>
+    </div>
+  </div>
+  <% }) %>
+  <% if (cursos.length === 0) { %><div class="empty-state" style="grid-column:1/-1"><div class="empty-icon"><i class="bi bi-music-note-list" aria-hidden="true"></i></div><h5>Nenhum curso cadastrado</h5></div><% } %>
+</div>
+<%- include('../partials/footer') %>

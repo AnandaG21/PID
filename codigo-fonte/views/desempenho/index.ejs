@@ -1,0 +1,463 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<style>
+  .conceito-group {
+    border: 0;
+    padding: 0;
+    margin: 0 0 16px 0;
+  }
+  .conceito-group legend {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 8px;
+    padding: 0;
+  }
+  .conceito-pills {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 560px) {
+    .conceito-pills {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .conceito-pill {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 8px;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    user-select: none;
+    margin: 0;
+  }
+  .conceito-pill:hover {
+    border-color: #94a3b8;
+    background: #f8fafc;
+  }
+  .conceito-pill input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+  .conceito-pill:has(input:focus-visible) {
+    outline: 3px solid var(--primary, #ea580c);
+    outline-offset: 2px;
+  }
+  .conceito-pill[data-conceito="Excelente"]:has(input:checked) {
+    background: #dcfce7;
+    border-color: #15803d;
+    color: #065f46;
+  }
+  .conceito-pill[data-conceito="Bom"]:has(input:checked) {
+    background: #e0f2f1;
+    border-color: #0f766e;
+    color: #115e59;
+  }
+  .conceito-pill[data-conceito="Regular"]:has(input:checked) {
+    background: #fef3c7;
+    border-color: #b45309;
+    color: #78350f;
+  }
+  .conceito-pill[data-conceito="Em evolução"]:has(input:checked) {
+    background: #ffedd5;
+    border-color: #c2410c;
+    color: #9a3412;
+  }
+  .avaliacao-resumo-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    font-size: 14px;
+    color: #0f172a;
+  }
+  .avaliacao-resumo-bar strong {
+    color: #0f172a;
+  }
+  .avaliacao-resumo-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+</style>
+
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-graph-up" style="color:var(--primary)"></i> Desempenho dos Alunos</h1>
+    <p class="text-muted fs-sm"><%= alunos.length %> registro(s)</p>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body" style="padding:14px 20px">
+    <form method="GET" action="/desempenho" class="filter-bar">
+      <select name="turma_id" class="form-select" aria-label="Filtrar por turma" style="width:auto">
+        <option value="">Todas as turmas</option>
+        <% turmas.forEach(t => { %>
+        <option value="<%= t.id %>" <%= (filtros && filtros.turma_id == t.id) || turmaId == t.id ? 'selected' : '' %>><%= t.nome %> (<%= t.curso_nome %>)</option>
+        <% }) %>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel" aria-hidden="true"></i> Filtrar</button>
+      <a href="/desempenho" class="btn btn-secondary btn-sm">Limpar</a>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body" style="padding:0">
+    <% if (alunos.length === 0) { %>
+    <div class="empty-state">
+      <div class="empty-icon" aria-hidden="true"><i class="bi bi-graph-up"></i></div>
+      <h5>Nenhum aluno encontrado</h5>
+    </div>
+    <% } else { %>
+    <div class="table-responsive">
+      <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
+        <thead>
+          <tr style="background:#e6f4ea !important">
+            <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:12%;border-right:1px solid var(--border)">RA</th>
+            <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:<%= isProfessor ? '24%' : '28%' %>;border-right:1px solid var(--border)">ALUNO</th>
+            <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:20%;border-right:1px solid var(--border)">TURMA</th>
+            <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:14%;border-right:1px solid var(--border)">ÚLTIMA AVALIAÇÃO</th>
+            <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:14%;border-right:1px solid var(--border)">CONCEITO</th>
+            <% if (isProfessor) { %>
+            <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:8%;border-right:1px solid var(--border)">AVALIAR</th>
+            <% } %>
+            <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:<%= isProfessor ? '8%' : '12%' %>">HISTÓRICO</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% alunos.forEach(a => {
+               const rowTurmaId = a.turma_id || turmaId;
+               const rowTurmaNome = a.turma_nome ? (a.turma_nome + (a.curso_nome ? ' (' + a.curso_nome + ')' : '')) : (turmaSelecionada ? (turmaSelecionada.nome + ' (' + turmaSelecionada.curso_nome + ')') : '');
+          %>
+          <tr style="color:#000000">
+            <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
+              <span class="badge badge-secondary" style="color:#000000"><%= a.ra %></span>
+            </td>
+            <td style="text-align:center;border-right:1px solid var(--border);font-weight:600;color:#000000">
+              <%= a.nome_exibicao || a.nome %>
+            </td>
+            <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
+              <a href="/turmas/<%= rowTurmaId %>" style="font-weight:600;color:#000000"><%= a.turma_nome || (turmaSelecionada ? turmaSelecionada.nome : '—') %></a>
+            </td>
+            <td style="text-align:center;border-right:1px solid var(--border);color:#000000;font-size:13px;white-space:nowrap">
+              <% if (a.ultimaAvaliacao) { %>
+                <strong><%= formatarData(a.ultimaAvaliacao.data_avaliacao) %></strong>
+              <% } else { %>
+                <span style="color:#64748b">—</span>
+              <% } %>
+            </td>
+            <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
+              <% if (a.ultimaAvaliacao && a.ultimaAvaliacao.conceito) { %>
+                <span class="badge <%= conceitoBadge[a.ultimaAvaliacao.conceito] || 'badge-secondary' %>">
+                  <%= a.ultimaAvaliacao.conceito %>
+                </span>
+              <% } else { %>
+                <span style="color:#64748b">—</span>
+              <% } %>
+            </td>
+            <% if (isProfessor) { %>
+            <td style="text-align:center;border-right:1px solid var(--border)">
+              <button type="button" class="btn btn-primary btn-sm btn-icon btn-avaliar"
+                data-aluno-id="<%= a.id %>"
+                data-aluno-nome="<%= a.nome_exibicao || a.nome %>"
+                data-turma-id="<%= rowTurmaId %>"
+                data-turma-nome="<%= rowTurmaNome %>"
+                data-hoje="<%= hoje %>"
+                aria-label="Avaliar <%= a.nome_exibicao || a.nome %>"
+                title="Registrar Avaliação">
+                <i class="bi bi-clipboard2-plus" aria-hidden="true"></i>
+              </button>
+            </td>
+            <% } %>
+            <td class="actions" style="text-align:center">
+              <a href="/desempenho/aluno/<%= a.id %>/turma/<%= rowTurmaId %>" class="btn btn-secondary btn-sm btn-icon"
+                aria-label="Ver histórico de avaliações de <%= a.nome_exibicao || a.nome %>"
+                title="Ver histórico de avaliações">
+                <i class="bi bi-clock-history" aria-hidden="true"></i>
+              </a>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<% if (isProfessor) { %>
+<!-- ===================== MODAL DE AVALIAÇÃO SIMPLIFICADO ===================== -->
+<div id="modalAvaliacao" role="dialog" aria-modal="true" aria-labelledby="modalAvaliacaoTitulo" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:9999;overflow-y:auto;padding:24px 12px">
+  <div style="background:#fff;max-width:620px;margin:24px auto;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0.3);overflow:hidden">
+
+    <!-- Header do Modal -->
+    <div style="background:#e6f4ea;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cde8d4">
+      <h4 id="modalAvaliacaoTitulo" style="margin:0;font-weight:700;color:#000;display:inline-block;border-bottom:3px solid #ea580c;padding-bottom:4px">
+        <i class="bi bi-clipboard2-check" aria-hidden="true" style="color:#ea580c"></i> Nova Avaliação
+      </h4>
+      <button type="button" onclick="fecharModalAvaliacao()" aria-label="Fechar modal" style="background:none;border:none;font-size:22px;cursor:pointer;color:#475569;line-height:1;padding:4px 8px;border-radius:8px"><span aria-hidden="true">✕</span></button>
+    </div>
+
+    <div style="padding:24px">
+      <form id="formAvaliacao" method="POST" action="/desempenho">
+        <input type="hidden" id="modal_aluno_id" name="aluno_id">
+        <input type="hidden" id="modal_turma_id" name="turma_id">
+        <input type="hidden" id="modal_return_to" name="return_to" value="<%= turmaId ? '/desempenho?turma_id=' + turmaId : '/desempenho' %>">
+
+        <!-- Resumo Aluno / Turma -->
+        <div class="avaliacao-resumo-bar">
+          <span class="avaliacao-resumo-item">
+            <i class="bi bi-person-fill" style="color:#ea580c" aria-hidden="true"></i>
+            <strong id="modal_aluno_nome_texto">—</strong>
+          </span>
+          <span style="color:#94a3b8" aria-hidden="true">·</span>
+          <span class="avaliacao-resumo-item" style="color:#475569">
+            <i class="bi bi-music-note-list" aria-hidden="true"></i>
+            <span id="modal_turma_nome_texto">—</span>
+          </span>
+        </div>
+
+        <!-- Data -->
+        <div class="form-group" style="max-width:210px;margin-bottom:16px">
+          <label for="modal_data" class="form-label">Data <span class="required">*</span></label>
+          <input type="date" id="modal_data" name="data_avaliacao" class="form-control" required>
+        </div>
+
+        <!-- Conceito (sem nota numérica) -->
+        <fieldset class="conceito-group">
+          <legend>Como está o desempenho?</legend>
+          <div class="conceito-pills">
+            <% conceitos.forEach((c, i) => { %>
+            <label class="conceito-pill" data-conceito="<%= c %>" for="modal_conceito_<%= i %>">
+              <input type="radio" id="modal_conceito_<%= i %>" name="conceito" value="<%= c %>">
+              <span><%= c %></span>
+            </label>
+            <% }) %>
+          </div>
+        </fieldset>
+
+        <!-- Observações -->
+        <div class="form-group" style="margin-bottom:14px">
+          <label for="modal_observacoes" class="form-label">Observações</label>
+          <textarea id="modal_observacoes" name="observacoes" class="form-control" rows="4"
+            placeholder="Descreva brevemente a evolução do aluno nas aulas (ritmo, técnica, participação, dificuldades)..."></textarea>
+        </div>
+
+        <!-- Próximos passos -->
+        <div class="form-group" style="margin-bottom:18px">
+          <label for="modal_recomendacao" class="form-label">Próximos passos <span style="font-weight:400;color:#64748b">(opcional)</span></label>
+          <textarea id="modal_recomendacao" name="recomendacao" class="form-control" rows="2"
+            placeholder="O que o aluno pode praticar ou focar nas próximas aulas..."></textarea>
+        </div>
+
+        <p id="modalAvaliacaoErro" role="alert" style="display:none;color:#b91c1c;background:#fee2e2;border:1px solid #fecaca;border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:14px"></p>
+
+        <!-- Histórico recente -->
+        <div id="historicoContainer" style="margin-bottom:18px;display:none">
+          <div class="card" style="box-shadow:none;border:1px solid #e2e8f0">
+            <div class="card-header" style="background:#fef3c7;color:#000;padding:10px 14px">
+              <h6 style="margin:0;font-weight:600;color:#000;font-size:13px">
+                <i class="bi bi-clock-history"></i> Avaliações anteriores
+              </h6>
+            </div>
+            <div class="card-body" style="padding:0">
+              <table class="table" style="margin:0;font-size:13px">
+                <thead>
+                  <tr style="background:#fffbeb">
+                    <th style="color:#000;text-align:center;width:22%;border-right:1px solid var(--border)">Data</th>
+                    <th style="color:#000;text-align:center;width:24%;border-right:1px solid var(--border)">Conceito</th>
+                    <th style="color:#000;text-align:left;border-right:1px solid var(--border)">Resumo</th>
+                    <th style="color:#000;text-align:center;width:12%">Ver</th>
+                  </tr>
+                </thead>
+                <tbody id="historicoBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;justify-content:flex-end">
+          <button type="button" onclick="fecharModalAvaliacao()" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Salvar Avaliação</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('click', function(e) {
+  const btn = e.target.closest('.btn-avaliar');
+  if (btn) {
+    abrirModalAvaliacao(
+      btn.dataset.alunoId,
+      btn.dataset.alunoNome,
+      btn.dataset.turmaId,
+      btn.dataset.turmaNome,
+      btn.dataset.hoje
+    );
+  }
+});
+
+// Permite desmarcar um conceito já selecionado clicando nele novamente
+document.querySelectorAll('#modalAvaliacao .conceito-pill').forEach(function(pill) {
+  const radio = pill.querySelector('input[type="radio"]');
+  if (!radio) return;
+  pill.addEventListener('pointerdown', function() {
+    radio.dataset.wasChecked = radio.checked ? '1' : '0';
+  });
+  radio.addEventListener('click', function() {
+    if (this.dataset.wasChecked === '1') {
+      this.checked = false;
+      this.dataset.wasChecked = '0';
+    }
+  });
+});
+
+document.getElementById('formAvaliacao').addEventListener('submit', function(e) {
+  const conceitoMarcado = this.querySelector('input[name="conceito"]:checked');
+  const obs = document.getElementById('modal_observacoes').value.trim();
+  const rec = document.getElementById('modal_recomendacao').value.trim();
+  const erroEl = document.getElementById('modalAvaliacaoErro');
+  if (!conceitoMarcado && !obs && !rec) {
+    e.preventDefault();
+    erroEl.textContent = 'Selecione um conceito ou escreva uma observação antes de salvar.';
+    erroEl.style.display = 'block';
+  } else {
+    erroEl.style.display = 'none';
+  }
+});
+
+function formatarISOparaBR(iso) {
+  if (!iso || typeof iso !== 'string') return '—';
+  const partes = iso.slice(0, 10).split('-');
+  if (partes.length !== 3) return iso;
+  return partes[2] + '/' + partes[1] + '/' + partes[0];
+}
+
+let modalAvaliacaoUltimoFoco = null;
+
+function abrirModalAvaliacao(alunoId, alunoNome, tId, turmaNome, dataHoje) {
+  modalAvaliacaoUltimoFoco = document.activeElement;
+  document.getElementById('formAvaliacao').reset();
+  document.getElementById('modal_aluno_id').value = alunoId;
+  document.getElementById('modal_turma_id').value = tId;
+  document.getElementById('modal_return_to').value = window.location.search ? ('/desempenho' + window.location.search) : '/desempenho';
+  document.getElementById('modal_aluno_nome_texto').textContent = alunoNome;
+  document.getElementById('modal_turma_nome_texto').textContent = turmaNome;
+  document.getElementById('modal_data').value = dataHoje;
+  document.getElementById('modalAvaliacaoErro').style.display = 'none';
+  document.getElementById('historicoContainer').style.display = 'none';
+  document.getElementById('historicoBody').innerHTML = '';
+
+  const modal = document.getElementById('modalAvaliacao');
+  modal.style.display = 'block';
+  document.body.style.overflow = 'hidden';
+  const primeiroFocavel = document.getElementById('modal_conceito_0') || modal.querySelector('button, input, textarea');
+  if (primeiroFocavel) primeiroFocavel.focus();
+
+  fetch('/desempenho/historico/' + encodeURIComponent(alunoId) + '/' + encodeURIComponent(tId))
+    .then(function(r) { return r.ok ? r.json() : []; })
+    .then(function(avaliacoes) {
+      if (Array.isArray(avaliacoes) && avaliacoes.length > 0) {
+        const tbody = document.getElementById('historicoBody');
+        const badges = {
+          'Excelente': 'badge-success',
+          'Bom': 'badge-info',
+          'Regular': 'badge-warning',
+          'Em evolução': 'badge-purple',
+          'Insuficiente': 'badge-danger'
+        };
+        avaliacoes.slice(0, 5).forEach(function(av) {
+          const dataStr = formatarISOparaBR(av.data_iso);
+          const tr = document.createElement('tr');
+
+          const tdData = document.createElement('td');
+          tdData.style.cssText = 'text-align:center;border-right:1px solid var(--border);white-space:nowrap';
+          tdData.textContent = dataStr;
+
+          const tdConceito = document.createElement('td');
+          tdConceito.style.cssText = 'text-align:center;border-right:1px solid var(--border)';
+          if (av.conceito) {
+            const span = document.createElement('span');
+            span.className = 'badge ' + (badges[av.conceito] || 'badge-secondary');
+            span.textContent = av.conceito;
+            tdConceito.appendChild(span);
+          } else {
+            tdConceito.textContent = '—';
+          }
+
+          const tdResumo = document.createElement('td');
+          tdResumo.style.cssText = 'text-align:left;border-right:1px solid var(--border);color:#334155';
+          tdResumo.textContent = av.resumo || '—';
+
+          const tdVer = document.createElement('td');
+          tdVer.style.textAlign = 'center';
+          const link = document.createElement('a');
+          link.href = '/desempenho/' + av.id;
+          link.className = 'btn btn-secondary btn-sm btn-icon';
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.setAttribute('aria-label', 'Visualizar avaliação de ' + dataStr + ' (abre em nova aba)');
+          link.innerHTML = '<i class="bi bi-eye" aria-hidden="true"></i>';
+          tdVer.appendChild(link);
+
+          tr.appendChild(tdData);
+          tr.appendChild(tdConceito);
+          tr.appendChild(tdResumo);
+          tr.appendChild(tdVer);
+          tbody.appendChild(tr);
+        });
+        document.getElementById('historicoContainer').style.display = 'block';
+      }
+    })
+    .catch(function() {});
+}
+
+function fecharModalAvaliacao() {
+  document.getElementById('modalAvaliacao').style.display = 'none';
+  document.body.style.overflow = '';
+  if (modalAvaliacaoUltimoFoco && typeof modalAvaliacaoUltimoFoco.focus === 'function') {
+    modalAvaliacaoUltimoFoco.focus();
+    modalAvaliacaoUltimoFoco = null;
+  }
+}
+
+document.getElementById('modalAvaliacao').addEventListener('click', function(e) {
+  if (e.target === this) fecharModalAvaliacao();
+});
+
+document.addEventListener('keydown', function(e) {
+  const modal = document.getElementById('modalAvaliacao');
+  if (e.key === 'Escape' && modal && modal.style.display === 'block') {
+    e.preventDefault();
+    fecharModalAvaliacao();
+  }
+});
+</script>
+<% } %>
+
+<%- include('../partials/footer') %>

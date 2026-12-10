@@ -1,0 +1,76 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-journal-text" style="color:var(--primary)"></i> Diário de Classe</h1>
+    <p class="text-muted fs-sm"><%= diarios.length %> registro(s)</p>
+  </div>
+  <% if (isProfessor) { %><a href="/diario/novo" class="btn btn-primary"><i class="bi bi-journal-plus"></i> Registrar Aula</a><% } %>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body" style="padding:14px 20px">
+    <form method="GET" action="/diario" class="filter-bar">
+      <select name="turma_id" class="form-select" style="width:auto">
+        <option value="">Todas as turmas</option>
+        <% turmas.forEach(t=>{ %>
+        <option value="<%= t.id %>" <%= turmaFiltro==t.id?'selected':'' %>><%= t.nome %> (<%= t.curso_nome %>)</option>
+        <% }) %>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel"></i> Filtrar</button>
+      <a href="/diario" class="btn btn-secondary btn-sm">Limpar</a>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body" style="padding:0">
+    <% if (diarios.length === 0) { %>
+    <div class="empty-state"><div class="empty-icon"><i class="bi bi-journal-text" aria-hidden="true"></i></div><h5>Nenhum registro de aula</h5></div>
+    <% } else { %>
+    <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
+      <thead>
+        <tr style="background:#e6f4ea !important">
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:15%;border-right:1px solid var(--border)">DATA</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:20%;border-right:1px solid var(--border)">TURMA</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:15%;border-right:1px solid var(--border)">CURSO</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:20%;border-right:1px solid var(--border)">PROFESSOR</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:20%;border-right:1px solid var(--border)">CONTEÚDO</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:10%">AÇÕES</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% diarios.forEach(d => { %>
+        <tr style="color:#000000">
+          <td style="text-align:center;white-space:nowrap;border-right:1px solid var(--border);color:#000000">
+            <strong><%= formatarData(d.data_aula) %></strong>
+          </td>
+          <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
+            <a href="/turmas/<%= d.turma_id %>" style="font-weight:600;color:#000000"><%= d.turma_nome %></a>
+          </td>
+          <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
+            <%= d.curso_nome %>
+          </td>
+          <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
+            <%= d.professor_nome %>
+          </td>
+          <td style="text-align:center;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-right:1px solid var(--border);color:#000000">
+            <%= d.conteudo %>
+          </td>
+          <td class="actions" style="text-align:center">
+            <a href="/diario/<%= d.id %>" class="btn btn-secondary btn-sm btn-icon" aria-label="Ver aula de <%= formatarData(d.data_aula) %> da turma <%= d.turma_nome %>" title="Ver"><i class="bi bi-eye" aria-hidden="true"></i></a>
+            <% if (isProfessor) { %>
+            <a href="/diario/<%= d.id %>/editar" class="btn btn-secondary btn-sm btn-icon" aria-label="Editar aula de <%= formatarData(d.data_aula) %> da turma <%= d.turma_nome %>" title="Editar"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+            <% } %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

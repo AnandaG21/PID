@@ -1,0 +1,232 @@
+  </main><!-- /content -->
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<script src="/js/main.js"></script>
+
+<style>
+@keyframes mpSpin { to { transform: rotate(360deg); } }
+</style>
+
+<script>
+let mpCarregando = false;
+let mpPollingTimer = null;
+let mpPollingMensId = null;
+let mpPollingInicio = 0;
+
+function mostrarLoadingMP(textoMetodo) {
+  let overlay = document.getElementById('mp-loading-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'mp-loading-overlay';
+    overlay.setAttribute('role', 'status');
+    overlay.setAttribute('aria-live', 'polite');
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);z-index:999997;display:flex;align-items:center;justify-content:center;font-family:inherit;';
+    overlay.innerHTML = `
+      <div style="background:#fff;padding:28px 32px;border-radius:18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.35);max-width:320px;width:88%;">
+        <img src="https://http2.mlstatic.com/frontend-assets/ui-navigation/5.21.22/mercadopago/logo__large@2x.png" alt="Mercado Pago" style="height:28px;margin-bottom:18px;opacity:0.9">
+        <div style="width:40px;height:40px;border:4px solid #e2e8f0;border-top-color:#009ee3;border-radius:50%;animation:mpSpin 0.8s linear infinite;margin:0 auto 14px"></div>
+        <div id="mp-loading-subtext" style="font-size:14px;color:#475569;font-weight:500"></div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+  }
+  const sub = document.getElementById('mp-loading-subtext');
+  if (sub) sub.textContent = textoMetodo;
+  overlay.style.display = 'flex';
+  return overlay;
+}
+
+function esconderLoadingMP() {
+  const overlay = document.getElementById('mp-loading-overlay');
+  if (overlay) overlay.style.display = 'none';
+}
+
+function pararPollingMP() {
+  if (mpPollingTimer) {
+    clearInterval(mpPollingTimer);
+    mpPollingTimer = null;
+  }
+  mpPollingMensId = null;
+  const banner = document.getElementById('mp-polling-banner');
+  if (banner) banner.remove();
+}
+
+async function checarStatusPagamentoMP() {
+  if (!mpPollingMensId) return;
+  if (Date.now() - mpPollingInicio > 10 * 60 * 1000) {
+    pararPollingMP();
+    return;
+  }
+  if (document.visibilityState === 'hidden') return;
+  try {
+    const res = await fetch('/mensalidades/' + encodeURIComponent(mpPollingMensId) + '/verificar-status', {
+      headers: { 'Accept': 'application/json' }
+    });
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    if (!res.ok || res.redirected || !ct.includes('application/json')) return;
+    const data = await res.json();
+    if (data.pago) {
+      pararPollingMP();
+      const aviso = document.createElement('div');
+      aviso.setAttribute('role', 'status');
+      aviso.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:999996;background:#059669;color:#fff;padding:14px 20px;border-radius:14px;box-shadow:0 12px 30px rgba(5,150,105,0.35);font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px;';
+      aviso.innerHTML = '<i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Pagamento confirmado! Atualizando tela...</span>';
+      document.body.appendChild(aviso);
+      setTimeout(() => window.location.reload(), 1200);
+    }
+  } catch {
+    // Falha momentânea de rede: tenta novamente no próximo ciclo
+  }
+}
+
+function iniciarPollingMP(mensId, metodo) {
+  pararPollingMP();
+  mpPollingMensId = mensId;
+  mpPollingInicio = Date.now();
+
+  const labelMetodo = metodo === 'pix' ? 'Pix' : (metodo === 'boleto' ? 'Boleto' : 'pagamento');
+  const banner = document.createElement('div');
+  banner.id = 'mp-polling-banner';
+  banner.setAttribute('role', 'status');
+  banner.setAttribute('aria-live', 'polite');
+  banner.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:999996;background:#0f172a;color:#fff;padding:12px 16px;border-radius:14px;box-shadow:0 14px 36px rgba(15,23,42,0.3);font-size:13px;display:flex;align-items:center;gap:10px;max-width:360px;';
+  banner.innerHTML = `
+    <span style="width:16px;height:16px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:#38bdf8;border-radius:50%;animation:mpSpin 0.8s linear infinite;flex-shrink:0" aria-hidden="true"></span>
+    <span style="flex:1;line-height:1.35">Aba do <strong>${labelMetodo}</strong> aberta. Aguardando confirmação automática...</span>
+    <button type="button" onclick="pararPollingMP()" aria-label="Fechar aviso de acompanhamento" style="background:none;border:none;color:#cbd5e1;font-size:18px;line-height:1;cursor:pointer;padding:2px 6px">&times;</button>
+  `;
+  document.body.appendChild(banner);
+
+  mpPollingTimer = setInterval(checarStatusPagamentoMP, 8000);
+}
+
+window.addEventListener('focus', () => { if (mpPollingMensId) checarStatusPagamentoMP(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && mpPollingMensId) checarStatusPagamentoMP();
+});
+
+async function abrirCheckoutMP(mensId, metodo = '') {
+  if (!mensId) return;
+  if (mpCarregando) return;
+
+  // Cartão e Pix abrem nas páginas transparentes internas (com mesmo layout de 2 colunas)
+  if (metodo === 'cartao') {
+    mpCarregando = true;
+    mostrarLoadingMP('Abrindo pagamento com Cartão...');
+    window.location.href = '/mensalidades/' + encodeURIComponent(mensId) + '/cartao';
+    return;
+  }
+  if (metodo === 'pix') {
+    mpCarregando = true;
+    mostrarLoadingMP('Gerando QR Code Pix no Mercado Pago...');
+    window.location.href = '/mensalidades/' + encodeURIComponent(mensId) + '/pix';
+    return;
+  }
+
+  mpCarregando = true;
+  const textos = {
+    pix:    'Gerando QR Code Pix no Mercado Pago...',
+    boleto: 'Gerando Boleto oficial no Mercado Pago...'
+  };
+  mostrarLoadingMP(textos[metodo] || 'Conectando ao Mercado Pago...');
+
+  // Abre nova aba de forma síncrona no clique para não ser bloqueada pelo navegador e manter o sistema aberto
+  let novaAba = null;
+  try {
+    novaAba = window.open('', '_blank');
+    if (novaAba && novaAba.document) {
+      novaAba.document.title = 'Carregando Mercado Pago...';
+      novaAba.document.body.innerHTML = '<div style="font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:90vh;color:#334155;font-size:15px">Preparando cobrança oficial no Mercado Pago...</div>';
+    }
+  } catch {
+    novaAba = null;
+  }
+
+  try {
+    const url = '/mensalidades/' + encodeURIComponent(mensId) + '/checkout-pro?json=1' + (metodo ? '&metodo=' + encodeURIComponent(metodo) : '');
+    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+
+    // Sessão expirada (redirect para tela de login em HTML)
+    if (res.redirected || !contentType.includes('application/json')) {
+      if (novaAba && !novaAba.closed) novaAba.close();
+      esconderLoadingMP();
+      mpCarregando = false;
+      window.location.href = res.url || '/';
+      return;
+    }
+
+    const data = await res.json();
+    if (!res.ok && !data.erro) throw new Error('Resposta inválida do servidor (' + res.status + ')');
+
+    if (data.erro) {
+      if (novaAba && !novaAba.closed) novaAba.close();
+      esconderLoadingMP();
+      mpCarregando = false;
+      if (data.erro === 'already_paid') {
+        alert('Esta mensalidade já está paga!');
+        window.location.reload();
+      } else if (data.erro === 'cancelled') {
+        alert('Esta mensalidade está cancelada e não pode ser paga.');
+        window.location.reload();
+      } else if (data.erro === 'not_configured') {
+        alert('A integração com Mercado Pago precisa do token configurado.');
+      } else {
+        alert('Erro ao conectar ao Mercado Pago: ' + data.erro);
+      }
+      return;
+    }
+
+    const link = (data.sandboxMode && data.sandboxInitPoint) ? data.sandboxInitPoint : (data.initPoint || data.sandboxInitPoint);
+    if (link) {
+      esconderLoadingMP();
+      mpCarregando = false;
+      if (novaAba && !novaAba.closed) {
+        try { novaAba.opener = null; } catch {}
+        novaAba.location.href = link;
+        iniciarPollingMP(mensId, metodo);
+      } else {
+        window.location.href = link;
+      }
+    } else {
+      if (novaAba && !novaAba.closed) novaAba.close();
+      esconderLoadingMP();
+      mpCarregando = false;
+      alert('Não foi possível obter o link do Mercado Pago. Tente novamente.');
+    }
+  } catch (err) {
+    console.error('Erro ao abrir checkout MP:', err);
+    if (novaAba && !novaAba.closed) novaAba.close();
+    esconderLoadingMP();
+    mpCarregando = false;
+    window.location.href = '/mensalidades/' + encodeURIComponent(mensId) + '/checkout-pro' + (metodo ? '?metodo=' + encodeURIComponent(metodo) : '');
+  }
+}
+
+// Limpa o loading quando o usuário volta via botão "voltar" do browser (bfcache)
+window.addEventListener('pageshow', function () {
+  esconderLoadingMP();
+  mpCarregando = false;
+});
+</script>
+
+<% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
+<script>
+// Redireciona o botão "Dinheiro" para a página dedicada de 2 colunas (/baixa-manual)
+function abrirModalDinheiro(el) {
+  const id = (el && el.dataset) ? el.dataset.id : el;
+  if (!id) return;
+  const atual = window.location.pathname + window.location.search;
+  const query = (atual && !atual.includes('/baixa-manual'))
+    ? '?return_to=' + encodeURIComponent(atual)
+    : '';
+  window.location.href = '/mensalidades/' + encodeURIComponent(id) + '/baixa-manual' + query;
+}
+</script>
+<% } %>
+
+<script src="/js/pdf-export.js"></script>
+<script src="/js/a11y-widget.js"></script>
+</body>
+</html>

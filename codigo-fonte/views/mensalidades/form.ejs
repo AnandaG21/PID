@@ -1,0 +1,52 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-pencil-square" style="color:var(--primary)"></i> Editar Mensalidade</h1>
+    <p class="text-muted fs-sm">Atualize os valores e vencimento desta mensalidade.</p>
+  </div>
+  <a href="/mensalidades" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+</div>
+
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+  <div class="card-body">
+    <div class="mb-4 text-center">
+      <h5>Aluno(a): <%= mens.aluno_nome %></h5>
+      <p class="text-muted">Referência: <%= mesesNomes[mens.mes_referencia - 1] %>/<%= mens.ano_referencia %></p>
+    </div>
+    
+    <form action="/mensalidades/<%= mens.id %>?_method=PUT" method="POST">
+      <div class="form-group mb-3">
+        <label class="form-label" for="valor">Valor (R$)</label>
+        <input type="number" id="valor" name="valor" class="form-control" step="0.01" min="0" value="<%= mens.valor %>" required>
+      </div>
+      
+      <div class="form-group mb-3">
+        <label class="form-label" for="vencimento">Data de Vencimento</label>
+        <% 
+          const vencFormatado = mens.vencimento_iso || (mens.vencimento ? new Date(mens.vencimento).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }) : '');
+        %>
+        <input type="date" id="vencimento" name="vencimento" class="form-control" value="<%= vencFormatado %>" required>
+      </div>
+
+      <div class="form-group mb-4">
+        <label class="form-label" for="status">Status</label>
+        <select id="status" name="status" class="form-select" required>
+          <option value="pendente" <%= mens.status === 'pendente' ? 'selected' : '' %>>Pendente</option>
+          <option value="pago" <%= mens.status === 'pago' ? 'selected' : '' %>>Pago</option>
+          <option value="vencido" <%= mens.status === 'vencido' ? 'selected' : '' %>>Vencido</option>
+          <option value="cancelado" <%= mens.status === 'cancelado' ? 'selected' : '' %>>Cancelado</option>
+        </select>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px">
+        <a href="/mensalidades" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Salvar Alterações</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

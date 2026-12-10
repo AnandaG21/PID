@@ -1,0 +1,24 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+<div class="page-header">
+  <h1><i class="bi bi-music-note-beamed" style="color:var(--primary)"></i> <%= curso ? 'Editar Curso' : 'Novo Curso' %></h1>
+  <a href="/cursos" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+</div>
+<div class="card">
+  <div class="card-body">
+    <form action="/cursos<%= curso ? '/' + curso.id + '?_method=PUT' : '' %>" method="POST">
+      <div class="form-group"><label for="curso_nome" class="form-label">Nome <span class="required" aria-hidden="true">*</span></label><input id="curso_nome" type="text" name="nome" class="form-control" required value="<%= curso ? curso.nome : '' %>"></div>
+      <div class="form-row form-row-3">
+        <div class="form-group"><label for="curso_duracao" class="form-label">Duração</label><input id="curso_duracao" type="text" name="duracao" class="form-control" value="<%= curso ? (curso.duracao||'') : '' %>" placeholder="Ex: 12 meses"></div>
+        <div class="form-group"><label for="curso_valor" class="form-label">Valor Mensal (R$)</label><input id="curso_valor" type="number" name="valor" class="form-control" step="0.01" value="<%= curso ? (curso.valor||'') : '' %>"></div>
+        <div class="form-group"><label for="curso_status" class="form-label">Status</label><select id="curso_status" name="status" class="form-select"><option value="ativo" <%= !curso||curso.status==='ativo'?'selected':'' %>>Ativo</option><option value="inativo" <%= curso&&curso.status==='inativo'?'selected':'' %>>Inativo</option></select></div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:8px">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Salvar</button>
+        <a href="/cursos" class="btn btn-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>

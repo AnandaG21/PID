@@ -1,0 +1,264 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<% 
+  const partesAluno = (typeof alunoNome !== 'undefined' && alunoNome ? alunoNome : (typeof usuarioNome !== 'undefined' ? usuarioNome : '')).trim().split(' ').filter(Boolean);
+  const nomeExibicao = partesAluno.length > 1 ? (partesAluno[0] + ' ' + partesAluno[partesAluno.length - 1]) : (partesAluno[0] || '');
+  const fotoExibicao = typeof alunoFoto !== 'undefined' && alunoFoto ? alunoFoto : (typeof usuarioFoto !== 'undefined' ? usuarioFoto : null);
+%>
+<%- include('../partials/navbar', {title, usuarioNome: nomeExibicao, usuarioFoto: fotoExibicao}) %>
+
+<div class="page-header mb-4">
+  <div>
+    <h1 style="font-weight:700;color:#000000;display:inline-block;border-bottom:3px solid var(--primary,#ea580c);padding-bottom:6px;margin:0">Meus Cursos</h1>
+  </div>
+</div>
+
+<!-- Minhas matrículas / Cursos -->
+<div class="card mb-4">
+  <div class="card-header" style="background:#e6f4ea !important">
+    <h5 style="color:#000000;font-weight:700;margin:0"><i class="bi bi-file-earmark-check"></i> Meus Cursos</h5>
+  </div>
+  <div class="card-body" style="padding:0">
+    <% if (minhasMatriculas.length === 0) { %>
+    <div class="empty-state"><p style="color:#000000">Nenhuma matrícula ativa.</p></div>
+    <% } else { %>
+    <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
+      <thead>
+        <tr style="background:#e6f4ea !important">
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:35%;border-right:1px solid var(--border)">TURMA</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:35%;border-right:1px solid var(--border)">PROFESSOR</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:30%">HORÁRIO</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% minhasMatriculas.forEach(m => { %>
+        <tr style="color:#000000">
+          <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
+            <strong><%= m.turma_nome %></strong>
+          </td>
+          <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
+            <%= m.professor_nome %>
+          </td>
+          <td style="text-align:center;color:#000000">
+            <%= m.dia_semana %> <% if(m.horario_inicio){ %>· <%= m.horario_inicio.slice(0,5) %><% if(m.horario_fim){ %> - <%= m.horario_fim.slice(0,5) %><% } %><% } %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+</div>
+
+<!-- Mensalidades pendentes separadas por curso (Accordion) -->
+<% if (!mensalidadesPorCurso || mensalidadesPorCurso.length === 0) { %>
+<div class="card">
+  <div class="card-header" style="background:#e6f4ea !important;display:flex;justify-content:space-between;align-items:center">
+    <h5 style="color:#000000;font-weight:700;margin:0"><i class="bi bi-cash-stack" aria-hidden="true"></i> Mensalidades Pendentes</h5>
+  </div>
+  <div class="card-body" style="padding:0">
+    <div class="empty-state"><h5 style="color:#000000">Em dia!</h5><p style="color:#000000">Nenhuma mensalidade pendente.</p></div>
+  </div>
+</div>
+<% } else { %>
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+  <h2 style="font-size:20px;font-weight:700;color:#000000;display:inline-block;border-bottom:3px solid var(--primary,#ea580c);padding-bottom:4px;margin:0">
+    <i class="bi bi-cash-stack" aria-hidden="true" style="color:var(--primary,#ea580c)"></i> Mensalidades Pendentes
+  </h2>
+  <% if (mensalidadesPorCurso.length > 1) { %>
+  <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-all-cursos" onclick="toggleAllCursoAccordions()" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:6px 14px;font-weight:600">
+    <i class="bi bi-arrows-expand" id="icon-toggle-all-cursos" aria-hidden="true"></i>
+    <span id="text-toggle-all-cursos">Expandir Todos</span>
+  </button>
+  <% } %>
+</div>
+
+<div class="curso-accordion-container">
+  <% mensalidadesPorCurso.forEach((grupo, idx) => { %>
+  <% const mostrarColunaTurma = grupo.turmas.length > 1; %>
+  <div class="card mb-3 curso-accordion-item"
+       style="border-radius:16px;border:1px solid var(--border);box-shadow:0 2px 8px rgba(92,66,34,0.04);overflow:hidden;transition:all 0.2s ease">
+
+    <!-- Cabeçalho do Curso (Clicável) -->
+    <div class="curso-accordion-header"
+         role="button"
+         tabindex="0"
+         aria-expanded="false"
+         aria-controls="curso-mensalidades-<%= idx %>"
+         onclick="toggleCursoAccordion(this)"
+         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCursoAccordion(this);}"
+         style="padding:14px 20px;background:#ffffff;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;gap:16px;transition:background 0.2s">
+
+      <!-- Lado Esquerdo: Ícone + Curso e Turma -->
+      <div style="display:flex;align-items:center;gap:14px;flex:1;min-width:0">
+        <div style="width:42px;height:42px;border-radius:50%;background:#fff0df;color:var(--primary,#ea580c);border:2px solid #fed7aa;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">
+          <i class="bi bi-music-note-beamed" aria-hidden="true"></i>
+        </div>
+        <div style="min-width:0;flex:1">
+          <div style="font-weight:700;font-size:15px;color:var(--text-primary,#000000)">
+            <%= grupo.curso_nome %>
+          </div>
+          <% if (grupo.turmas.length > 0) { %>
+          <div style="font-size:12px;color:#64748b;margin-top:2px">
+            <%= grupo.turmas.join(' • ') %>
+          </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Lado Direito: Vencidas (se houver) + Setinha -->
+      <div style="display:flex;align-items:center;gap:12px;flex-shrink:0">
+        <% if (grupo.qtdVencidas > 0) { %>
+          <span style="background:#fee2e2;color:#dc2626;border:1px solid #fecaca;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px">
+            <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+            <%= grupo.qtdVencidas %> <%= grupo.qtdVencidas === 1 ? 'vencida' : 'vencidas' %>
+          </span>
+        <% } %>
+
+        <div class="accordion-chevron-box" style="width:34px;height:34px;border-radius:50%;background:#f8fafc;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;color:#475569;transition:all 0.25s ease;flex-shrink:0">
+          <i class="bi bi-chevron-down" aria-hidden="true" style="font-size:14px;font-weight:bold;transition:transform 0.25s ease"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabela expansível de mensalidades deste curso -->
+    <div id="curso-mensalidades-<%= idx %>" class="curso-accordion-body" style="display:none;border-top:1px solid var(--border);background:#fafafa">
+      <div style="overflow-x:auto">
+        <table class="table mb-0" style="table-layout:fixed;width:100%;border-collapse:collapse;background:#ffffff">
+          <thead>
+            <tr style="background:#f8fafc">
+              <th scope="col" style="text-align:center;width:<%= mostrarColunaTurma ? '15%' : '18%' %>;border-right:1px solid var(--border);font-size:12px;color:#64748b;font-weight:700">MÊS/ANO</th>
+              <% if (mostrarColunaTurma) { %>
+              <th scope="col" style="text-align:center;width:20%;border-right:1px solid var(--border);font-size:12px;color:#64748b;font-weight:700">TURMA</th>
+              <% } %>
+              <th scope="col" style="text-align:center;width:<%= mostrarColunaTurma ? '14%' : '18%' %>;border-right:1px solid var(--border);font-size:12px;color:#64748b;font-weight:700">VALOR</th>
+              <th scope="col" style="text-align:center;width:<%= mostrarColunaTurma ? '14%' : '18%' %>;border-right:1px solid var(--border);font-size:12px;color:#64748b;font-weight:700">VENCIMENTO</th>
+              <th scope="col" style="text-align:center;width:<%= mostrarColunaTurma ? '11%' : '14%' %>;border-right:1px solid var(--border);font-size:12px;color:#64748b;font-weight:700">STATUS</th>
+              <th scope="col" style="text-align:center;width:<%= mostrarColunaTurma ? '26%' : '32%' %>;font-size:12px;color:#64748b;font-weight:700">FORMA DE PAGAMENTO</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% grupo.mensalidades.forEach(m => { %>
+            <tr style="color:#000000">
+              <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
+                <strong><%= mesesNomes[m.mes_referencia-1] %>/<%= m.ano_referencia %></strong>
+              </td>
+              <% if (mostrarColunaTurma) { %>
+              <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
+                <%= m.turma_nome %>
+              </td>
+              <% } %>
+              <td style="text-align:center;border-right:1px solid var(--border);color:#000000;font-weight:600">
+                <% if(m.estaVencido){ %>
+                  <div style="font-weight:700;color:#dc2626"><%= formatarMoeda(m.valorTotal) %></div>
+                  <div style="font-size:12px;color:#475569;text-decoration:line-through"><span class="visually-hidden">Valor original: </span><%= formatarMoeda(m.valor) %></div>
+                <% } else { %>
+                  <%= formatarMoeda(m.valor) %>
+                <% } %>
+              </td>
+              <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
+                <%= formatarData(m.vencimento) %>
+              </td>
+              <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
+                <% if(m.status==='vencido'){ %>
+                  <span style="display:inline-flex;align-items:center;gap:5px;color:#dc2626;font-weight:700;font-size:13px">
+                    <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i> Vencido
+                  </span>
+                <% }else{ %>
+                  <span style="display:inline-flex;align-items:center;gap:5px;color:#d97706;font-weight:700;font-size:13px">
+                    <i class="bi bi-clock-fill" aria-hidden="true"></i> Pendente
+                  </span>
+                <% } %>
+              </td>
+              <td style="text-align:center">
+                <div class="pay-options-group">
+                  <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'pix')" class="pay-btn-opt" title="Pagar com Pix via Mercado Pago">
+                    <i class="bi bi-qr-code" aria-hidden="true" style="color:#00a878"></i> Pix
+                  </button>
+                  <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'cartao')" class="pay-btn-opt" title="Pagar com Cartão via Mercado Pago">
+                    <i class="bi bi-credit-card" aria-hidden="true" style="color:#4f46e5"></i> Cartão
+                  </button>
+                  <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'boleto')" class="pay-btn-opt" title="Gerar Boleto via Mercado Pago">
+                    <i class="bi bi-upc-scan" aria-hidden="true" style="color:#475569"></i> Boleto
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+  <% }) %>
+</div>
+
+<style>
+.curso-accordion-header:hover {
+  background: #fdfbf7 !important;
+}
+.curso-accordion-header:focus-visible {
+  outline: 3px solid var(--primary, #ea580c);
+  outline-offset: -3px;
+}
+.curso-accordion-item:hover {
+  box-shadow: 0 4px 16px rgba(92, 66, 34, 0.08) !important;
+}
+</style>
+
+<script>
+function aplicarEstadoCursoAccordion(item, abrir) {
+  const header = item.querySelector('.curso-accordion-header');
+  const body = item.querySelector('.curso-accordion-body');
+  const chevronBox = item.querySelector('.accordion-chevron-box');
+  if (!body) return;
+  if (header) header.setAttribute('aria-expanded', String(abrir));
+  body.style.display = abrir ? 'block' : 'none';
+  if (chevronBox) {
+    chevronBox.style.transform = abrir ? 'rotate(180deg)' : 'rotate(0deg)';
+    chevronBox.style.background = abrir ? 'var(--primary-light, #fff0df)' : '#f8fafc';
+    chevronBox.style.color = abrir ? 'var(--primary, #ef7434)' : '#475569';
+  }
+  item.style.borderColor = abrir ? 'var(--primary, #ef7434)' : 'var(--border)';
+}
+
+function atualizarBotaoTodosCursos() {
+  const cards = Array.from(document.querySelectorAll('.curso-accordion-item'));
+  if (!cards.length) return;
+  const todosAbertos = cards.every(function(item) {
+    const body = item.querySelector('.curso-accordion-body');
+    return body && body.style.display !== 'none';
+  });
+  const icon = document.getElementById('icon-toggle-all-cursos');
+  const text = document.getElementById('text-toggle-all-cursos');
+  if (icon && text) {
+    icon.className = todosAbertos ? 'bi bi-arrows-collapse' : 'bi bi-arrows-expand';
+    text.textContent = todosAbertos ? 'Recolher Todos' : 'Expandir Todos';
+  }
+}
+
+function toggleCursoAccordion(header) {
+  const item = header.closest('.curso-accordion-item');
+  if (!item) return;
+  const body = item.querySelector('.curso-accordion-body');
+  if (!body) return;
+  aplicarEstadoCursoAccordion(item, body.style.display === 'none');
+  atualizarBotaoTodosCursos();
+}
+
+function toggleAllCursoAccordions() {
+  const cards = Array.from(document.querySelectorAll('.curso-accordion-item'));
+  const algumFechado = cards.some(function(item) {
+    const body = item.querySelector('.curso-accordion-body');
+    return body && body.style.display === 'none';
+  });
+  cards.forEach(function(item) {
+    aplicarEstadoCursoAccordion(item, algumFechado);
+  });
+  atualizarBotaoTodosCursos();
+}
+</script>
+<% } %>
+
+<%- include('../partials/footer') %>

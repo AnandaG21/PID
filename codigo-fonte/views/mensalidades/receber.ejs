@@ -1,0 +1,113 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<%
+  const enc = (typeof encargos !== 'undefined' && encargos) ? encargos : mens;
+  const estaVencido = Boolean(enc.estaVencido) && mens.status !== 'pago' && mens.status !== 'cancelado';
+  const diasAtraso = Number(enc.diasAtraso || 0);
+  const valorMulta = Number(enc.valorMulta || 0);
+  const valorJuros = Number(enc.valorJuros || 0);
+  const valorTotal = Number(parseFloat(enc.valorTotal != null ? enc.valorTotal : (mens.valor || 0)).toFixed(2));
+  const refTexto = `${mesesNomes[mens.mes_referencia - 1]}/${mens.ano_referencia}`;
+  const destinoVoltar = (typeof voltarUrl !== 'undefined' && voltarUrl) ? voltarUrl : ('/mensalidades/' + mens.id);
+  const hojeStr = typeof hojeISOBR === 'function' ? hojeISOBR() : new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+%>
+
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-cash-coin" aria-hidden="true" style="color:#16a34a"></i> Pagar em Dinheiro</h1>
+    <p class="text-muted fs-sm">Recebimento em espécie na secretaria · Exclusivo para administradores</p>
+  </div>
+  <a href="<%= destinoVoltar %>" class="btn btn-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar</a>
+</div>
+
+<div class="grid grid-2">
+  <!-- Esquerda: Resumo da mensalidade (mesmo padrão das telas de Cartão e Pix) -->
+  <div class="card">
+    <div class="card-header"><h5><i class="bi bi-receipt" aria-hidden="true"></i> Resumo da Mensalidade</h5></div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="info-item"><label>Aluno</label><span style="font-weight:700"><%= mens.aluno_nome %></span></div>
+        <div class="info-item"><label>Referência</label><span><strong><%= refTexto %></strong></span></div>
+        <div class="info-item"><label>Curso</label><span><%= mens.curso_nome %></span></div>
+        <div class="info-item"><label>Turma</label><span><%= mens.turma_nome %></span></div>
+        <div class="info-item"><label>Vencimento</label><span><%= formatarData(mens.vencimento) %></span></div>
+      </div>
+
+      <% if (estaVencido) { %>
+      <div style="margin-top:16px;background:#fff7ed;border:1.5px solid #fed7aa;border-radius:12px;padding:14px;font-size:13px">
+        <div style="font-weight:700;color:#9a3412;margin-bottom:6px">
+          <i class="bi bi-exclamation-triangle-fill" aria-hidden="true" style="color:#ea580c"></i> Encargos por atraso (<%= diasAtraso %> dia<%= diasAtraso === 1 ? '' : 's' %>)
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:2px 0;color:#64748b">
+          <span>Valor original:</span><strong><%= formatarMoeda(mens.valor) %></strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:2px 0;color:#dc2626">
+          <span>Multa (2%):</span><strong>+ <%= formatarMoeda(valorMulta) %></strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:2px 0;color:#dc2626">
+          <span>Juros de mora:</span><strong>+ <%= formatarMoeda(valorJuros) %></strong>
+        </div>
+      </div>
+      <% } %>
+
+      <div style="background:linear-gradient(135deg,#16a34a,#15803d);border-radius:14px;padding:20px;text-align:center;margin:20px 0;color:#fff">
+        <div style="font-size:13px;opacity:.92;margin-bottom:4px">Total a pagar</div>
+        <div style="font-size:34px;font-weight:900;letter-spacing:-1px"><%= formatarMoeda(valorTotal) %></div>
+        <div style="font-size:12px;opacity:.88;margin-top:6px">Pagamento em dinheiro · Quitação imediata com recibo PDF</div>
+      </div>
+
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;font-size:12.5px;color:#475569;text-align:center;line-height:1.5">
+        <i class="bi bi-shield-check" aria-hidden="true" style="color:#16a34a"></i>
+        Ao confirmar, a mensalidade é marcada como <strong>paga</strong>, o <strong>recibo em PDF</strong> fica liberado e eventuais cobranças abertas no Mercado Pago são canceladas automaticamente.
+      </div>
+    </div>
+  </div>
+
+  <!-- Direita: Dados do recebimento em dinheiro -->
+  <div class="card">
+    <div class="card-header" style="display:flex;align-items:center;justify-content:space-between">
+      <h5 style="margin:0"><i class="bi bi-cash-coin" aria-hidden="true"></i> Dados do Recebimento</h5>
+      <span class="badge" style="background:#16a34a;color:#fff;font-size:11px"><i class="bi bi-cash" aria-hidden="true"></i> Dinheiro</span>
+    </div>
+    <div class="card-body">
+      <form action="/mensalidades/<%= mens.id %>/baixa-manual" method="POST" id="formBaixaManual">
+        <input type="hidden" name="metodo_pagamento" value="dinheiro">
+        <input type="hidden" name="return_to" value="<%= destinoVoltar %>">
+
+        <div class="form-row form-row-2" style="margin-bottom:6px">
+          <div class="form-group">
+            <label class="form-label" for="valorPago">Valor Recebido (R$) <span class="required" aria-hidden="true">*</span></label>
+            <input type="number" name="valor_pago" id="valorPago" class="form-control" step="0.01" min="0" required
+              value="<%= valorTotal.toFixed(2) %>" style="font-weight:700;color:#15803d;font-size:15px">
+            <small class="text-muted" style="font-size:11.5px">
+              <% if(estaVencido){ %>Inclui encargos (ajuste se houver acordo/bolsa).<% } else { %>Ajuste se houver desconto ou bolsa (R$ 0,00).<% } %>
+            </small>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="dataPagamento">Data do Recebimento <span class="required" aria-hidden="true">*</span></label>
+            <input type="date" id="dataPagamento" name="data_pagamento" class="form-control" required value="<%= hojeStr %>">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="observacoes">Observações <span class="text-muted">(opcional)</span></label>
+          <textarea id="observacoes" name="observacoes" class="form-control" rows="3"
+            placeholder="Ex: Recebido em espécie na secretaria"></textarea>
+        </div>
+
+        <label style="display:flex;align-items:flex-start;gap:10px;background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:12px;padding:12px 14px;margin:18px 0 20px;cursor:pointer;font-size:13px;color:#166534">
+          <input type="checkbox" id="confirmar-baixa" style="margin-top:2px;width:16px;height:16px;accent-color:#16a34a;flex-shrink:0" required>
+          <span>Confirmo que o valor em dinheiro foi recebido na secretaria e desejo dar baixa nesta mensalidade.</span>
+        </label>
+
+        <button type="submit" class="btn btn-lg" style="background:#16a34a;color:#fff;font-weight:700;padding:12px 24px;border-radius:10px;display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer">
+          <i class="bi bi-check-circle-fill" aria-hidden="true"></i> Confirmar Recebimento
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

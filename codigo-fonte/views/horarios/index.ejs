@@ -1,0 +1,488 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<style>
+  .horarios-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 18px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow-sm);
+  }
+  .horarios-stats {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .horarios-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    border: 1px solid transparent;
+    background: #f8fafc;
+    color: #334155;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    font-family: inherit;
+  }
+  .horarios-pill:hover {
+    background: #fff4ed;
+    border-color: #fed7aa;
+    color: #c2410c;
+  }
+  .horarios-pill.active {
+    background: var(--primary, #ef7434);
+    color: #ffffff;
+    border-color: var(--primary, #ef7434);
+    box-shadow: 0 4px 12px rgba(239, 116, 52, 0.25);
+  }
+  .horarios-pill .pill-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 11px;
+    background: rgba(15, 23, 42, 0.08);
+  }
+  .horarios-pill.active .pill-count {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+  }
+  .horarios-view-switch {
+    display: inline-flex;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 12px;
+    gap: 4px;
+  }
+  .horarios-view-btn {
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+  .horarios-view-btn.active {
+    background: #ffffff;
+    color: var(--primary, #ef7434);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+
+  /* Grade semanal em cards */
+  .horarios-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+  .dia-card {
+    background: #ffffff;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    box-shadow: 0 6px 22px rgba(23, 77, 72, 0.06);
+    overflow: hidden;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .dia-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(23, 77, 72, 0.1);
+  }
+  .dia-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 20px;
+    background: linear-gradient(135deg, #e6f4ea 0%, #f0fdf4 100%);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .dia-card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #174d48;
+  }
+  .dia-card-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #ffffff;
+    color: var(--primary, #ef7434);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 2px 8px rgba(23, 77, 72, 0.08);
+  }
+  .dia-card-badge {
+    background: #ffffff;
+    color: #174d48;
+    border: 1px solid #bbf7d0;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .dia-card-body {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .aula-slot {
+    position: relative;
+    background: #fffcf8;
+    border: 1px solid #f1e6d8;
+    border-left: 4px solid var(--primary, #ef7434);
+    border-radius: 14px;
+    padding: 14px 16px;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .aula-slot:hover {
+    background: #fff7ed;
+    border-color: #fdba74;
+    border-left-color: var(--primary, #ef7434);
+  }
+  .aula-slot-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .aula-time-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff1e6;
+    color: #c2410c;
+    border: 1px solid #fed7aa;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+  }
+  .aula-turma-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .aula-turma-link {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #0f172a;
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+  .aula-turma-link:hover {
+    color: var(--primary, #ef7434);
+  }
+  .aula-curso-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #e6f4ea;
+    color: #166534;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .aula-prof-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: #475569;
+    font-weight: 500;
+  }
+  .aula-prof-row i {
+    color: #1fa89b;
+    font-size: 14px;
+  }
+
+  /* Visão tabela unificada */
+  .horarios-table-wrap {
+    display: none;
+  }
+  .horarios-table-wrap.active {
+    display: block;
+  }
+  .horarios-grid.hidden {
+    display: none;
+  }
+  .horarios-unified-table {
+    table-layout: fixed;
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .horarios-unified-table th,
+  .horarios-unified-table td {
+    text-align: center;
+    vertical-align: middle;
+  }
+  .horarios-unified-table thead tr,
+  .horarios-unified-table thead th {
+    background: #e6f4ea !important;
+    color: #000000 !important;
+  }
+  .horarios-unified-table th:not(:last-child),
+  .horarios-unified-table td:not(:last-child) {
+    border-right: 1px solid var(--border);
+  }
+
+  @media (max-width: 640px) {
+    .horarios-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<%
+  const diasComAula = diasOrdem.filter(d => grade[d] && grade[d].length > 0);
+  const totalAulas = horarios.length;
+%>
+
+<div class="page-header mb-4">
+  <div>
+    <h1><i class="bi bi-calendar3" style="color:var(--primary)"></i> Grade de Horários</h1>
+    <p class="text-muted fs-sm">
+      <% if (totalAulas > 0) { %>
+        <strong><%= totalAulas %></strong> <%= totalAulas === 1 ? 'horário ativo' : 'horários ativos' %> distribuídos em <strong><%= diasComAula.length %></strong> <%= diasComAula.length === 1 ? 'dia da semana' : 'dias da semana' %>.
+      <% } else { %>
+        Organize e consulte os horários semanais das turmas.
+      <% } %>
+    </p>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <% if (isProfessor) { %>
+      <a href="/dashboard" class="btn btn-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar</a>
+    <% } %>
+    <% if (isAdmin) { %>
+      <a href="/horarios/novo" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Novo Horário</a>
+    <% } %>
+  </div>
+</div>
+
+<% if (totalAulas === 0) { %>
+<div class="card">
+  <div class="card-body">
+    <div class="empty-state" style="padding:48px 20px">
+      <div class="empty-icon" aria-hidden="true"><i class="bi bi-calendar3"></i></div>
+      <h5>Nenhum horário cadastrado</h5>
+      <p class="text-muted">Adicione os horários das turmas para montar a grade semanal da escola.</p>
+      <% if (isAdmin) { %>
+        <a href="/horarios/novo" class="btn btn-primary" style="margin-top:8px"><i class="bi bi-plus-lg" aria-hidden="true"></i> Cadastrar Primeiro Horário</a>
+      <% } %>
+    </div>
+  </div>
+</div>
+<% } else { %>
+
+<!-- Barra de filtro rápido por dia + alternância de visualização -->
+<div class="horarios-toolbar">
+  <div class="horarios-stats" role="group" aria-label="Filtrar horários por dia da semana">
+    <button type="button" class="horarios-pill active" data-dia-filtro="todos">
+      <span>Todos os dias</span>
+      <span class="pill-count"><%= totalAulas %></span>
+    </button>
+    <% diasComAula.forEach(dia => { %>
+      <button type="button" class="horarios-pill" data-dia-filtro="<%= dia %>">
+        <span><%= dia.replace('-feira', '') %></span>
+        <span class="pill-count"><%= grade[dia].length %></span>
+      </button>
+    <% }) %>
+  </div>
+
+  <div class="horarios-view-switch" role="group" aria-label="Modo de exibição">
+    <button type="button" class="horarios-view-btn active" id="btnViewCards" aria-pressed="true">
+      <i class="bi bi-grid-3x2-gap-fill" aria-hidden="true"></i> Grade
+    </button>
+    <button type="button" class="horarios-view-btn" id="btnViewTabela" aria-pressed="false">
+      <i class="bi bi-table" aria-hidden="true"></i> Tabela
+    </button>
+  </div>
+</div>
+
+<!-- VISÃO 1: GRADE SEMANAL EM CARDS -->
+<div class="horarios-grid" id="viewCards">
+  <% diasComAula.forEach(dia => { %>
+  <section class="dia-card" data-dia-card="<%= dia %>" aria-label="Horários de <%= dia %>">
+    <header class="dia-card-header">
+      <h2 class="dia-card-title">
+        <span class="dia-card-icon" aria-hidden="true"><i class="bi bi-calendar-event"></i></span>
+        <span><%= dia %></span>
+      </h2>
+      <span class="dia-card-badge">
+        <%= grade[dia].length %> <%= grade[dia].length === 1 ? 'aula' : 'aulas' %>
+      </span>
+    </header>
+
+    <div class="dia-card-body">
+      <% grade[dia].forEach(h => { %>
+      <article class="aula-slot">
+        <div class="aula-slot-top">
+          <span class="aula-time-chip">
+            <i class="bi bi-clock-fill" aria-hidden="true"></i>
+            <%= h.horario_inicio ? h.horario_inicio.slice(0,5) : '--:--' %> – <%= h.horario_fim ? h.horario_fim.slice(0,5) : '--:--' %>
+          </span>
+          <% if (isAdmin) { %>
+            <% if (h.id) { %>
+              <form action="/horarios/<%= h.id %>?_method=DELETE" method="POST" style="margin:0">
+                <button type="submit" class="btn btn-outline-danger btn-sm btn-icon" data-confirm="Remover este horário?" aria-label="Remover horário de <%= h.turma_nome %>" title="Remover horário">
+                  <i class="bi bi-trash" aria-hidden="true"></i>
+                </button>
+              </form>
+            <% } else { %>
+              <a href="/turmas/<%= h.turma_id %>" class="btn btn-secondary btn-sm btn-icon" aria-label="Ver turma <%= h.turma_nome %>" title="Ver turma">
+                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+              </a>
+            <% } %>
+          <% } %>
+        </div>
+
+        <div class="aula-turma-row">
+          <a href="/turmas/<%= h.turma_id %>" class="aula-turma-link"><%= h.turma_nome %></a>
+          <span class="aula-curso-pill">
+            <i class="bi bi-music-note-beamed" aria-hidden="true"></i> <%= h.curso_nome %>
+          </span>
+        </div>
+
+        <div class="aula-prof-row">
+          <i class="bi bi-person-workspace" aria-hidden="true"></i>
+          <span>Prof. <strong><%= h.professor_nome %></strong></span>
+        </div>
+      </article>
+      <% }) %>
+    </div>
+  </section>
+  <% }) %>
+</div>
+
+<!-- VISÃO 2: TABELA UNIFICADA ALINHADA -->
+<div class="card horarios-table-wrap" id="viewTabela">
+  <div class="card-body" style="padding:0">
+    <div class="table-responsive">
+      <table class="table horarios-unified-table">
+        <thead>
+          <tr>
+            <th scope="col" style="width:17%">Dia</th>
+            <th scope="col" style="width:16%">Horário</th>
+            <th scope="col" style="width:23%">Turma</th>
+            <th scope="col" style="width:14%">Curso</th>
+            <th scope="col" style="width:<%= isAdmin ? '20%' : '30%' %>">Professor</th>
+            <% if (isAdmin) { %><th scope="col" style="width:10%">Ação</th><% } %>
+          </tr>
+        </thead>
+        <tbody>
+          <% diasComAula.forEach(dia => { %>
+            <% grade[dia].forEach(h => { %>
+            <tr data-dia-row="<%= dia %>">
+              <td style="font-weight:700;color:#174d48"><%= dia %></td>
+              <td style="white-space:nowrap">
+                <span class="aula-time-chip" style="padding:3px 10px;font-size:12px">
+                  <%= h.horario_inicio ? h.horario_inicio.slice(0,5) : '--:--' %> – <%= h.horario_fim ? h.horario_fim.slice(0,5) : '--:--' %>
+                </span>
+              </td>
+              <td><a href="/turmas/<%= h.turma_id %>" style="font-weight:700"><%= h.turma_nome %></a></td>
+              <td><span class="aula-curso-pill"><%= h.curso_nome %></span></td>
+              <td><%= h.professor_nome %></td>
+              <% if (isAdmin) { %>
+              <td>
+                <% if (h.id) { %>
+                <form action="/horarios/<%= h.id %>?_method=DELETE" method="POST" style="margin:0;display:inline">
+                  <button type="submit" class="btn btn-outline-danger btn-sm btn-icon" data-confirm="Remover este horário?" aria-label="Remover horário de <%= h.turma_nome %>" title="Remover horário">
+                    <i class="bi bi-trash" aria-hidden="true"></i>
+                  </button>
+                </form>
+                <% } else { %>
+                <a href="/turmas/<%= h.turma_id %>" class="btn btn-secondary btn-sm btn-icon" aria-label="Ver turma <%= h.turma_nome %>" title="Ver turma">
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                </a>
+                <% } %>
+              </td>
+              <% } %>
+            </tr>
+            <% }) %>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const pills = document.querySelectorAll('[data-dia-filtro]');
+  const cards = document.querySelectorAll('[data-dia-card]');
+  const rows = document.querySelectorAll('[data-dia-row]');
+  const viewCards = document.getElementById('viewCards');
+  const viewTabela = document.getElementById('viewTabela');
+  const btnCards = document.getElementById('btnViewCards');
+  const btnTabela = document.getElementById('btnViewTabela');
+
+  pills.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const filtro = this.dataset.diaFiltro;
+      pills.forEach(p => p.classList.toggle('active', p === this));
+      cards.forEach(c => {
+        c.style.display = (filtro === 'todos' || c.dataset.diaCard === filtro) ? '' : 'none';
+      });
+      rows.forEach(r => {
+        r.style.display = (filtro === 'todos' || r.dataset.diaRow === filtro) ? '' : 'none';
+      });
+    });
+  });
+
+  function setModo(modo) {
+    const ehTabela = modo === 'tabela';
+    if (viewCards) viewCards.classList.toggle('hidden', ehTabela);
+    if (viewTabela) viewTabela.classList.toggle('active', ehTabela);
+    if (btnCards) {
+      btnCards.classList.toggle('active', !ehTabela);
+      btnCards.setAttribute('aria-pressed', String(!ehTabela));
+    }
+    if (btnTabela) {
+      btnTabela.classList.toggle('active', ehTabela);
+      btnTabela.setAttribute('aria-pressed', String(ehTabela));
+    }
+  }
+
+  if (btnCards) btnCards.addEventListener('click', () => setModo('cards'));
+  if (btnTabela) btnTabela.addEventListener('click', () => setModo('tabela'));
+})();
+</script>
+
+<% } %>
+
+<%- include('../partials/footer') %>

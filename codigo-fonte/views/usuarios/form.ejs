@@ -1,0 +1,28 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+<% const u = typeof usuarioEditado !== 'undefined' ? usuarioEditado : null; %>
+<div class="page-header">
+  <h1><i class="bi bi-person-gear" style="color:var(--primary)"></i> <%= u ? 'Editar Usuário' : 'Novo Usuário' %></h1>
+  <a href="/usuarios" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+</div>
+<div class="card" style="max-width:500px"><div class="card-body">
+  <form action="/usuarios<%= u ? '/' + u.id + '?_method=PUT' : '' %>" method="POST">
+    <div class="form-group"><label for="usr_nome" class="form-label">Nome <span class="required" aria-hidden="true">*</span></label><input id="usr_nome" type="text" name="nome" class="form-control" required value="<%= u ? u.nome : '' %>"></div>
+    <div class="form-group"><label for="usr_email" class="form-label">E-mail <span class="required" aria-hidden="true">*</span></label><input id="usr_email" type="email" name="email" class="form-control" required value="<%= u ? u.email : '' %>"></div>
+    <div class="form-group"><label for="usr_senha" class="form-label">Senha <%= u ? '(deixe em branco para manter)' : '' %><% if(!u){ %><span class="required" aria-hidden="true">*</span><% } %></label><input id="usr_senha" type="password" name="senha" class="form-control" minlength="6" <%= !u?'required':'' %> placeholder="<%= u?'Nova senha (opcional)':'Mínimo 6 caracteres' %>"></div>
+    <div class="form-group"><label for="usr_perfil" class="form-label">Perfil</label>
+      <% if (u && u.perfil === 'aluno') { %>
+        <input type="hidden" name="perfil" value="aluno">
+        <div class="form-control" style="background:#f7faf9">Aluno <small>— conta criada automaticamente pela matrícula</small></div>
+      <% } else { %>
+        <select id="usr_perfil" name="perfil" class="form-select"><option value="super_admin" <%= u&&u.perfil==='super_admin'?'selected':'' %>>Adm Superior</option><option value="admin" <%= !u||u.perfil==='admin'?'selected':'' %>>Administrador</option><option value="professor" <%= u&&u.perfil==='professor'?'selected':'' %>>Professor</option><option value="responsavel" <%= u&&u.perfil==='responsavel'?'selected':'' %>>Responsável</option></select>
+      <% } %>
+    </div>
+    <% if (u) { %>
+    <div class="form-group"><label for="usr_ativo" class="form-label">Ativo</label><select id="usr_ativo" name="ativo" class="form-select"><option value="true" <%= u.ativo?'selected':'' %>>Sim</option><option value="false" <%= !u.ativo?'selected':'' %>>Não</option></select></div>
+    <% } %>
+    <div style="display:flex;gap:12px"><button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Salvar</button><a href="/usuarios" class="btn btn-secondary">Cancelar</a></div>
+  </form>
+</div></div>
+<%- include('../partials/footer') %>

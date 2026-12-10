@@ -1,0 +1,226 @@
+<%- include('../partials/head', {title}) %>
+  <%- include('../partials/sidebar') %>
+    <%- include('../partials/navbar', {title}) %>
+
+      <div class="page-header dashboard-page-header">
+        <div>
+          <h1><i class="bi bi-speedometer2" style="color:var(--primary)"></i> Dashboard</h1>
+          <p class="text-muted fs-sm">Acesse os módulos de gestão da escola.</p>
+        </div>
+      </div>
+
+      <!-- Ações rápidas -->
+      <div class="card mb-4 dashboard-card-header-white">
+        <div class="card-header">
+          <h5><i class="bi bi-lightning"></i> Ações Rápidas</h5>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;flex-wrap:wrap;gap:10px">
+            <a href="/matriculas/nova" class="btn btn-primary"><i class="bi bi-file-earmark-plus"></i> Nova
+              Matrícula</a>
+            <a href="/mensalidades" class="btn btn-warning"><i class="bi bi-cash"></i> Mensalidades</a>
+            <% if (podeAcessarIntegracoes) { %>
+            <a href="/integracoes" class="btn btn-secondary"><i class="bi bi-plug-fill"></i> Integrações</a>
+            <% } %>
+            <a href="/dashboard/site" class="btn btn-success"><i class="bi bi-palette"></i> Personalizar Site</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Módulos principais -->
+      <section class="dashboard-modules mb-4" aria-label="Módulos principais">
+        <article class="module-card module-academico">
+          <div class="module-card-header">
+            <span class="module-icon"><i class="bi bi-music-note-list"></i></span>
+            <div>
+              <h2>Acadêmico</h2>
+              <p>Alunos, professores e turmas</p>
+            </div>
+          </div>
+          <div class="module-links">
+            <a href="/alunos"><i class="bi bi-people-fill"></i> Alunos</a>
+            <a href="/professores"><i class="bi bi-person-hearts"></i> Professores</a>
+            <a href="/matriculas"><i class="bi bi-pencil-square"></i> Matrículas</a>
+            <a href="/turmas"><i class="bi bi-collection-play-fill"></i> Turmas</a>
+            <a href="/responsaveis"><i class="bi bi-person-vcard"></i> Responsáveis</a>
+          </div>
+        </article>
+        <article class="module-card module-organizacao">
+          <div class="module-card-header">
+            <span class="module-icon"><i class="bi bi-calendar2-heart-fill"></i></span>
+            <div>
+              <h2>Ensino e Organização</h2>
+              <p>Cursos, agenda e rotina musical</p>
+            </div>
+          </div>
+          <div class="module-links">
+            <a href="/cursos"><i class="bi bi-vinyl-fill"></i> Cursos</a>
+            <a href="/horarios"><i class="bi bi-clock-history"></i> Grade de Horários</a>
+            <a href="/diario"><i class="bi bi-journal-richtext"></i> Diário de Aulas</a>
+            <a href="/desempenho"><i class="bi bi-graph-up"></i> Desempenho</a>
+            <a href="/relatorios/frequencia"><i class="bi bi-clipboard2-check"></i> Rel. Frequência</a>
+            <a href="/relatorios/alunos-turma"><i class="bi bi-people-fill"></i> Rel. Alunos</a>
+          </div>
+        </article>
+        <article class="module-card module-financeiro">
+          <div class="module-card-header">
+            <span class="module-icon"><i class="bi bi-piggy-bank-fill"></i></span>
+            <div>
+              <h2>Financeiro</h2>
+              <p>Mensalidades e acompanhamentos</p>
+            </div>
+          </div>
+          <div class="module-links">
+            <a href="/mensalidades"><i class="bi bi-wallet2"></i> Mensalidades</a>
+            <a href="/relatorios/mensalidades"><i class="bi bi-bar-chart-line-fill"></i> Rel. Mensalidades</a>
+          </div>
+        </article>
+      </section>
+
+      <div class="section-heading"><span>Panorama da escola</span><i class="bi bi-sun-fill"></i></div>
+      <!-- KPI Cards -->
+      <div class="grid grid-4 mb-4">
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-label">Alunos Ativos</div>
+            <div class="stat-value">
+              <%= stats.alunos %>
+            </div>
+            <div class="stat-sub">
+              <%= stats.matriculas %> matrículas ativas
+            </div>
+          </div>
+          <div class="stat-icon purple"><i class="bi bi-person-badge"></i></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-label">Professores</div>
+            <div class="stat-value">
+              <%= stats.professores %>
+            </div>
+            <div class="stat-sub">
+              <%= stats.turmas %> turmas ativas
+            </div>
+          </div>
+          <div class="stat-icon blue"><i class="bi bi-person-workspace"></i></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-label">Receita do Ano</div>
+            <div class="stat-value" style="font-size:20px">
+              <%= formatarMoeda(stats.receita) %>
+            </div>
+            <div class="stat-sub">
+              <%= stats.totalPagas %> mensalidades pagas
+            </div>
+          </div>
+          <div class="stat-icon green"><i class="bi bi-cash-stack"></i></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-label">Pendente/Vencido</div>
+            <div class="stat-value" style="font-size:20px">
+              <%= formatarMoeda(stats.pendente) %>
+            </div>
+            <div class="stat-sub"><span style="color:var(--danger)">
+                <%= stats.totalVencidas %> vencidas
+              </span> · <%= stats.totalPendentes %> pendentes</div>
+          </div>
+          <div class="stat-icon red"><i class="bi bi-exclamation-circle"></i></div>
+        </div>
+      </div>
+
+      <div class="grid grid-2 mb-4">
+        <!-- Últimas matrículas -->
+        <div class="card dashboard-card-header-white">
+          <div class="card-header">
+            <h5><i class="bi bi-file-earmark-check" style="color:var(--primary)"></i> Últimas Matrículas</h5>
+            <a href="/matriculas" class="btn btn-secondary btn-sm">Ver todas</a>
+          </div>
+          <div class="card-body" style="padding:0">
+            <% if (ultimasMatriculas.length===0) { %>
+              <div class="empty-state" style="padding:30px">
+                <p>Nenhuma matrícula registrada.</p>
+              </div>
+              <% } else { %>
+                <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
+                  <thead>
+                    <tr style="background:#e6f4ea !important">
+                      <th
+                        style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">
+                        Nº</th>
+                      <th
+                        style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">
+                        Aluno</th>
+                      <th
+                        style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">
+                        Curso</th>
+                      <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% ultimasMatriculas.forEach(m=> { %>
+                      <tr>
+                        <td style="text-align:center;border-right:1px solid var(--border)"><a
+                            href="/matriculas/<%= m.id %>" style="font-weight:600;font-size:12px">
+                            <%= m.numero %>
+                          </a></td>
+                        <td style="text-align:center;border-right:1px solid var(--border)">
+                          <%= m.aluno_nome %>
+                        </td>
+                        <td style="text-align:center;border-right:1px solid var(--border)"><span
+                            class="badge badge-purple">
+                            <%= m.curso_nome %>
+                          </span></td>
+                        <td style="text-align:center">
+                          <% if (m.status==='ativa' ) { %><span class="badge badge-success">Ativa</span>
+                            <% } else if (m.status==='cancelada' ) { %><span class="badge badge-danger">Cancelada</span>
+                              <% } else { %><span class="badge badge-secondary">
+                                  <%= m.status %>
+                                </span>
+                                <% } %>
+                        </td>
+                      </tr>
+                      <% }) %>
+                  </tbody>
+                </table>
+                <% } %>
+          </div>
+        </div>
+
+        <!-- Mensalidades vencendo em 7 dias -->
+        <div class="card dashboard-card-header-white">
+          <div class="card-header">
+            <h5><i class="bi bi-alarm" style="color:var(--warning)"></i> Vencendo em 7 dias</h5>
+            <a href="/mensalidades?status=pendente" class="btn btn-secondary btn-sm">Ver todas</a>
+          </div>
+          <div class="card-body" style="padding:0">
+            <% if (vencendoEm7.length===0) { %>
+              <div class="empty-state" style="padding:30px">
+                <p>Nenhuma mensalidade vencendo em breve.</p>
+              </div>
+              <% } else { %>
+                <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
+                  <thead>
+                    <tr style="background:#e6f4ea !important">
+                      <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Aluno</th>
+                      <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Valor</th>
+                      <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center">Vencimento</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% vencendoEm7.forEach(m=> { %>
+                      <tr>
+                        <td style="text-align:center;border-right:1px solid var(--border)"><strong><%= m.aluno_nome %></strong></td>
+                        <td style="text-align:center;border-right:1px solid var(--border);font-weight:600;color:var(--primary)"><%= formatarMoeda(m.valor) %></td>
+                        <td style="text-align:center"><span class="badge badge-warning"><%= formatarData(m.vencimento) %></span></td>
+                      </tr>
+                      <% }) %>
+                  </tbody>
+                </table>
+                <% } %>
+          </div>
+        </div>
+      </div>
+
+      <%- include('../partials/footer') %>

@@ -1,0 +1,101 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header">
+  <h1><i class="bi bi-people" style="color:var(--primary)"></i> <%= turma ? 'Editar Turma' : 'Nova Turma' %></h1>
+  <a href="/turmas" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+</div>
+
+<form action="/turmas<%= turma ? '/' + turma.id + '?_method=PUT' : '' %>" method="POST">
+  <div class="card mb-3">
+    <div class="card-header"><h5><i class="bi bi-info-circle"></i> Dados da Turma</h5></div>
+    <div class="card-body">
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label for="turma_curso_id" class="form-label">Curso / Modalidade <span class="required" aria-hidden="true">*</span></label>
+          <select id="turma_curso_id" name="curso_id" class="form-select" required>
+            <option value="">Selecione o curso</option>
+            <% cursos.forEach(c=>{ %>
+            <option value="<%= c.id %>" <%= turma && turma.curso_id==c.id?'selected':'' %>><%= c.nome %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="turma_professor_id" class="form-label">Professor <span class="required" aria-hidden="true">*</span></label>
+          <select id="turma_professor_id" name="professor_id" class="form-select" required>
+            <option value="">Selecione o professor</option>
+            <% professores.forEach(p=>{ %>
+            <option value="<%= p.id %>" <%= turma && turma.professor_id==p.id?'selected':'' %>><%= p.nome %></option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+      <div class="form-row form-row-4">
+        <div class="form-group">
+          <label for="turma_periodo" class="form-label">Período <span class="required" aria-hidden="true">*</span></label>
+          <select id="turma_periodo" name="periodo" class="form-select" required>
+            <option value="manha" <%= !turma || turma.periodo === 'manha' ? 'selected' : '' %>>Manhã</option>
+            <option value="tarde" <%= turma && turma.periodo === 'tarde' ? 'selected' : '' %>>Tarde</option>
+            <option value="noite" <%= turma && turma.periodo === 'noite' ? 'selected' : '' %>>Noite</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="turma_capacidade" class="form-label">Capacidade Máxima</label>
+          <input id="turma_capacidade" type="number" name="capacidade_maxima" class="form-control" min="1" max="50" value="<%= turma ? turma.capacidade_maxima : 10 %>">
+        </div>
+        <div class="form-group">
+          <label for="turma_nivel" class="form-label">Nível</label>
+          <select id="turma_nivel" name="nivel" class="form-select">
+            <option value="">Selecione o nível</option>
+            <option value="Básico" <%= turma && (turma.nivel === 'Básico' || turma.nivel === 'basico' || turma.nivel === 'Basico') ? 'selected' : '' %>>Básico</option>
+            <option value="Intermediário" <%= turma && (turma.nivel === 'Intermediário' || turma.nivel === 'intermediario' || turma.nivel === 'Intermediario') ? 'selected' : '' %>>Intermediário</option>
+            <option value="Avançado" <%= turma && (turma.nivel === 'Avançado' || turma.nivel === 'avancado' || turma.nivel === 'Avancado') ? 'selected' : '' %>>Avançado</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="turma_faixa" class="form-label">Faixa Etária</label>
+          <select id="turma_faixa" name="faixa_etaria" class="form-select">
+            <option value="">Selecione a faixa etária</option>
+            <option value="8 a 12 anos" <%= turma && turma.faixa_etaria === '8 a 12 anos' ? 'selected' : '' %>>8 a 12 anos</option>
+            <option value="13 a 17 anos" <%= turma && turma.faixa_etaria === '13 a 17 anos' ? 'selected' : '' %>>13 a 17 anos</option>
+            <option value="Maiores de 18 anos" <%= turma && (turma.faixa_etaria === 'Maiores de 18 anos' || turma.faixa_etaria === '18+ anos' || turma.faixa_etaria === 'Adulto') ? 'selected' : '' %>>Maiores de 18 anos</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row form-row-3">
+        <div class="form-group">
+          <label for="turma_dia" class="form-label">Dia da Semana</label>
+          <select id="turma_dia" name="dia_semana" class="form-select">
+            <option value="">Selecionar</option>
+            <% ['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado','Domingo'].forEach(d=>{ %>
+            <option value="<%= d %>" <%= turma && turma.dia_semana===d?'selected':'' %>><%= d %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="turma_inicio" class="form-label">Horário Início</label>
+          <input id="turma_inicio" type="time" name="horario_inicio" class="form-control" value="<%= turma ? (turma.horario_inicio||'') : '' %>">
+        </div>
+        <div class="form-group">
+          <label for="turma_fim" class="form-label">Horário Fim</label>
+          <input id="turma_fim" type="time" name="horario_fim" class="form-control" value="<%= turma ? (turma.horario_fim||'') : '' %>">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="turma_status" class="form-label">Status</label>
+        <select id="turma_status" name="status" class="form-select" style="width:200px">
+          <option value="ativa" <%= !turma||turma.status==='ativa'?'selected':'' %>>Ativa</option>
+          <option value="inativa" <%= turma&&turma.status==='inativa'?'selected':'' %>>Inativa</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:12px">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Salvar</button>
+    <a href="/turmas" class="btn btn-secondary">Cancelar</a>
+  </div>
+</form>
+
+<%- include('../partials/footer') %>

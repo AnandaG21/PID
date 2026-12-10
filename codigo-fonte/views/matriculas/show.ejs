@@ -1,0 +1,207 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-file-earmark-check" style="color:var(--primary)"></i> Matrícula <%= matricula.numero %></h1>
+    <p class="text-muted fs-sm">
+      <% if(matricula.status==='ativa'){ %><span class="badge badge-success">Ativa</span>
+      <% }else if(matricula.status==='cancelada'){ %><span class="badge badge-danger">Cancelada</span>
+      <% }else{ %><span class="badge badge-secondary"><%= matricula.status %></span><% } %>
+      · <%= formatarData(matricula.data_matricula) %>
+    </p>
+  </div>
+  <div style="display:flex;gap:10px">
+    <a href="/relatorios/comprovante/<%= matricula.id %>" class="btn btn-secondary no-print" target="_blank" rel="noopener noreferrer"><i class="bi bi-printer"></i> Comprovante</a>
+    <% if (isAdmin && matricula.status === 'ativa') { %>
+    <button type="button" class="btn btn-outline-danger" onclick="document.getElementById('modal-cancelar-mat').style.display='flex'">
+      <i class="bi bi-x-circle" aria-hidden="true"></i> Cancelar Matrícula
+    </button>
+    <% } %>
+    <a href="/matriculas" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+  </div>
+</div>
+
+<div class="grid grid-2 mb-4">
+  <!-- Aluno -->
+  <div class="card">
+    <div class="card-header"><h5><i class="bi bi-person-badge"></i> Dados do Aluno</h5></div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="info-item" style="grid-column:span 2"><label>Nome</label><span style="font-size:16px;font-weight:700"><a href="/alunos/<%= matricula.aluno_id %>"><%= matricula.aluno_nome %></a></span></div>
+        <div class="info-item"><label>RA</label><span class="badge badge-secondary"><%= matricula.aluno_ra %></span></div>
+        <div class="info-item"><label>E-mail</label><span><%= matricula.aluno_email || '—' %></span></div>
+        <div class="info-item"><label>Telefone</label><span><%= matricula.aluno_telefone || '—' %></span></div>
+        <div class="info-item"><label>Nascimento</label><span><%= formatarData(matricula.aluno_nascimento) %></span></div>
+      </div>
+    </div>
+  </div>
+  <!-- Turma -->
+  <div class="card">
+    <div class="card-header"><h5><i class="bi bi-people"></i> Dados da Turma</h5></div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="info-item"><label>Curso</label><span class="badge badge-purple"><%= matricula.curso_nome %></span></div>
+        <div class="info-item"><label>Turma</label><span style="font-weight:600"><a href="/turmas/<%= matricula.turma_id %>"><%= matricula.turma_nome %></a></span></div>
+        <div class="info-item"><label>Professor</label><span><%= matricula.professor_nome %></span></div>
+        <div class="info-item"><label>Período</label><span><%= ({ manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' })[matricula.periodo] || '—' %></span></div>
+        <div class="info-item"><label>Dia</label><span><%= matricula.dia_semana || '—' %></span></div>
+        <div class="info-item"><label>Horário</label><span><%= matricula.horario_inicio ? matricula.horario_inicio.slice(0,5) : '—' %> – <%= matricula.horario_fim ? matricula.horario_fim.slice(0,5) : '' %></span></div>
+        <div class="info-item"><label>Mensalidade</label><span style="font-weight:700;color:var(--primary)"><%= formatarMoeda(matricula.valor_mensalidade) %></span></div>
+        <div class="info-item"><label>Vencimento</label><span>Todo dia <%= matricula.dia_vencimento %></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mensalidades -->
+<div class="card">
+  <div class="card-header">
+    <h5><i class="bi bi-cash-stack"></i> Mensalidades</h5>
+  </div>
+  <div class="card-body" style="padding:0">
+    <% if (mensalidades.length === 0) { %>
+    <div class="empty-state" style="padding:30px"><p>Nenhuma mensalidade gerada.</p></div>
+    <% } else { %>
+    <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
+      <thead>
+        <tr>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Mês/Ano</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Valor</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Vencimento</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Pago em</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Forma</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Status</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% mensalidades.forEach(m => { %>
+        <tr>
+          <td style="text-align:center;border-right:1px solid var(--border)"><strong><%= mesesNomes[m.mes_referencia-1] %>/<%= m.ano_referencia %></strong></td>
+          <td style="text-align:center;border-right:1px solid var(--border);font-weight:600">
+            <% if(m.status !== 'pago' && m.status !== 'cancelado' && m.estaVencido) { %>
+              <div style="font-weight:700;color:#dc2626"><%= formatarMoeda(m.valorTotal) %></div>
+              <div style="font-size:10px;color:#94a3b8;text-decoration:line-through"><%= formatarMoeda(m.valor) %></div>
+            <% } else if(m.status === 'pago') { %>
+              <%= formatarMoeda(m.valor_pago != null ? m.valor_pago : m.valor) %>
+            <% } else if(m.status === 'cancelado') { %>
+              <span style="color:#94a3b8;text-decoration:line-through"><%= formatarMoeda(m.valor) %></span>
+            <% } else { %>
+              <%= formatarMoeda(m.valor) %>
+            <% } %>
+          </td>
+          <td style="text-align:center;border-right:1px solid var(--border)"><%= formatarData(m.vencimento) %></td>
+          <td style="text-align:center;border-right:1px solid var(--border)"><%= m.data_pagamento ? formatarData(m.data_pagamento) : '—' %></td>
+          <td style="text-align:center;border-right:1px solid var(--border)">
+            <% if(m.status==='pago' && m.metodo_pagamento==='pix'){ %><span style="color:#00c48c;font-weight:600;font-size:12px"><i class="bi bi-qr-code"></i> Pix</span>
+            <% }else if(m.status==='pago' && m.metodo_pagamento==='boleto'){ %><span style="color:#6c757d;font-weight:600;font-size:12px"><i class="bi bi-upc-scan"></i> Boleto</span>
+            <% }else if(m.status==='pago' && m.metodo_pagamento==='dinheiro'){ %><span style="color:#28a745;font-weight:600;font-size:12px"><i class="bi bi-cash"></i> Dinheiro</span>
+            <% }else if(m.status==='pago' && m.metodo_pagamento==='transferencia'){ %><span style="color:#0284c7;font-weight:600;font-size:12px"><i class="bi bi-bank"></i> Transferência</span>
+            <% }else if(m.status==='pago' && m.metodo_pagamento && m.metodo_pagamento.startsWith('cartao')){ %><span style="color:#6f42c1;font-weight:600;font-size:12px"><i class="bi bi-credit-card"></i> Cartão</span>
+            <% }else{ %><span class="text-muted" style="font-size:12px">—</span><% } %>
+          </td>
+          <td style="text-align:center;border-right:1px solid var(--border)">
+            <% if(m.status==='pago'){ %>
+              <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;color:#1a9e6e">
+                <span style="width:10px;height:10px;border-radius:50%;background:#22c77e;display:inline-block;box-shadow:0 0 6px rgba(34,199,126,.5)"></span>Pago
+              </span>
+            <% }else if(m.status==='cancelado'){ %>
+              <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;color:#64748b">
+                <span style="width:10px;height:10px;border-radius:50%;background:#94a3b8;display:inline-block"></span>Cancelado
+              </span>
+            <% }else if(m.status==='vencido' || m.estaVencido){ %>
+              <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;color:#dc2626">
+                <span style="width:10px;height:10px;border-radius:50%;background:#ef4444;display:inline-block;box-shadow:0 0 6px rgba(239,68,68,.5)"></span>Vencido
+              </span>
+            <% }else{ %>
+              <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;color:#b45309">
+                <span style="width:10px;height:10px;border-radius:50%;background:#f59e0b;display:inline-block;box-shadow:0 0 6px rgba(245,158,11,.5)"></span>Pendente
+              </span>
+            <% } %>
+          </td>
+          <td class="actions" style="text-align:center;padding:8px 6px">
+            <% if(m.status!=='pago' && m.status!=='cancelado'){ %>
+              <div class="pay-options-group">
+                <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'pix')" class="pay-btn-opt" title="Pagar com Pix via Mercado Pago">
+                  <i class="bi bi-qr-code" style="color:#00a878"></i> Pix
+                </button>
+                <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'cartao')" class="pay-btn-opt" title="Pagar com Cartão via Mercado Pago">
+                  <i class="bi bi-credit-card" style="color:#4f46e5"></i> Cartão
+                </button>
+                <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'boleto')" class="pay-btn-opt" title="Gerar Boleto via Mercado Pago">
+                  <i class="bi bi-upc-scan" style="color:#475569"></i> Boleto
+                </button>
+                <% if(isAdmin){ %>
+                  <button type="button" 
+                          class="pay-btn-opt pay-btn-dinheiro" 
+                          data-id="<%= m.id %>"
+                          data-aluno="<%= matricula.aluno_nome || '' %>"
+                          data-ref="<%= mesesNomes[m.mes_referencia-1] %>/<%= m.ano_referencia %>"
+                          data-valor="<%= m.valorTotal || m.valor %>"
+                          data-original="<%= m.valor %>"
+                          data-vencida="<%= m.estaVencido ? '1' : '0' %>"
+                          data-dias="<%= m.diasAtraso || 0 %>"
+                          onclick="abrirModalDinheiro(this)" 
+                          title="Registrar Pagamento em Dinheiro">
+                    <i class="bi bi-cash" style="color:#16a34a"></i> Dinheiro
+                  </button>
+                <% } %>
+              </div>
+              <% if(isAdmin){ %>
+                <a href="/mensalidades/<%= m.id %>/editar" class="btn btn-warning btn-sm btn-icon" style="height:32px;width:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center" title="Editar"><i class="bi bi-pencil"></i></a>
+              <% } %>
+              <a href="/mensalidades/<%= m.id %>" class="btn btn-secondary btn-sm btn-icon" style="height:32px;width:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center" title="Ver Detalhes"><i class="bi bi-eye"></i></a>
+            <% } else if (m.status === 'pago') { %>
+              <a href="/mensalidades/<%= m.id %>/recibo" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm btn-icon" style="height:32px;width:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center" title="Recibo PDF" aria-label="Baixar recibo em PDF"><i class="bi bi-file-earmark-pdf"></i></a>
+              <a href="/mensalidades/<%= m.id %>" class="btn btn-secondary btn-sm btn-icon" style="height:32px;width:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center" title="Ver Detalhes"><i class="bi bi-eye"></i></a>
+            <% } else { %>
+              <span class="text-muted" style="font-size:12px">—</span>
+            <% } %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+</div>
+
+<% if (isAdmin && matricula.status === 'ativa') { %>
+<div id="modal-cancelar-mat" role="dialog" aria-modal="true" aria-labelledby="modal-cancelar-mat-titulo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:99999;align-items:center;justify-content:center;padding:16px">
+  <div class="card" style="width:100%;max-width:440px;border-radius:16px;overflow:hidden;background:#fff">
+    <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+      <h5 id="modal-cancelar-mat-titulo" style="margin:0;color:#dc2626"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Cancelar Matrícula</h5>
+      <button type="button" onclick="document.getElementById('modal-cancelar-mat').style.display='none'" aria-label="Fechar modal" style="background:none;border:none;font-size:22px;cursor:pointer;color:#475569">&times;</button>
+    </div>
+    <div class="card-body">
+      <p style="font-size:14px;color:#334155;margin-top:0">Tem certeza que deseja cancelar a matrícula <strong><%= matricula.numero %></strong> de <strong><%= matricula.aluno_nome %></strong>?</p>
+      <form action="/matriculas/<%= matricula.id %>/cancelar?_method=PUT" method="POST">
+        <% const qtdAberto = typeof totalEmAberto !== 'undefined' ? totalEmAberto : 0; %>
+        <% if (qtdAberto > 0) { %>
+        <label style="display:flex;align-items:flex-start;gap:10px;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:12px;margin-bottom:16px;cursor:pointer;font-size:13px;color:#9a3412">
+          <input type="checkbox" name="cancelar_mensalidades" value="1" checked style="margin-top:2px;width:16px;height:16px">
+          <span>Cancelar também as <strong><%= qtdAberto %> mensalidade<%= qtdAberto > 1 ? 's' : '' %> em aberto</strong> (pendentes/vencidas) vinculadas a esta matrícula.</span>
+        </label>
+        <% } %>
+        <div style="display:flex;gap:10px;justify-content:flex-end">
+          <button type="button" class="btn btn-secondary" onclick="document.getElementById('modal-cancelar-mat').style.display='none'">Voltar</button>
+          <button type="submit" class="btn btn-danger"><i class="bi bi-x-circle" aria-hidden="true"></i> Confirmar Cancelamento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+  document.getElementById('modal-cancelar-mat')?.addEventListener('click', function(e) {
+    if (e.target === this) this.style.display = 'none';
+  });
+  document.addEventListener('keydown', function(e) {
+    const m = document.getElementById('modal-cancelar-mat');
+    if (e.key === 'Escape' && m && m.style.display === 'flex') m.style.display = 'none';
+  });
+</script>
+<% } %>
+
+<%- include('../partials/footer') %>

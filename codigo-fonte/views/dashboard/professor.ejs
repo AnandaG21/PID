@@ -1,0 +1,141 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header mb-4">
+  <div>
+    <h1 style="font-weight:700;color:#000000;display:inline-block;border-bottom:3px solid var(--primary,#ea580c);padding-bottom:6px;margin:0">Minhas Turmas</h1>
+  </div>
+  <a href="/horarios" class="btn btn-secondary btn-sm"><i class="bi bi-clock-history"></i> Meus Horários</a>
+</div>
+
+<style>
+  .professor-dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr minmax(300px, 520px);
+    gap: 28px;
+    align-items: start;
+  }
+  @media (max-width: 992px) {
+    .professor-dashboard-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<!-- Layout Principal Responsivo: Turmas à esquerda, Calendário à direita -->
+<div class="professor-dashboard-grid">
+
+  <!-- Coluna da Esquerda: Turmas -->
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <% if (minhasTurmas.length === 0) { %>
+      <div class="card">
+        <div class="card-body">
+          <div class="empty-state"><p>Nenhuma turma atribuída a você no momento.</p></div>
+        </div>
+      </div>
+    <% } else { %>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <% minhasTurmas.forEach(t => { %>
+        <div class="card" style="border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-sm);background:#ffffff">
+          <div class="card-body" style="padding:22px 24px;display:flex;flex-direction:column;gap:16px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <h4 style="margin:0;font-weight:700;color:#000000;font-size:16px"><%= t.nome %></h4>
+              </div>
+              <div style="font-size:13px;color:#000000;font-weight:600;text-align:right;display:flex;flex-direction:column;gap:3px">
+                <div>Período: <span style="font-weight:500"><%= ({ manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' })[t.periodo] || '—' %></span></div>
+                <div style="font-size:12px;color:#000000;font-weight:500">
+                  <%= t.dia_semana || '' %> <% if(t.horario_inicio){ %>/<%= t.horario_inicio.slice(0,5) %> - <%= t.horario_fim ? t.horario_fim.slice(0,5) : '' %><% } %>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <a href="/diario/presenca/<%= t.id %>" class="btn btn-primary btn-sm" style="padding:8px 14px;font-weight:600"><i class="bi bi-journal-check"></i> Registrar Presença</a>
+              <a href="/diario?turma_id=<%= t.id %>" class="btn btn-secondary btn-sm" style="padding:8px 14px;color:#000000;border-color:#cbd5e1;background:#ffffff"><i class="bi bi-journal-text"></i> Diário de Classe</a>
+              <a href="/desempenho?turma_id=<%= t.id %>" class="btn btn-secondary btn-sm" style="padding:8px 14px;color:#000000;border-color:#cbd5e1;background:#ffffff"><i class="bi bi-graph-up"></i> Desempenho</a>
+            </div>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Coluna da Direita: Widget Calendário (Inicia na linha vermelha da imagem) -->
+  <div class="card" style="border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-sm);background:#ffffff;padding:26px;width:100%">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <button type="button" id="cal-prev" class="btn btn-secondary btn-sm" aria-label="Mês anterior" style="padding:6px 14px;color:#000000;border:none;background:#f1f5f9;font-size:15px"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+      <h4 id="cal-month-year" aria-live="polite" style="margin:0;font-weight:700;font-size:18px;color:#000000"></h4>
+      <button type="button" id="cal-next" class="btn btn-secondary btn-sm" aria-label="Próximo mês" style="padding:6px 14px;color:#000000;border:none;background:#f1f5f9;font-size:15px"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+    </div>
+
+    <!-- Dias da Semana -->
+    <div style="display:grid;grid-template-columns:repeat(7, 1fr);text-align:center;font-weight:700;font-size:13px;color:var(--text-secondary,#64748b);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)">
+      <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+    </div>
+
+    <!-- Dias do Mês -->
+    <div id="cal-days" style="display:grid;grid-template-columns:repeat(7, 1fr);gap:8px;text-align:center;font-size:14px;color:#000000"></div>
+  </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const monthYearEl = document.getElementById('cal-month-year');
+  const daysEl = document.getElementById('cal-days');
+  const prevBtn = document.getElementById('cal-prev');
+  const nextBtn = document.getElementById('cal-next');
+
+  let currentDate = new Date();
+
+  const months = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+  function renderCalendar() {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+
+    monthYearEl.textContent = `${months[month]} ${year}`;
+
+    const firstDayIndex = new Date(year, month, 1).getDay();
+    const lastDay = new Date(year, month + 1, 0).getDate();
+    const prevLastDay = new Date(year, month, 0).getDate();
+
+    let days = '';
+
+    // Dias do mês anterior
+    for (let x = firstDayIndex; x > 0; x--) {
+      days += `<div style="padding:8px;color:#64748b">${prevLastDay - x + 1}</div>`;
+    }
+
+    // Dias do mês atual
+    const today = new Date();
+    for (let i = 1; i <= lastDay; i++) {
+      const isToday = i === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+      if (isToday) {
+        days += `<div aria-current="date" style="padding:8px;background:var(--primary,#ea580c);color:#ffffff;font-weight:700;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;margin:auto">${i}</div>`;
+      } else {
+        days += `<div style="padding:8px;border-radius:6px">${i}</div>`;
+      }
+    }
+
+    daysEl.innerHTML = days;
+  }
+
+  prevBtn.addEventListener('click', () => {
+    currentDate.setMonth(currentDate.getMonth() - 1);
+    renderCalendar();
+  });
+
+  nextBtn.addEventListener('click', () => {
+    currentDate.setMonth(currentDate.getMonth() + 1);
+    renderCalendar();
+  });
+
+  renderCalendar();
+});
+</script>
+
+<%- include('../partials/footer') %>

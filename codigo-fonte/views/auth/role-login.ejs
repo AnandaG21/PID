@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>
+    <%= title %>
+  </title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --verde-escuro: #174d48;
+      --verde-medio: #1fa89b;
+      --verde-claro: #38bfae;
+      --laranja: #ef7434;
+      --laranja-escuro: #d95f22;
+      --branco: #ffffff;
+      --fundo-pagina: #ffffff;
+      --texto-escuro: #174d48;
+      --texto-suave: #62827e;
+      --input-fundo: #f2f7f6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #1b5b55 0%, var(--fundo-pagina) 100%);
+      font-family: 'Poppins', sans-serif;
+      padding: clamp(16px, 3vw, 40px);
+    }
+
+    /* Container Principal - Tamanho Confortável e Arredondado */
+    .login-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 1100px;
+      min-height: 620px;
+      background: linear-gradient(135deg, var(--verde-medio) 0%, var(--verde-claro) 45%, var(--laranja) 100%);
+      border-radius: 40px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      overflow: hidden;
+    }
+
+    /* Formas translúcidas decorativas no fundo do lado esquerdo */
+    .shape {
+      position: absolute;
+      border-radius: 32px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+    }
+
+    .shape-1 {
+      width: 170px;
+      height: 170px;
+      top: 8%;
+      left: 6%;
+    }
+
+    .shape-2 {
+      width: 220px;
+      height: 220px;
+      bottom: 4%;
+      left: 14%;
+    }
+
+    .shape-3 {
+      width: 130px;
+      height: 130px;
+      bottom: 26%;
+      left: 34%;
+    }
+
+    /* Lado Esquerdo - Boas-Vindas & Logo */
+    .left-panel {
+      position: relative;
+      padding: clamp(40px, 5vw, 70px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: var(--branco);
+      z-index: 2;
+    }
+
+    .icon-box {
+      width: 100%;
+      display: flex;
+      justify-content: flex-start;
+      margin-top: 5px;
+    }
+
+    .logo-container {
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(12px);
+      padding: 16px 24px;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .logo-container .logo-img {
+      max-width: 160px;
+      max-height: 80px;
+      object-fit: contain;
+    }
+
+    .welcome-text {
+      margin-bottom: 20px;
+    }
+
+    .welcome-text h1 {
+      font-size: clamp(32px, 3.8vw, 48px);
+      font-weight: 800;
+      color: var(--branco);
+      line-height: 1.15;
+      margin-bottom: 14px;
+      text-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .welcome-text p {
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.95);
+      font-weight: 400;
+      line-height: 1.6;
+      max-width: 440px;
+    }
+
+    /* Lado Direito - Card Branco */
+    .right-panel {
+      position: relative;
+      background: var(--branco);
+      border-radius: 36px;
+      margin: 14px;
+      padding: clamp(36px, 5vw, 60px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      z-index: 3;
+      box-shadow: -10px 0 40px rgba(0, 0, 0, 0.06);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--texto-suave);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      margin-bottom: 28px;
+      transition: all 0.2s ease;
+    }
+
+    .back-link:hover {
+      color: var(--laranja);
+      transform: translateX(-3px);
+    }
+
+    .form-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .form-header h2 {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--texto-escuro);
+      margin-bottom: 6px;
+    }
+
+    .form-header p {
+      font-size: 13.5px;
+      color: var(--texto-suave);
+    }
+
+    .field {
+      margin-bottom: 20px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap i {
+      position: absolute;
+      left: 20px;
+      color: var(--verde-medio);
+      font-size: 18px;
+    }
+
+    input {
+      width: 100%;
+      padding: 16px 20px 16px 52px;
+      border: 1.5px solid transparent;
+      background: var(--input-fundo);
+      border-radius: 30px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--texto-escuro);
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    input::placeholder {
+      color: #92aca7;
+      font-weight: 400;
+    }
+
+    input:focus {
+      background: #ffffff;
+      border-color: var(--verde-medio);
+      box-shadow: 0 0 0 4px rgba(31, 168, 155, 0.15);
+    }
+
+    .btn-submit {
+      width: 100%;
+      margin-top: 12px;
+      padding: 16px;
+      border: none;
+      border-radius: 30px;
+      background: linear-gradient(90deg, var(--laranja) 0%, #ff8b4d 100%);
+      color: var(--branco);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(239, 116, 52, 0.35);
+      transition: all 0.3s ease;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px rgba(239, 116, 52, 0.45);
+      background: linear-gradient(90deg, var(--laranja-escuro) 0%, var(--laranja) 100%);
+    }
+
+    .btn-submit:active {
+      transform: translateY(0);
+    }
+
+    .forgot-link {
+      display: block;
+      text-align: center;
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--texto-suave);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+    .forgot-link:hover { color: var(--laranja); }
+
+    .alert {
+      margin-bottom: 20px;
+      padding: 12px 18px;
+      border-radius: 20px;
+      color: #c93b18;
+      background: #fff0ec;
+      border: 1px solid #ffd8cc;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Responsividade */
+    @media (max-width: 900px) {
+      .login-wrapper {
+        grid-template-columns: 1fr;
+        max-width: 520px;
+        border-radius: 32px;
+      }
+
+      .left-panel {
+        padding: 40px 30px 28px;
+        text-align: center;
+        align-items: center;
+      }
+
+      .icon-box {
+        justify-content: center;
+      }
+
+      .right-panel {
+        border-radius: 28px;
+        margin: 10px;
+        padding: 36px 24px;
+      }
+
+      .shape {
+        display: none;
+      }
+    }
+    .toggle-password {
+      position: absolute;
+      right: 18px;
+      background: none;
+      border: none;
+      color: #92aca7;
+      cursor: pointer;
+      font-size: 18px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s;
+    }
+
+    .toggle-password:hover {
+      color: var(--verde-medio);
+    }
+
+    .toggle-password i {
+      position: static;
+      color: inherit;
+      font-size: 18px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="login-wrapper">
+    <!-- Formas geométricas translúcidas da paleta -->
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+
+    <!-- Lado Esquerdo -->
+    <section class="left-panel">
+      <div class="icon-box">
+        <div class="logo-container">
+          <img src="<%= (typeof site !== 'undefined' && site.logo_url) || '/assets/img/Escola Musical.png' %>" class="logo-img" alt="Logo <%= (typeof site !== 'undefined' && site.nome_escola) || 'SEM - Escola de Música' %>">
+        </div>
+      </div>
+      <div class="welcome-text">
+        <h1>
+          <%= typeof titulo !=='undefined' ? titulo : 'Área de Acesso' %>
+        </h1>
+        <p>
+          <%= typeof descricao !=='undefined' ? descricao
+            : 'Informe suas credenciais para continuar o acesso ao portal.' %>
+        </p>
+      </div>
+    </section>
+
+    <!-- Lado Direito (Card Branco) -->
+    <section class="right-panel">
+      <a class="back-link" href="/">
+        <i class="bi bi-arrow-left"></i> Voltar ao site
+      </a>
+
+      <div class="form-header">
+        <h2>Entrar</h2>
+        <p>Informe suas credenciais para continuar.</p>
+      </div>
+
+      <% if (typeof error !=='undefined' && error) { %>
+        <div class="alert" role="alert">
+          <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+          <span>
+            <%= error %>
+          </span>
+        </div>
+        <% } %>
+      <% if (typeof success !=='undefined' && success) { %>
+        <div class="alert" role="status" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46">
+          <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+          <span><%= success %></span>
+        </div>
+        <% } %>
+
+          <form action="/<%= typeof area !== 'undefined' ? area : 'login' %>" method="POST">
+            <div class="field">
+              <label for="email" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">E-mail</label>
+              <div class="input-wrap">
+                <i class="bi bi-envelope" aria-hidden="true"></i>
+                <input id="email" type="email" name="email" placeholder="E-mail" autocomplete="email" required
+                  autofocus>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="senha" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Senha</label>
+              <div class="input-wrap">
+                <i class="bi bi-lock" aria-hidden="true"></i>
+                <input id="senha" type="password" name="senha" placeholder="Senha" autocomplete="current-password"
+                  required style="padding-right: 50px;">
+                <button type="button" class="toggle-password" id="togglePassword" aria-label="Mostrar senha" aria-pressed="false">
+                  <i class="bi bi-eye" id="toggleIcon" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-submit">
+              <span>Entrar na área</span>
+              <i class="bi bi-chevron-right"></i>
+            </button>
+
+            <a href="/esqueci-senha" class="forgot-link">
+              <i class="bi bi-question-circle"></i> Esqueci minha senha
+            </a>
+          </form>
+    </section>
+  </main>
+
+  <script>
+    const toggleBtn = document.getElementById('togglePassword');
+    const pwdInput = document.getElementById('senha');
+    const toggleIcon = document.getElementById('toggleIcon');
+
+    if (toggleBtn && pwdInput) {
+      toggleBtn.addEventListener('click', () => {
+        const isPassword = pwdInput.type === 'password';
+        pwdInput.type = isPassword ? 'text' : 'password';
+        toggleIcon.classList.toggle('bi-eye', !isPassword);
+        toggleIcon.classList.toggle('bi-eye-slash', isPassword);
+        toggleBtn.setAttribute('aria-pressed', String(isPassword));
+        toggleBtn.setAttribute('aria-label', isPassword ? 'Ocultar senha' : 'Mostrar senha');
+      });
+    }
+  </script>
+</body>
+
+</html>

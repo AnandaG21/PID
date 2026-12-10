@@ -1,0 +1,13 @@
+﻿const express = require("express");
+const router = express.Router();
+const c = require("../controllers/professorController");
+const { apenasAdmin } = require("../middleware/authMiddleware");
+router.use(apenasAdmin);
+router.get("/", c.listar);
+router.get("/novo", apenasAdmin, c.novo);
+router.post("/", apenasAdmin, c.criar);
+router.get("/:id", c.visualizar);
+router.get("/:id/editar", apenasAdmin, c.editar);
+router.put("/:id", apenasAdmin, c.atualizar);
+router.put("/:id/status", apenasAdmin, c.toggleStatus);
+module.exports = router;

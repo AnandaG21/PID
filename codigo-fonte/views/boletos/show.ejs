@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Boleto - SEM</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body style="background:#f0f4f8;min-height:100vh;padding:24px">
+
+<div id="boleto-pdf" style="max-width:640px;margin:0 auto">
+  <!-- Ações -->
+  <div class="no-print" style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap">
+    <button type="button" class="btn btn-primary" onclick="baixarPDF(this, '#boleto-pdf', 'boleto-<%= boleto.id %>.pdf', { modo: 'boleto' })"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Baixar PDF</button>
+    <button type="button" class="btn btn-secondary" onclick="imprimirPDF(this, '#boleto-pdf', { modo: 'boleto' })"><i class="bi bi-printer" aria-hidden="true"></i> Imprimir</button>
+    <% if (boleto.pdf_url && boleto.status !== 'cancelado') { %>
+      <a href="<%= boleto.pdf_url %>" target="_blank" rel="noopener noreferrer" class="btn" style="background:#009ee3;color:#fff;font-weight:600">
+        <i class="bi bi-file-earmark-pdf-fill" aria-hidden="true"></i> Abrir Boleto Oficial (Mercado Pago)
+      </a>
+    <% } %>
+    <a href="/boletos" class="btn btn-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar</a>
+    <% if (boleto.status !== 'pago' && boleto.status !== 'cancelado') { %>
+      <% if (isAdmin) { %>
+        <a href="/mensalidades/<%= boleto.mensalidade_id %>/baixa-manual" class="btn btn-success" style="font-weight:700">
+          <i class="bi bi-cash-coin"></i> Registrar Pagamento em Dinheiro (Baixa Manual)
+        </a>
+      <% } else { %>
+        <form action="/mensalidades/<%= boleto.mensalidade_id %>/confirmar" method="POST" style="display:inline">
+          <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+          <input type="hidden" name="metodo" value="boleto">
+          <button type="submit" class="btn btn-success"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Verificar Pagamento no Mercado Pago</button>
+        </form>
+      <% } %>
+    <% } %>
+  </div>
+
+  <!-- Boleto: redireciona para o PDF oficial do Mercado Pago -->
+  <div style="background:#fff;border-radius:18px;box-shadow:0 4px 24px rgba(0,0,0,.1);padding:32px;text-align:center">
+    <div style="font-size:48px;margin-bottom:12px;color:var(--primary)" aria-hidden="true"><i class="bi bi-music-note-beamed"></i></div>
+    <h2 style="color:var(--text-primary);margin-bottom:6px">Boleto Gerado com Sucesso!</h2>
+    <p style="color:var(--text-muted);margin-bottom:24px">Escola Musical SEM</p>
+
+    <!-- Status badge -->
+    <div data-pdf-status style="display:inline-block;padding:6px 20px;border-radius:50px;font-weight:700;font-size:14px;margin-bottom:24px;
+      <% if(boleto.status==='pago'){ %>background:var(--success-light);color:var(--success)<% }else if(boleto.status==='cancelado'){ %>background:#e2e8f0;color:#475569<% }else if(boleto.status==='vencido'){ %>background:var(--danger-light);color:var(--danger)<% }else{ %>background:var(--info-light);color:var(--info)<% } %>">
+      <% if(boleto.status==='pago'){ %>PAGO<% }else if(boleto.status==='cancelado'){ %>CANCELADO<% }else if(boleto.status==='vencido'){ %>VENCIDO<% }else{ %>EM ABERTO<% } %>
+    </div>
+
+    <!-- Dados resumidos -->
+    <div style="background:var(--primary-light);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:24px;text-align:left">
+      <div data-pdf-dados style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><span style="font-size:11px;color:var(--text-muted);display:block">Pagador</span><strong><%= boleto.aluno_nome %></strong></div>
+        <div><span style="font-size:11px;color:var(--text-muted);display:block">RA</span><strong><%= boleto.aluno_ra %></strong></div>
+        <div><span style="font-size:11px;color:var(--text-muted);display:block">Valor</span><strong style="color:var(--primary);font-size:18px"><%= new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(boleto.valor) %></strong></div>
+        <div><span style="font-size:11px;color:var(--text-muted);display:block">Vencimento</span><strong><%= typeof formatarData === 'function' ? formatarData(boleto.vencimento) : new Date(boleto.vencimento).toLocaleDateString('pt-BR') %></strong></div>
+        <% if(boleto.descricao){ %><div style="grid-column:span 2"><span style="font-size:11px;color:var(--text-muted);display:block">Referente a</span><strong><%= boleto.descricao %></strong></div><% } %>
+        <% if(boleto.codigo_barras){ %><div style="grid-column:span 2"><span style="font-size:11px;color:var(--text-muted);display:block">Linha digitável / Código de barras</span><strong style="font-family:monospace;font-size:12px;word-break:break-all"><%= boleto.codigo_barras %></strong></div><% } %>
+      </div>
+    </div>
+
+    <% if (boleto.codigo_barras && boleto.status !== 'pago' && boleto.status !== 'cancelado') { %>
+      <div class="no-print" style="margin-bottom:16px;text-align:left">
+        <label for="inp-linha-digitavel" style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;color:var(--text-secondary)">Copiar linha digitável</label>
+        <div style="display:flex;gap:8px">
+          <input id="inp-linha-digitavel" type="text" readonly class="form-control" value="<%= boleto.codigo_barras %>" style="font-family:monospace;font-size:12px">
+          <button type="button" class="btn btn-secondary" onclick="copiarLinhaDigitavel()" style="flex-shrink:0"><i class="bi bi-clipboard" aria-hidden="true"></i> Copiar</button>
+        </div>
+        <div id="msg-copia-boleto" role="status" aria-live="polite" style="display:none;color:#059669;font-size:12px;font-weight:600;margin-top:4px">Linha digitável copiada!</div>
+      </div>
+    <% } %>
+
+    <% if (boleto.pdf_url && boleto.status !== 'cancelado') { %>
+      <!-- Link real do Mercado Pago -->
+      <a href="<%= boleto.pdf_url %>" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width:100%;padding:14px;border-radius:12px;font-size:15px;font-weight:700;margin-bottom:12px">
+        <i class="bi bi-file-earmark-pdf-fill" aria-hidden="true"></i> Abrir Boleto Oficial (Mercado Pago)
+      </a>
+      <p style="font-size:12px;color:var(--text-muted)">Clique acima para visualizar e pagar o boleto oficial emitido pelo Mercado Pago.</p>
+    <% } else if (boleto.status === 'cancelado') { %>
+      <div style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:14px;font-size:13px;color:#475569">
+        <i class="bi bi-slash-circle" aria-hidden="true"></i> Este boleto foi cancelado e não deve ser pago.
+      </div>
+    <% } else { %>
+      <div style="background:var(--warning-light);border:1px solid var(--warning);border-radius:10px;padding:14px;font-size:13px;color:var(--text-secondary)">
+        <i class="bi bi-info-circle"></i> O link do boleto ainda não está disponível. Aguarde alguns instantes e recarregue a página.
+      </div>
+    <% } %>
+  </div>
+
+  <p style="text-align:center;font-size:11px;color:var(--text-muted);margin-top:16px">
+    SEM - Sistema Escola Musical · Gerado em <%= new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) %>
+  </p>
+</div>
+
+<script src="/js/pdf-export.js"></script>
+<script>
+  function copiarLinhaDigitavel() {
+    const inp = document.getElementById('inp-linha-digitavel');
+    const msg = document.getElementById('msg-copia-boleto');
+    if (!inp) return;
+    navigator.clipboard?.writeText(inp.value).then(() => {
+      if (msg) { msg.style.display = 'block'; setTimeout(() => { msg.style.display = 'none'; }, 3000); }
+    }).catch(() => {
+      inp.select();
+      document.execCommand('copy');
+      if (msg) { msg.style.display = 'block'; setTimeout(() => { msg.style.display = 'none'; }, 3000); }
+    });
+  }
+  // Imprime automaticamente se ?print=1
+  if (new URLSearchParams(window.location.search).get('print') === '1') imprimirPDF(null, '#boleto-pdf', { modo: 'boleto' });
+</script>
+</body>
+</html>
