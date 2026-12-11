@@ -136,7 +136,7 @@ function gerarComprovanteMatriculaPDF(matricula, site = {}) {
       size: 'A4',
       margins: { top: TOP, bottom: 20, left: M, right: M },
       info: {
-        Title: limparTexto(`Comprovante de Matrícula - ${matricula.numero || matricula.id}`),
+        Title: limparTexto(`Comprovante de Matrícula — ${matricula.numero || matricula.id}`),
         Author: limparTexto(site.nome_escola || 'Ateliê Musical SNS'),
         Subject: 'Declaração Oficial de Vínculo Acadêmico'
       }
@@ -153,8 +153,8 @@ function gerarComprovanteMatriculaPDF(matricula, site = {}) {
     const logoUrl = site.logo_url || '/assets/img/Escola%20Musical.png';
     const enderecoEscola = limparTexto(
       site.endereco
-        ? [site.endereco, site.cidade].filter(Boolean).join(' - ')
-        : 'Avenida da Saudade, 572 - Presidente Prudente, SP'
+        ? [site.endereco, site.cidade].filter(Boolean).join(' — ')
+        : 'Avenida da Saudade, 572 — Presidente Prudente, SP'
     );
     const telefoneEscola = limparTexto(site.telefone || '(18) 3272-2754');
     const emailEscola = limparTexto(site.email || '');
@@ -168,7 +168,7 @@ function gerarComprovanteMatriculaPDF(matricula, site = {}) {
     });
     const numeroMatricula = limparTexto(matricula.numero || String(matricula.id || ''));
 
-    // Cabeçalho Institucional (.doc-header)
+    // ─── Cabeçalho Institucional (.doc-header) ────────────────────────────────
     let y = TOP;
     const protoW = 140;
     const protoH = 46;
@@ -255,7 +255,7 @@ function gerarComprovanteMatriculaPDF(matricula, site = {}) {
     doc.moveTo(M, y).lineTo(M + contentW, y).lineWidth(1.6).strokeColor('#0f172a').stroke();
     y += 17;
 
-    // Título e Subtítulo (.doc-title-box)
+    // ─── Título e Subtítulo (.doc-title-box) ──────────────────────────────────
     doc.font('Helvetica-Bold').fontSize(13.8).fillColor('#0f172a')
       .text('COMPROVANTE DE MATRÍCULA', M, y, {
         width: contentW,
@@ -271,7 +271,7 @@ function gerarComprovanteMatriculaPDF(matricula, site = {}) {
       });
     y = doc.y + 12;
 
-    // Texto Declaratório (.doc-declaration)
+    // ─── Texto Declaratório (.doc-declaration) ────────────────────────────────
     doc.font('Helvetica').fontSize(9.4).fillColor('#1e293b')
       .text('A Secretaria Acadêmica de ', M, y, {
         width: contentW,
@@ -285,7 +285,7 @@ function gerarComprovanteMatriculaPDF(matricula, site = {}) {
       );
     y = doc.y + 15;
 
-    // Helper de Seção em Grade (.doc-section / .doc-grid)
+    // ─── Helper de Seção em Grade (.doc-section / .doc-grid) ──────────────────
     function desenharSecao(tituloSecao, totalCols, linhas) {
       const headerH = 20;
       const cellPadX = 9;
@@ -388,7 +388,7 @@ function gerarComprovanteMatriculaPDF(matricula, site = {}) {
       y += 12;
     }
 
-    // 1. Dados do Aluno
+    // ─── 1. Dados do Aluno ────────────────────────────────────────────────────
     const cidadeUf = [matricula.aluno_cidade, matricula.aluno_estado].filter(Boolean).join(' / ') || 'Não informado';
     desenharSecao('1. Identificação do(a) Aluno(a)', 3, [
       [
@@ -405,10 +405,10 @@ function gerarComprovanteMatriculaPDF(matricula, site = {}) {
       ]
     ]);
 
-    // 2. Dados Acadêmicos
+    // ─── 2. Dados Acadêmicos ──────────────────────────────────────────────────
     const mapaPeriodo = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' };
     const diaHorario = `${matricula.dia_semana || '—'}${matricula.horario_inicio ? ' · ' + String(matricula.horario_inicio).slice(0, 5) : ''}${matricula.horario_fim ? ' às ' + String(matricula.horario_fim).slice(0, 5) : ''}`;
-    desenharSecao('2. Dados Acadêmicos - Curso e Turma', 3, [
+    desenharSecao('2. Dados Acadêmicos — Curso e Turma', 3, [
       [
         { label: 'Curso / Modalidade', value: matricula.curso_nome },
         { label: 'Nível', value: matricula.curso_nivel || 'Único' },
@@ -421,7 +421,7 @@ function gerarComprovanteMatriculaPDF(matricula, site = {}) {
       ]
     ]);
 
-    // 3. Situação da Matrícula e Plano Financeiro
+    // ─── 3. Situação da Matrícula e Plano Financeiro ──────────────────────────
     const statusRaw = String(matricula.status || '').toLowerCase();
     const diaVenc = matricula.dia_vencimento
       ? `Todo dia ${matricula.dia_vencimento} de cada mês`
@@ -441,7 +441,7 @@ function gerarComprovanteMatriculaPDF(matricula, site = {}) {
       ]
     ]);
 
-    // 4. Responsável Legal (opcional)
+    // ─── 4. Responsável Legal (opcional) ──────────────────────────────────────
     if (matricula.responsavel) {
       desenharSecao('4. Responsável Legal', 2, [
         [
@@ -451,7 +451,7 @@ function gerarComprovanteMatriculaPDF(matricula, site = {}) {
       ]);
     }
 
-    // Assinaturas (.doc-signatures - logo abaixo das seções, como no EJS)
+    // ─── Assinaturas (.doc-signatures — logo abaixo das seções, como no EJS) ──
     if (y + 92 > doc.page.height - 28) {
       doc.addPage();
       y = TOP + 20;
@@ -482,7 +482,7 @@ function gerarComprovanteMatriculaPDF(matricula, site = {}) {
       if (doc.y > maxSigBottom) maxSigBottom = doc.y;
     });
 
-    // Rodapé de Autenticidade (.doc-footer - logo abaixo das assinaturas)
+    // ─── Rodapé de Autenticidade (.doc-footer — logo abaixo das assinaturas) ──
     const footerY = maxSigBottom + 20;
     doc.moveTo(M, footerY).lineTo(M + contentW, footerY).lineWidth(0.75).strokeColor('#cbd5e1').stroke();
     doc.font('Helvetica').fontSize(7.9).fillColor('#64748b')

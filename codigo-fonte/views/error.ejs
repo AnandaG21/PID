@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= title || 'Erro' %> - SEM</title>
+  <title><%= title || 'Erro' %> — SEM</title>
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body style="background:linear-gradient(135deg,#e2f7f2 0%,#fff8ed 55%,#ffffff 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:'Nunito',sans-serif;padding:24px;margin:0">
   <main style="text-align:center;background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 20px 50px rgba(23,77,72,.12);padding:40px 32px;max-width:480px;width:100%">
-    <div style="font-size:54px;margin-bottom:12px;color:var(--primary)" aria-hidden="true"><i class="bi <%= error && error.status === 404 ? 'bi-search' : 'bi-exclamation-triangle' %>"></i></div>
+    <div style="font-size:64px;margin-bottom:12px" aria-hidden="true"><%= error && error.status === 404 ? '🔍' : '⚠️' %></div>
     <h1 style="font-size:56px;font-weight:800;color:#ef7434;margin:0;line-height:1"><%= error && error.status || 500 %></h1>
     <h2 style="font-size:20px;font-weight:700;color:#174d48;margin:12px 0 8px"><%= title || 'Erro interno' %></h2>
     <p style="color:#475569;margin:0 0 24px;line-height:1.5"><%= message || 'Ocorreu um erro inesperado.' %></p>

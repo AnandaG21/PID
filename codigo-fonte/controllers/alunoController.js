@@ -132,7 +132,7 @@ const alunoController = {
     }
   },
 
-  // PUT /alunos/:id/status - Toggle ativo/inativo (sincroniza acesso do usuário)
+  // PUT /alunos/:id/status — Toggle ativo/inativo (sincroniza acesso do usuário)
   toggleStatus: async (req, res) => {
     try {
       const id = parseInt(req.params.id, 10);

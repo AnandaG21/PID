@@ -1,5 +1,5 @@
 // ============================================================
-// SEM - JavaScript Principal
+// SEM — JavaScript Principal
 // ============================================================
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -114,7 +114,7 @@ document.addEventListener('DOMContentLoaded', function () {
           const vagas = t.vagas || 0;
           const opt = document.createElement('option');
           opt.value = t.id;
-          const horarioStr = t.dia_semana ? ` - ${t.dia_semana}${t.horario_inicio ? ' ' + t.horario_inicio.slice(0, 5) : ''}` : '';
+          const horarioStr = t.dia_semana ? ` — ${t.dia_semana}${t.horario_inicio ? ' ' + t.horario_inicio.slice(0, 5) : ''}` : '';
           opt.textContent = `${t.nome}${horarioStr} (${vagas} vaga${vagas !== 1 ? 's' : ''})`;
           if (vagas <= 0) opt.disabled = true;
           opt.dataset.valor = t.curso_valor || '';
@@ -132,7 +132,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // Busca alunos de turma selecionada (chamada/diário - DOM seguro contra XSS)
+  // Busca alunos de turma selecionada (chamada/diário — DOM seguro contra XSS)
   const turmaDiario = document.getElementById('turma_id_diario');
   const alunosContainer = document.getElementById('alunos_presenca');
   if (turmaDiario && alunosContainer) {

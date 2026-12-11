@@ -80,7 +80,7 @@
 
 <div class="integ-grid">
 
-  <!-- CARD 1: E-MAIL -->
+  <!-- ═══════════ CARD 1: E-MAIL ═══════════ -->
   <div class="card">
     <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <h5 style="margin:0"><i class="bi bi-envelope-at-fill" style="color:var(--primary)"></i> Conta de E-mail</h5>
@@ -101,7 +101,7 @@
           <label for="email_provider" class="form-label">Provedor de E-mail</label>
           <select id="email_provider" name="email_provider" class="form-select">
             <option value="env" <%= cfg.email_provider === 'env' ? 'selected' : '' %>>Usar padrão do servidor (.env)</option>
-            <option value="smtp" <%= cfg.email_provider === 'smtp' ? 'selected' : '' %>>SMTP - Gmail (Senha de App) / Outro servidor SMTP</option>
+            <option value="smtp" <%= cfg.email_provider === 'smtp' ? 'selected' : '' %>>SMTP — Gmail (Senha de App) / Outro servidor SMTP</option>
             <option value="resend" <%= cfg.email_provider === 'resend' ? 'selected' : '' %>>Resend (API HTTP)</option>
             <option value="sendgrid" <%= cfg.email_provider === 'sendgrid' ? 'selected' : '' %>>SendGrid (API HTTP)</option>
           </select>
@@ -149,7 +149,7 @@
             <label for="email_pass" class="form-label">Senha / Senha de App</label>
             <input id="email_pass" type="password" name="email_pass" class="form-control" autocomplete="new-password" placeholder="<%= cfg.tem_email_pass ? 'Deixe em branco para manter a senha salva' : 'Cole a Senha de App de 16 letras (sem espaços)' %>">
             <% if (cfg.tem_email_pass) { %>
-              <div class="integ-secret-hint"><i class="bi bi-lock-fill"></i> Senha salva e criptografada - deixe em branco para manter.</div>
+              <div class="integ-secret-hint"><i class="bi bi-lock-fill"></i> Senha salva e criptografada — deixe em branco para manter.</div>
             <% } %>
             <p class="form-text">No Gmail, ative a Verificação em 2 etapas e gere uma <strong>Senha de App</strong> em myaccount.google.com/apppasswords.</p>
           </div>
@@ -206,7 +206,7 @@
     </div>
   </div>
 
-  <!-- CARD 2: MERCADO PAGO -->
+  <!-- ═══════════ CARD 2: MERCADO PAGO ═══════════ -->
   <div class="card">
     <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <h5 style="margin:0"><i class="bi bi-credit-card-2-front-fill" style="color:#009ee3"></i> Conta do Mercado Pago</h5>

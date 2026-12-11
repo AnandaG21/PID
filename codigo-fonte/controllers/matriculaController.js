@@ -332,7 +332,7 @@ const matriculaController = {
     }
   },
 
-  // API GET /matriculas/buscar-cpf?cpf=... - Busca aluno pelo CPF e retorna matrículas ativas
+  // API GET /matriculas/buscar-cpf?cpf=... — Busca aluno pelo CPF e retorna matrículas ativas
   buscarPorCpf: async (req, res) => {
     try {
       const cpf = (req.query.cpf || '').replace(/\D/g, '');
@@ -364,7 +364,7 @@ const matriculaController = {
     }
   },
 
-  // GET /matriculas/adicionar-curso - Tela de rematrícula (adicionar curso a aluno existente)
+  // GET /matriculas/adicionar-curso — Tela de rematrícula (adicionar curso a aluno existente)
   novaParaAlunoExistente: async (req, res) => {
     try {
       const cursos = await Curso.findAll({ where: { status: 'ativo' } });
@@ -378,7 +378,7 @@ const matriculaController = {
     }
   },
 
-  // POST /matriculas/adicionar-curso - Cria nova matrícula para aluno existente com verificação de horário
+  // POST /matriculas/adicionar-curso — Cria nova matrícula para aluno existente com verificação de horário
   criarParaAlunoExistente: async (req, res) => {
     try {
       const { aluno_id, turma_id, valor_mensalidade, dia_vencimento, data_matricula,
@@ -425,7 +425,7 @@ const matriculaController = {
           const c = conflitos[0];
           const hi = c.horario_inicio?.slice(0,5);
           const hf = c.horario_fim?.slice(0,5);
-          req.session.error = `Conflito de horário! O aluno já tem aula de "${c.turma_nome}" na ${c.dia_semana} das ${hi} às ${hf}. Por favor, escolha outra turma.`;
+          req.session.error = `⚠️ Conflito de horário! O aluno já tem aula de "${c.turma_nome}" na ${c.dia_semana} das ${hi} às ${hf}. Por favor, escolha outra turma.`;
           return res.redirect('/matriculas/adicionar-curso');
         }
       }
@@ -469,7 +469,7 @@ const matriculaController = {
         }
       }
 
-      req.session.success = `Matrícula ${numero} criada no curso "${novaTurma.curso_nome}" com sucesso!`;
+      req.session.success = `✅ Matrícula ${numero} criada no curso "${novaTurma.curso_nome}" com sucesso!`;
       res.redirect('/matriculas/' + matricula.id);
     } catch (err) {
       console.error(err);

@@ -1,4 +1,9 @@
-// Middlewares de seguranca: cabecalhos HTTP, protecao CSRF e limite de tentativas
+/**
+ * Middlewares de Segurança (Zero dependências externas — compatível com Vercel Serverless)
+ * - Security Headers (equivalente ao Helmet básico)
+ * - Proteção CSRF (Fetch Metadata + Same-Origin + Token sincronizado na sessão)
+ * - Rate Limiting em memória com limpeza automática
+ */
 const crypto = require('crypto');
 
 const IS_PROD = process.env.NODE_ENV === 'production';

@@ -210,7 +210,7 @@ async function verificarPixAgora(manual = false) {
       clearInterval(pixTimer);
       const live = document.getElementById('pix-status-live');
       if (live) live.innerHTML = '<i class="bi bi-check-circle-fill" style="color:#059669" aria-hidden="true"></i> <strong style="color:#059669">Pagamento confirmado!</strong>';
-      mostrarFeedbackPix('sucesso', 'Pagamento Pix confirmado pelo Mercado Pago! Redirecionando...');
+      mostrarFeedbackPix('sucesso', '✅ Pagamento Pix confirmado pelo Mercado Pago! Redirecionando...');
       setTimeout(() => { window.location.href = data.redirect || pixVoltarUrl; }, 1400);
       return;
     }

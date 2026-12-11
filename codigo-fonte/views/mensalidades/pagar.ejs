@@ -43,7 +43,7 @@
       <!-- Detalhamento de juros e multa -->
       <div style="margin-top:16px;background:#fff7ed;border:1.5px solid #fed7aa;border-radius:12px;padding:14px;font-size:13px">
         <div style="display:flex;align-items:center;gap:6px;font-weight:700;color:#9a3412;margin-bottom:8px">
-          <i class="bi bi-exclamation-triangle-fill" style="color:#ea580c"></i> Mensalidade Vencida - Encargos por Atraso
+          <i class="bi bi-exclamation-triangle-fill" style="color:#ea580c"></i> Mensalidade Vencida — Encargos por Atraso
         </div>
         <div style="display:flex;justify-content:space-between;padding:3px 0;color:#64748b">
           <span>Valor Original:</span>
@@ -87,7 +87,7 @@
 
       <!-- PIX via Mercado Pago (abre modal) -->
       <button type="button" onclick="abrirCheckoutMP('<%= mens.id %>', 'pix')" class="btn btn-lg" style="width:100%;background:linear-gradient(135deg,#00c48c,#00a878);color:#fff;border:none;padding:16px;display:flex;align-items:center;gap:14px;border-radius:14px;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(0,196,140,.25);transition:all .2s;margin-bottom:12px;cursor:pointer" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
-        <span style="font-size:24px" aria-hidden="true"><i class="bi bi-qr-code"></i></span>
+        <span style="font-size:26px">📱</span>
         <div style="text-align:left">
           <div style="display:flex;align-items:center;gap:6px">
             <span>Pagar via PIX</span>
@@ -100,7 +100,7 @@
 
       <!-- BOLETO via Mercado Pago (abre modal) -->
       <button type="button" onclick="abrirCheckoutMP('<%= mens.id %>', 'boleto')" class="btn btn-lg" style="width:100%;background:linear-gradient(135deg,#475569,#334155);color:#fff;border:none;padding:16px;display:flex;align-items:center;gap:14px;border-radius:14px;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(71,85,105,.25);transition:all .2s;margin-bottom:12px;cursor:pointer" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
-        <span style="font-size:24px" aria-hidden="true"><i class="bi bi-upc-scan"></i></span>
+        <span style="font-size:26px">🏦</span>
         <div style="text-align:left">
           <div style="display:flex;align-items:center;gap:6px">
             <span>Gerar Boleto Bancário</span>
@@ -114,10 +114,10 @@
       <!-- DINHEIRO: apenas admin -->
       <% if (isAdmin) { %>
       <a href="/mensalidades/<%= mens.id %>/baixa-manual" class="btn btn-lg" style="width:100%;background:linear-gradient(135deg,#28a745,#1e7e34);color:#fff;border:none;padding:16px;display:flex;align-items:center;gap:14px;border-radius:14px;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(40,167,69,.25);transition:all .2s;text-decoration:none;margin-bottom:12px" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
-        <span style="font-size:24px" aria-hidden="true"><i class="bi bi-cash-coin"></i></span>
+        <span style="font-size:26px">💵</span>
         <div style="text-align:left">
           <div>Registrar Pagamento em Dinheiro</div>
-          <div style="font-size:12px;font-weight:400;opacity:.85">Baixa manual - exclusivo para administradores</div>
+          <div style="font-size:12px;font-weight:400;opacity:.85">Baixa manual — exclusivo para administradores</div>
         </div>
         <i class="bi bi-chevron-right" style="margin-left:auto"></i>
       </a>

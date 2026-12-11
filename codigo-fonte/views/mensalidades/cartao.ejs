@@ -159,7 +159,7 @@
 
             const data = await res.json();
             if (data.ok && data.status === 'approved') {
-              mostrarFeedback('sucesso', (data.mensagem || 'Pagamento aprovado! Redirecionando...'));
+              mostrarFeedback('sucesso', '✅ ' + (data.mensagem || 'Pagamento aprovado! Redirecionando...'));
               setTimeout(() => { window.location.href = data.redirect || <%- JSON.stringify(voltarUrl).replace(/</g, '\\u003c') %>; }, 1200);
               return;
             }

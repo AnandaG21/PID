@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Boleto - SEM</title>
+  <title>Boleto — SEM</title>
   <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -39,14 +39,14 @@
 
   <!-- Boleto: redireciona para o PDF oficial do Mercado Pago -->
   <div style="background:#fff;border-radius:18px;box-shadow:0 4px 24px rgba(0,0,0,.1);padding:32px;text-align:center">
-    <div style="font-size:48px;margin-bottom:12px;color:var(--primary)" aria-hidden="true"><i class="bi bi-music-note-beamed"></i></div>
+    <div style="font-size:56px;margin-bottom:12px">🎵</div>
     <h2 style="color:var(--text-primary);margin-bottom:6px">Boleto Gerado com Sucesso!</h2>
     <p style="color:var(--text-muted);margin-bottom:24px">Escola Musical SEM</p>
 
     <!-- Status badge -->
     <div data-pdf-status style="display:inline-block;padding:6px 20px;border-radius:50px;font-weight:700;font-size:14px;margin-bottom:24px;
       <% if(boleto.status==='pago'){ %>background:var(--success-light);color:var(--success)<% }else if(boleto.status==='cancelado'){ %>background:#e2e8f0;color:#475569<% }else if(boleto.status==='vencido'){ %>background:var(--danger-light);color:var(--danger)<% }else{ %>background:var(--info-light);color:var(--info)<% } %>">
-      <% if(boleto.status==='pago'){ %>PAGO<% }else if(boleto.status==='cancelado'){ %>CANCELADO<% }else if(boleto.status==='vencido'){ %>VENCIDO<% }else{ %>EM ABERTO<% } %>
+      <% if(boleto.status==='pago'){ %>✅ PAGO<% }else if(boleto.status==='cancelado'){ %>🚫 CANCELADO<% }else if(boleto.status==='vencido'){ %>⚠️ VENCIDO<% }else{ %>🔵 EM ABERTO<% } %>
     </div>
 
     <!-- Dados resumidos -->
@@ -90,7 +90,7 @@
   </div>
 
   <p style="text-align:center;font-size:11px;color:var(--text-muted);margin-top:16px">
-    SEM - Sistema Escola Musical · Gerado em <%= new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) %>
+    SEM — Sistema Escola Musical · Gerado em <%= new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) %>
   </p>
 </div>
 

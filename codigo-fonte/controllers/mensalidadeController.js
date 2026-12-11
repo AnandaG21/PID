@@ -12,7 +12,7 @@ const { enviarConfirmacaoPagamento } = require('../services/emailService');
 const MESES_CURTOS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 const STATUS_PERMITIDOS = ['pendente', 'pago', 'vencido', 'cancelado'];
 
-// Helpers
+// ─── Helpers ────────────────────────────────────────────────────────────────
 
 function ehPerfilAdmin(perfil) {
   return perfil === 'admin' || perfil === 'super_admin';
@@ -129,7 +129,7 @@ async function registrarPagamentoMP({
       ]
     );
   } catch (err) {
-    console.warn('[pagamentos_mp] Não foi possível registrar histórico:', err.message);
+    console.warn('⚠️ [pagamentos_mp] Não foi possível registrar histórico:', err.message);
   }
 }
 
@@ -211,7 +211,7 @@ async function dispararEmailConfirmacao(mens, { valorPago, dataPagamento, metodo
         protocolo,
         linkRecibo
       }).catch((err) => {
-        console.warn(`[E-mail] Falha ao enviar confirmação para ${d.email}:`, err.message);
+        console.warn(`⚠️ [E-mail] Falha ao enviar confirmação para ${d.email}:`, err.message);
       })
     );
     if (envios.length) {
@@ -221,7 +221,7 @@ async function dispararEmailConfirmacao(mens, { valorPago, dataPagamento, metodo
       ]);
     }
   } catch (err) {
-    console.warn('[E-mail] Erro ao agendar confirmação:', err.message);
+    console.warn('⚠️ [E-mail] Erro ao agendar confirmação:', err.message);
   }
 }
 
@@ -237,7 +237,7 @@ async function obterPagamentoRealMP(mensalidadeId, paymentIdCandidato) {
     const reg = await mercadoPagoService.consultarPagamento(id);
     if (!reg) continue;
     if (String(reg.external_reference || '') !== String(mensalidadeId)) {
-      console.warn(`[Mercado Pago] transação #${id} pertence à referência ${reg.external_reference}, não à mensalidade #${mensalidadeId}.`);
+      console.warn(`⚠️ [Mercado Pago] transação #${id} pertence à referência ${reg.external_reference}, não à mensalidade #${mensalidadeId}.`);
       continue;
     }
     if (reg.status === 'approved') return reg;
@@ -267,7 +267,7 @@ async function baixarMensalidadePorPagamentoMP(mens, mpPayment, origem = 'Mercad
 
   // Bloqueia pagamento com valor menor que o valor base da mensalidade (tolerância de R$ 0,01)
   if (valorOriginal > 0 && valorPago + 0.01 < valorOriginal) {
-    console.warn(`[Mercado Pago] Valor pago (${valorPago}) menor que o valor da mensalidade #${mens.id} (${valorOriginal}).`);
+    console.warn(`⚠️ [Mercado Pago] Valor pago (${valorPago}) menor que o valor da mensalidade #${mens.id} (${valorOriginal}).`);
     return { baixada: false, motivo: 'valor_insuficiente' };
   }
 
@@ -335,7 +335,7 @@ async function salvarBoletoLocal(mens, { pdfUrl, paymentId, codigoBarras, valorC
       codigo: Boleto.gerarCodigo(mens.id, mens.aluno_id),
       valor: valorCobrar,
       vencimento: dataExpiracao || mens.vencimento,
-      descricao: `Mensalidade ${MESES_CURTOS[(mens.mes_referencia || 1) - 1]}/${mens.ano_referencia} - ${mens.turma_nome || ''}`.trim(),
+      descricao: `Mensalidade ${MESES_CURTOS[(mens.mes_referencia || 1) - 1]}/${mens.ano_referencia} — ${mens.turma_nome || ''}`.trim(),
       pdf_url: pdfUrl,
       gateway_ref: paymentId,
       codigo_barras: codigoBarras || null,
@@ -344,7 +344,7 @@ async function salvarBoletoLocal(mens, { pdfUrl, paymentId, codigoBarras, valorC
   }
 }
 
-
+// ────────────────────────────────────────────────────────────────────────────
 
 const mensalidadeController = {
 
@@ -484,7 +484,7 @@ const mensalidadeController = {
     } catch (err) { console.error(err); req.session.error = 'Erro.'; res.redirect('/mensalidades'); }
   },
 
-  // GET /mensalidades/:id/recibo - Recibo oficial em PDF (somente mensalidade paga)
+  // GET /mensalidades/:id/recibo — Recibo oficial em PDF (somente mensalidade paga)
   recibo: async (req, res) => {
     try {
       const mens = await Mensalidade.findByPk(req.params.id);
@@ -635,9 +635,9 @@ const mensalidadeController = {
     }
   },
 
-  // FLUXO DIGITAL: Pix / Boleto / Cartão (Orders API + Card Brick)
+  // ─── FLUXO DIGITAL: Pix / Boleto / Cartão (Orders API + Card Brick) ─────
 
-  // GET /mensalidades/:id/pagar - Tela de escolha de método (aluno/resp)
+  // GET /mensalidades/:id/pagar — Tela de escolha de método (aluno/resp)
   formPagar: async (req, res) => {
     try {
       await Mensalidade.atualizarVencidas();
@@ -662,7 +662,7 @@ const mensalidadeController = {
     } catch (err) { console.error(err); req.session.error = 'Erro.'; res.redirect('/mensalidades'); }
   },
 
-  // GET /mensalidades/:id/pix - Tela transparente de pagamento via Pix (QR Code + Copia e Cola oficiais)
+  // GET /mensalidades/:id/pix — Tela transparente de pagamento via Pix (QR Code + Copia e Cola oficiais)
   formPix: async (req, res) => {
     try {
       await Mensalidade.atualizarVencidas();
@@ -681,7 +681,7 @@ const mensalidadeController = {
         return res.redirect(voltarUrl);
       }
       if (!mercadoPagoService.isConfigured()) {
-        req.session.warning = 'Para pagar via Pix defina MP_ACCESS_TOKEN no arquivo .env.';
+        req.session.warning = 'ℹ️ Para pagar via Pix defina MP_ACCESS_TOKEN no arquivo .env.';
         return res.redirect(voltarUrl);
       }
 
@@ -696,7 +696,7 @@ const mensalidadeController = {
 
       if (ativa.aprovado) {
         await baixarMensalidadePorPagamentoMP(mens, ativa.aprovado, 'Consulta API', baseUrl);
-        req.session.success = 'Esta mensalidade já foi paga no Mercado Pago!';
+        req.session.success = '🎉 Esta mensalidade já foi paga no Mercado Pago!';
         return res.redirect(voltarUrl);
       }
 
@@ -788,10 +788,10 @@ const mensalidadeController = {
               pix_qrcode_base64: pixDados.qrCodeBase64 || null
             }, { where: { id: mens.id } });
           } catch (dbErr) {
-            console.warn('Não foi possível salvar dados Pix:', dbErr.message);
+            console.warn('⚠️ Não foi possível salvar dados Pix:', dbErr.message);
           }
         } else {
-          console.info(`[Mercado Pago] Fallback Checkout Pro (Pix) para mensalidade #${mens.id}: ${pixRes.erro || 'sem dados Pix'}`);
+          console.info(`ℹ️ [Mercado Pago] Fallback Checkout Pro (Pix) para mensalidade #${mens.id}: ${pixRes.erro || 'sem dados Pix'}`);
           return res.redirect('/mensalidades/' + mens.id + '/checkout-pro?metodo=pix');
         }
       }
@@ -824,12 +824,12 @@ const mensalidadeController = {
     }
   },
 
-  // POST /mensalidades/:id/pix - Redireciona para tela transparente de Pix
+  // POST /mensalidades/:id/pix — Redireciona para tela transparente de Pix
   gerarPix: async (req, res) => {
     return res.redirect('/mensalidades/' + req.params.id + '/pix');
   },
 
-  // GET /mensalidades/:id/cartao - Card Payment Brick transparente (fallback para Checkout Pro se sem MP_PUBLIC_KEY)
+  // GET /mensalidades/:id/cartao — Card Payment Brick transparente (fallback para Checkout Pro se sem MP_PUBLIC_KEY)
   formCartao: async (req, res) => {
     try {
       await Mensalidade.atualizarVencidas();
@@ -870,7 +870,7 @@ const mensalidadeController = {
     }
   },
 
-  // POST /mensalidades/:id/cartao - Processa token seguro gerado pelo Card Payment Brick (sem dados crus)
+  // POST /mensalidades/:id/cartao — Processa token seguro gerado pelo Card Payment Brick (sem dados crus)
   processarCartao: async (req, res) => {
     const querJson = req.is('application/json') || (req.headers.accept || '').includes('application/json');
     try {
@@ -961,7 +961,7 @@ const mensalidadeController = {
       if (resultado.status === 'approved') {
         const resBaixa = await baixarMensalidadePorPagamentoMP(mens, resultado.mpPayment, 'Cartão Transparente', baseUrl);
         if (resBaixa.baixada || resBaixa.motivo === 'ja_paga') {
-          req.session.success = 'Pagamento com cartão aprovado e confirmado pelo Mercado Pago!';
+          req.session.success = '🎉 Pagamento com cartão aprovado e confirmado pelo Mercado Pago!';
           return res.json({
             ok: true,
             status: 'approved',
@@ -999,7 +999,7 @@ const mensalidadeController = {
     }
   },
 
-  // POST /mensalidades/:id/confirmar - Verifica pagamento real na API do Mercado Pago (sem baixa simulada)
+  // POST /mensalidades/:id/confirmar — Verifica pagamento real na API do Mercado Pago (sem baixa simulada)
   confirmarPagamento: async (req, res) => {
     try {
       const mens = await Mensalidade.findByPk(req.params.id);
@@ -1025,7 +1025,7 @@ const mensalidadeController = {
       if (mpPayment && mpPayment.status === 'approved') {
         const resBaixa = await baixarMensalidadePorPagamentoMP(mens, mpPayment, 'Consulta API', resolverBaseUrl(req));
         if (resBaixa.baixada || resBaixa.motivo === 'ja_paga') {
-          req.session.success = 'Pagamento confirmado oficialmente pelo Mercado Pago!';
+          req.session.success = '✅ Pagamento confirmado oficialmente pelo Mercado Pago!';
           return res.redirect(redirectDest);
         }
       }
@@ -1045,7 +1045,7 @@ const mensalidadeController = {
     }
   },
 
-  // GET /mensalidades/:id/checkout-pro - Emissão direta (Pix/Boleto Orders API) e Checkout Pro (fallback/Cartão)
+  // GET /mensalidades/:id/checkout-pro — Emissão direta (Pix/Boleto Orders API) e Checkout Pro (fallback/Cartão)
   checkoutPro: async (req, res) => {
     try {
       await Mensalidade.atualizarVencidas();
@@ -1073,7 +1073,7 @@ const mensalidadeController = {
 
       if (!mercadoPagoService.isConfigured()) {
         if (req.query.json) return res.json({ erro: 'not_configured' });
-        req.session.warning = 'Para usar o Mercado Pago defina MP_ACCESS_TOKEN no arquivo .env.';
+        req.session.warning = 'ℹ️ Para usar o Mercado Pago defina MP_ACCESS_TOKEN no arquivo .env.';
         return res.redirect('/mensalidades/' + mens.id + '/pagar');
       }
 
@@ -1099,7 +1099,7 @@ const mensalidadeController = {
         return res.redirect(link);
       };
 
-      // Abertura DIRETA no Mercado Pago para PIX (QR Code) e BOLETO (PDF)
+      // ─── Abertura DIRETA no Mercado Pago para PIX (QR Code) e BOLETO (PDF) ───
       if (metodo === 'pix' || metodo === 'boleto') {
         const idsCandidatos = await listarGatewayIdsMensalidade(mens.id, mens.gateway_ref);
         const ativa = await mercadoPagoService.buscarCobrancaAtiva(mens.id, metodo, valorCobrar, idsCandidatos);
@@ -1107,7 +1107,7 @@ const mensalidadeController = {
         if (ativa.aprovado) {
           await baixarMensalidadePorPagamentoMP(mens, ativa.aprovado, 'Consulta API', baseUrl);
           if (req.query.json) return res.json({ erro: 'already_paid' });
-          req.session.success = 'Esta mensalidade já foi paga no Mercado Pago!';
+          req.session.success = '🎉 Esta mensalidade já foi paga no Mercado Pago!';
           return res.redirect('/mensalidades/' + mens.id);
         }
 
@@ -1144,7 +1144,7 @@ const mensalidadeController = {
               });
             }
           } catch (dbErr) {
-            console.warn('Aviso ao atualizar cobrança reaproveitada:', dbErr.message);
+            console.warn('⚠️ Aviso ao atualizar cobrança reaproveitada:', dbErr.message);
           }
 
           return responderLink(ativa.pendente.linkDireto, {
@@ -1187,7 +1187,7 @@ const mensalidadeController = {
                 pix_qrcode_base64: pixRes.qrCodeBase64 || null
               }, { where: { id: mens.id } });
             } catch (dbErr) {
-              console.warn('Não foi possível salvar dados Pix:', dbErr.message);
+              console.warn('⚠️ Não foi possível salvar dados Pix:', dbErr.message);
             }
             return responderLink(pixRes.ticketUrl, {
               paymentId: pixRes.paymentId,
@@ -1195,7 +1195,7 @@ const mensalidadeController = {
               metodo: 'pix'
             });
           }
-          console.info(`[Mercado Pago] Fallback Checkout Pro (Pix) para mensalidade #${mens.id}: ${pixRes.erro || 'sem ticket_url'}`);
+          console.info(`ℹ️ [Mercado Pago] Fallback Checkout Pro (Pix) para mensalidade #${mens.id}: ${pixRes.erro || 'sem ticket_url'}`);
         } else if (metodo === 'boleto') {
           const bolRes = await mercadoPagoService.gerarBoleto({
             mensalidade: mens,
@@ -1228,7 +1228,7 @@ const mensalidadeController = {
                 dataExpiracao: bolRes.dataExpiracao
               });
             } catch (dbErr) {
-              console.warn('Não foi possível salvar registro do boleto:', dbErr.message);
+              console.warn('⚠️ Não foi possível salvar registro do boleto:', dbErr.message);
             }
             return responderLink(bolRes.pdfUrl, {
               paymentId: bolRes.paymentId,
@@ -1236,11 +1236,11 @@ const mensalidadeController = {
               metodo: 'boleto'
             });
           }
-          console.info(`[Mercado Pago] Fallback Checkout Pro (Boleto) para mensalidade #${mens.id}: ${bolRes.erro || 'sem pdf_url'}`);
+          console.info(`ℹ️ [Mercado Pago] Fallback Checkout Pro (Boleto) para mensalidade #${mens.id}: ${bolRes.erro || 'sem pdf_url'}`);
         }
       }
 
-      // Checkout Pro filtrado (fallback ou link alternativo de cartão)
+      // ─── Checkout Pro filtrado (fallback ou link alternativo de cartão) ───
       const prefRes = await mercadoPagoService.criarPreferenciaCheckoutPro({
         mensalidade: mens,
         aluno: dadosAluno,
@@ -1263,7 +1263,7 @@ const mensalidadeController = {
         }
         await Mensalidade.update(updateData, { where: { id: mens.id } });
       } catch (dbErr) {
-        console.warn('Não foi possível salvar payment_url na mensalidade:', dbErr.message);
+        console.warn('⚠️ Não foi possível salvar payment_url na mensalidade:', dbErr.message);
       }
 
       if (req.query.json) {
@@ -1288,7 +1288,7 @@ const mensalidadeController = {
     }
   },
 
-  // GET /mensalidades/:id/retorno-mp - Retorno após pagamento no Mercado Pago (sempre validado na API oficial)
+  // GET /mensalidades/:id/retorno-mp — Retorno após pagamento no Mercado Pago (sempre validado na API oficial)
   retornoMp: async (req, res) => {
     try {
       const { id } = req.params;
@@ -1306,7 +1306,7 @@ const mensalidadeController = {
         return res.redirect('/dashboard');
       }
       if (mens.status === 'pago') {
-        req.session.success = 'Pagamento já confirmado pelo Mercado Pago!';
+        req.session.success = '🎉 Pagamento já confirmado pelo Mercado Pago!';
         return res.redirect(redirectDest);
       }
       if (mens.status === 'cancelado') {
@@ -1325,7 +1325,7 @@ const mensalidadeController = {
       if (mpPayment && mpPayment.status === 'approved') {
         const resBaixa = await baixarMensalidadePorPagamentoMP(mens, mpPayment, 'Retorno Checkout', resolverBaseUrl(req));
         if (resBaixa.baixada || resBaixa.motivo === 'ja_paga') {
-          req.session.success = 'Pagamento aprovado e confirmado pelo Mercado Pago!';
+          req.session.success = '🎉 Pagamento aprovado e confirmado pelo Mercado Pago!';
         } else {
           req.session.warning = 'Pagamento localizado, mas o valor ou a referência divergem da mensalidade. Verifique com a secretaria.';
         }
@@ -1346,7 +1346,7 @@ const mensalidadeController = {
     }
   },
 
-  // GET /mensalidades/:id/verificar-status - API para checagem em tempo real (Order + Payment + histórico)
+  // GET /mensalidades/:id/verificar-status — API para checagem em tempo real (Order + Payment + histórico)
   verificarStatus: async (req, res) => {
     try {
       const mens = await Mensalidade.findByPk(req.params.id);
@@ -1377,7 +1377,7 @@ const mensalidadeController = {
     }
   },
 
-  // POST /webhook/mercadopago - Webhook oficial / IPN (suporta order e payment, roda antes da sessão)
+  // POST /webhook/mercadopago — Webhook oficial / IPN (suporta order e payment, roda antes da sessão)
   webhookMp: async (req, res) => {
     try {
       const { type, data, action } = req.body || {};
@@ -1399,7 +1399,7 @@ const mensalidadeController = {
           dataId: signatureDataId
         });
         if (!assinaturaValida) {
-          console.warn(`[Webhook MP] Assinatura inválida recebida para transação #${resourceId}.`);
+          console.warn(`⚠️ [Webhook MP] Assinatura inválida recebida para transação #${resourceId}.`);
           return res.status(401).send('Invalid signature');
         }
 
@@ -1424,7 +1424,7 @@ const mensalidadeController = {
               if (mens) {
                 const resBaixa = await baixarMensalidadePorPagamentoMP(mens, mpPayment, 'Webhook', resolverBaseUrl(req));
                 if (resBaixa.baixada) {
-                  console.log(`[Webhook MP] Mensalidade #${mensId} marcada como paga (R$${resBaixa.valorPago.toFixed(2)}, ${resBaixa.metodo})!`);
+                  console.log(`✅ [Webhook MP] Mensalidade #${mensId} marcada como paga (R$${resBaixa.valorPago.toFixed(2)}, ${resBaixa.metodo})!`);
                 }
               }
             }
@@ -1433,12 +1433,12 @@ const mensalidadeController = {
       }
       return res.status(200).send('OK');
     } catch (err) {
-      console.error('[Webhook MP] Erro:', err.message);
+      console.error('❌ [Webhook MP] Erro:', err.message);
       return res.status(200).send('OK');
     }
   },
 
-  // FLUXO FÍSICO: Baixa Manual (admin) - todos os métodos
+  // ─── FLUXO FÍSICO: Baixa Manual (admin) — todos os métodos ─────────────
 
   // GET /mensalidades/:id/baixa-manual
   formBaixaManual: async (req, res) => {
@@ -1468,7 +1468,7 @@ const mensalidadeController = {
     } catch (err) { console.error(err); req.session.error = 'Erro.'; res.redirect('/mensalidades'); }
   },
 
-  // POST /mensalidades/:id/baixa-manual - Registra pagamento presencial com validação e update atômico
+  // POST /mensalidades/:id/baixa-manual — Registra pagamento presencial com validação e update atômico
   baixaManual: async (req, res) => {
     try {
       const {
@@ -1507,9 +1507,9 @@ const mensalidadeController = {
       let detalhesCartao = '';
       if (metodo === 'cartao_credito' && bandeira_cartao) {
         const parc = Math.min(12, Math.max(1, parseInt(parcelas_cartao, 10) || 1));
-        detalhesCartao = ` - ${bandeira_cartao}${parc > 1 ? ` em ${parc}x` : ''}`;
+        detalhesCartao = ` — ${bandeira_cartao}${parc > 1 ? ` em ${parc}x` : ''}`;
       } else if (metodo === 'cartao_debito' && bandeira_cartao) {
-        detalhesCartao = ` - ${bandeira_cartao}`;
+        detalhesCartao = ` — ${bandeira_cartao}`;
       }
 
       const hojeISO = formatarDataISOBR();
@@ -1556,7 +1556,8 @@ const mensalidadeController = {
         new Promise((resolve) => setTimeout(resolve, 4000))
       ]);
 
-            req.session.success = `Pagamento via ${metodoLabel}${detalhesCartao} registrado com sucesso!`;
+      const icones = { dinheiro: '💵', pix: '📱', cartao_credito: '💳', cartao_debito: '💳', transferencia: '🏦', boleto: '🏧' };
+      req.session.success = `${icones[metodo] || '✅'} Pagamento via ${metodoLabel}${detalhesCartao} registrado com sucesso!`;
       const returnTo = String(req.body.return_to || '').trim();
       const destinoPadrao = '/mensalidades/' + mens.id;
       if (returnTo.startsWith('/') && !returnTo.startsWith('//') && !returnTo.includes('/baixa-manual')) {
@@ -1571,7 +1572,7 @@ const mensalidadeController = {
     }
   },
 
-  // GERAR MENSALIDADE MANUAL (admin)
+  // ─── GERAR MENSALIDADE MANUAL (admin) ───────────────────────────────────
 
   // POST /mensalidades/gerar
   gerar: async (req, res) => {
@@ -1611,10 +1612,10 @@ const mensalidadeController = {
         vencimento
       });
 
-      req.session.success = 'Mensalidade gerada com sucesso!';
+      req.session.success = '✅ Mensalidade gerada com sucesso!';
       res.redirect('/mensalidades');
     } catch (err) {
-      if (err.code === '23505') req.session.error = 'Já existe mensalidade para esta matrícula neste mês/ano.';
+      if (err.code === '23505') req.session.error = '⚠️ Já existe mensalidade para esta matrícula neste mês/ano.';
       else req.session.error = 'Não foi possível gerar a mensalidade.';
       res.redirect('/mensalidades');
     }

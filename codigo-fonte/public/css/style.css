@@ -1,7 +1,30 @@
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
 
+/* Tour de boas-vindas ---------------------------------------------------- */
+.sem-tour-dialog {
+  border: 1px solid rgba(31, 168, 155, 0.35);
+  border-radius: 16px;
+  box-shadow: 0 20px 45px rgba(10, 54, 50, 0.28);
+  font-family: 'Nunito', sans-serif;
+}
+
+.sem-tour-dialog .tg-dialog-title {
+  color: var(--primary, #174d48);
+  font-weight: 800;
+}
+
+.sem-tour-dialog .tg-dialog-body {
+  color: #3b4d4b;
+  line-height: 1.5;
+}
+
+.sem-tour-dialog button {
+  font-family: inherit;
+  border-radius: 8px;
+}
+
 /* ============================================================
-   CSS VARIABLES - TEMA ESCOLA MUSICAL
+   CSS VARIABLES — TEMA ESCOLA MUSICAL
    ============================================================ */
 :root {
   --sidebar-bg: #fffdf8;
@@ -65,7 +88,7 @@ a { color: var(--primary); text-decoration: none; transition: color var(--transi
 a:hover { color: var(--primary-dark); }
 
 /* ============================================================
-   LAYOUT - SIDEBAR + MAIN
+   LAYOUT — SIDEBAR + MAIN
    ============================================================ */
 .layout {
   display: flex;
@@ -382,7 +405,7 @@ textarea.form-control { resize: vertical; min-height: 80px; }
   position: relative; overflow: hidden;
 }
 .login-page::before {
-  content: '';
+  content: '🎵 🎸 🎹 🎺 🎻 🥁';
   position: absolute; font-size: 60px; opacity: .04;
   top: 50%; left: 50%; transform: translate(-50%, -50%);
   white-space: nowrap; pointer-events: none;
@@ -538,7 +561,7 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 }
 
 /* ============================================================
-   TEMA ACOLHEDOR - MUSICALIZAÇÃO INFANTIL
+   TEMA ACOLHEDOR — MUSICALIZAÇÃO INFANTIL
    ============================================================ */
 body {
   background:

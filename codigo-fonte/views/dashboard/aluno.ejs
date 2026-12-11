@@ -9,12 +9,13 @@
 
 <div class="page-header mb-4">
   <div>
-    <h1 style="font-weight:700;color:#000000;display:inline-block;border-bottom:3px solid var(--primary,#ea580c);padding-bottom:6px;margin:0">Meus Cursos</h1>
+    <h1 id="tour-aluno-titulo" style="font-weight:700;color:#000000;display:inline-block;border-bottom:3px solid var(--primary,#ea580c);padding-bottom:6px;margin:0">Meus Cursos</h1>
   </div>
+  <button type="button" id="reiniciar-tour-aluno" class="btn btn-secondary btn-sm"><i class="bi bi-question-circle" aria-hidden="true"></i> Ver guia</button>
 </div>
 
 <!-- Minhas matrículas / Cursos -->
-<div class="card mb-4">
+<div id="tour-meus-cursos" class="card mb-4">
   <div class="card-header" style="background:#e6f4ea !important">
     <h5 style="color:#000000;font-weight:700;margin:0"><i class="bi bi-file-earmark-check"></i> Meus Cursos</h5>
   </div>
@@ -52,7 +53,7 @@
 
 <!-- Mensalidades pendentes separadas por curso (Accordion) -->
 <% if (!mensalidadesPorCurso || mensalidadesPorCurso.length === 0) { %>
-<div class="card">
+<div id="tour-mensalidades" class="card">
   <div class="card-header" style="background:#e6f4ea !important;display:flex;justify-content:space-between;align-items:center">
     <h5 style="color:#000000;font-weight:700;margin:0"><i class="bi bi-cash-stack" aria-hidden="true"></i> Mensalidades Pendentes</h5>
   </div>
@@ -61,7 +62,7 @@
   </div>
 </div>
 <% } else { %>
-<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+<div id="tour-mensalidades" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px">
   <h2 style="font-size:20px;font-weight:700;color:#000000;display:inline-block;border-bottom:3px solid var(--primary,#ea580c);padding-bottom:4px;margin:0">
     <i class="bi bi-cash-stack" aria-hidden="true" style="color:var(--primary,#ea580c)"></i> Mensalidades Pendentes
   </h2>
@@ -260,5 +261,8 @@ function toggleAllCursoAccordions() {
 }
 </script>
 <% } %>
+
+<script src="https://unpkg.com/@sjmc11/tourguidejs/dist/tour.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="/js/alunos-tour.js"></script>
 
 <%- include('../partials/footer') %>

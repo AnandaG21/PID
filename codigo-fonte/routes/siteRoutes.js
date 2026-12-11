@@ -14,7 +14,7 @@ const paginas = {
 
 Object.entries(paginas).forEach(([url, view]) => {
   router.get(url, (req, res) => {
-    res.render(view, { title: 'SEM - Escola de Música' });
+    res.render(view, { title: 'SEM — Escola de Música' });
   });
 });
 

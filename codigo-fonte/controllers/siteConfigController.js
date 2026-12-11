@@ -34,7 +34,7 @@ const siteConfigController = {
     try {
       const config = await SiteConfig.getAll();
       res.render('dashboard/site-config', {
-        title: 'Personalizar Site - SEM',
+        title: 'Personalizar Site — SEM',
         config
       });
     } catch (err) {

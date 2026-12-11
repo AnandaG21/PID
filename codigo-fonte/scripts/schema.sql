@@ -1,7 +1,27 @@
 -- ============================================================
--- SISTEMA Ateliê MUSICAL 
+-- SISTEMA ESCOLA MUSICAL (SEM)
 -- Schema do Banco de Dados PostgreSQL
 -- ============================================================
+
+-- Limpa tabelas se existirem (ordem inversa de dependência)
+DROP TABLE IF EXISTS user_sessions CASCADE;
+DROP TABLE IF EXISTS sistema_integracoes CASCADE;
+DROP TABLE IF EXISTS site_config CASCADE;
+DROP TABLE IF EXISTS pagamentos_mp CASCADE;
+DROP TABLE IF EXISTS boletos CASCADE;
+DROP TABLE IF EXISTS mensalidades CASCADE;
+DROP TABLE IF EXISTS avaliacoes CASCADE;
+DROP TABLE IF EXISTS presencas CASCADE;
+DROP TABLE IF EXISTS diario_classe CASCADE;
+DROP TABLE IF EXISTS horarios CASCADE;
+DROP TABLE IF EXISTS matriculas CASCADE;
+DROP TABLE IF EXISTS professor_cursos CASCADE;
+DROP TABLE IF EXISTS turmas CASCADE;
+DROP TABLE IF EXISTS cursos CASCADE;
+DROP TABLE IF EXISTS professores CASCADE;
+DROP TABLE IF EXISTS responsavel_alunos CASCADE;
+DROP TABLE IF EXISTS alunos CASCADE;
+DROP TABLE IF EXISTS usuarios CASCADE;
 
 -- ============================================================
 -- USUÁRIOS (autenticação e perfis)
@@ -346,3 +366,27 @@ CREATE TABLE user_sessions (
   expire TIMESTAMP(6) NOT NULL
 );
 
+-- ============================================================
+-- ÍNDICES para performance
+-- ============================================================
+CREATE INDEX idx_user_sessions_expire ON user_sessions(expire);
+CREATE INDEX idx_alunos_nome ON alunos(nome);
+CREATE INDEX idx_alunos_status ON alunos(status);
+CREATE INDEX idx_alunos_usuario ON alunos(usuario_id);
+CREATE INDEX idx_responsavel_alunos_aluno ON responsavel_alunos(aluno_id);
+CREATE INDEX idx_professores_nome ON professores(nome);
+CREATE INDEX idx_professores_usuario ON professores(usuario_id);
+CREATE INDEX idx_turmas_curso ON turmas(curso_id);
+CREATE INDEX idx_turmas_professor ON turmas(professor_id);
+CREATE INDEX idx_matriculas_aluno ON matriculas(aluno_id);
+CREATE INDEX idx_matriculas_turma ON matriculas(turma_id);
+CREATE INDEX idx_mensalidades_aluno ON mensalidades(aluno_id);
+CREATE INDEX idx_mensalidades_status ON mensalidades(status);
+CREATE INDEX idx_mensalidades_vencimento ON mensalidades(vencimento);
+CREATE INDEX idx_boletos_mensalidade ON boletos(mensalidade_id);
+CREATE INDEX idx_boletos_aluno ON boletos(aluno_id);
+CREATE INDEX idx_pagamentos_mp_mensalidade ON pagamentos_mp(mensalidade_id);
+CREATE INDEX idx_presencas_aluno ON presencas(aluno_id);
+CREATE INDEX idx_presencas_diario ON presencas(diario_id);
+CREATE INDEX idx_diario_turma ON diario_classe(turma_id);
+CREATE INDEX idx_avaliacoes_aluno ON avaliacoes(aluno_id);

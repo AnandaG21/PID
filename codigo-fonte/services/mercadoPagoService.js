@@ -405,7 +405,7 @@ const mercadoPagoService = {
     if (!secret) {
       if (!avisoWebhookSecretExibido) {
         avisoWebhookSecretExibido = true;
-        console.warn('[Webhook MP] MP_WEBHOOK_SECRET não definido; validando apenas via consulta direta à API.');
+        console.warn('⚠️ [Webhook MP] MP_WEBHOOK_SECRET não definido; validando apenas via consulta direta à API.');
       }
       return true;
     }
@@ -455,7 +455,7 @@ const mercadoPagoService = {
     }
 
     const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-    const descBase = `Mensalidade ${meses[(mensalidade.mes_referencia || 1) - 1]}/${mensalidade.ano_referencia} - ${aluno.nome || 'Aluno'}`;
+    const descBase = `Mensalidade ${meses[(mensalidade.mes_referencia || 1) - 1]}/${mensalidade.ano_referencia} — ${aluno.nome || 'Aluno'}`;
     const descricao = (descBase + (mensalidade.estaVencido ? ' (com juros/multa)' : '')).slice(0, 150);
 
     const pagador = resolverDadosPagador(aluno, mensalidade.id, payerEmail);
@@ -473,7 +473,7 @@ const mercadoPagoService = {
       payer.identification = { type: 'CPF', number: pagador.cpf };
     }
 
-    // 1) Orders API (/v1/orders - Checkout Transparente atual)
+    // 1) Orders API (/v1/orders — Checkout Transparente atual)
     try {
       const orderClient = new Order(client);
       const orderBody = {
@@ -517,7 +517,7 @@ const mercadoPagoService = {
       };
     } catch (ordErr) {
       const detalheOrd = extrairErroMP(ordErr);
-      console.warn('[Mercado Pago Orders API] Erro ao gerar Pix direto:', detalheOrd);
+      console.warn('⚠️ [Mercado Pago Orders API] Erro ao gerar Pix direto:', detalheOrd);
       if (!erroPermiteFallbackPayments(ordErr)) {
         return { sucesso: false, erro: detalheOrd };
       }
@@ -560,13 +560,13 @@ const mercadoPagoService = {
       };
     } catch (err) {
       const detalhe = extrairErroMP(err);
-      console.warn('[Mercado Pago API] Erro ao gerar Pix direto:', detalhe);
+      console.warn('⚠️ [Mercado Pago API] Erro ao gerar Pix direto:', detalhe);
       return { sucesso: false, erro: detalhe };
     }
   },
 
   /**
-   * Gera Boleto Bancário direto via Orders API (/v1/orders - bolbradesco),
+   * Gera Boleto Bancário direto via Orders API (/v1/orders — bolbradesco),
    * usando CPF/e-mail do responsável quando o aluno (menor) não tiver CPF próprio válido.
    * Fallback automático para /v1/payments em contas legadas.
    */
@@ -598,7 +598,7 @@ const mercadoPagoService = {
     }
 
     const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-    const descBase = `Mensalidade ${meses[(mensalidade.mes_referencia || 1) - 1]}/${mensalidade.ano_referencia} - ${aluno.nome || 'Aluno'}`;
+    const descBase = `Mensalidade ${meses[(mensalidade.mes_referencia || 1) - 1]}/${mensalidade.ano_referencia} — ${aluno.nome || 'Aluno'}`;
     const descricao = (descBase + (mensalidade.estaVencido ? ' (com juros/multa)' : '')).slice(0, 150);
 
     const { isoMP, isoDia, durationIso } = formatarExpiracaoBoleto(mensalidade.vencimento);
@@ -608,7 +608,7 @@ const mercadoPagoService = {
     const bairroEnd = String(aluno.bairro || 'Centro').trim();
     const idempotencyBase = `bol-m${mensalidade.id}-${valorStr}-${isoDia}-${Math.floor(Date.now() / 60000)}`;
 
-    // 1) Orders API (/v1/orders - Checkout Transparente atual)
+    // 1) Orders API (/v1/orders — Checkout Transparente atual)
     try {
       const orderClient = new Order(client);
       const orderBody = {
@@ -668,7 +668,7 @@ const mercadoPagoService = {
       };
     } catch (ordErr) {
       const detalheOrd = extrairErroMP(ordErr);
-      console.warn('[Mercado Pago Orders API] Erro ao emitir boleto direto:', detalheOrd);
+      console.warn('⚠️ [Mercado Pago Orders API] Erro ao emitir boleto direto:', detalheOrd);
       if (!erroPermiteFallbackPayments(ordErr)) {
         return { sucesso: false, erro: detalheOrd };
       }
@@ -724,14 +724,14 @@ const mercadoPagoService = {
       };
     } catch (err) {
       const detalhe = extrairErroMP(err);
-      console.warn('[Mercado Pago API] Erro ao emitir boleto direto:', detalhe);
+      console.warn('⚠️ [Mercado Pago API] Erro ao emitir boleto direto:', detalhe);
       return { sucesso: false, erro: detalhe };
     }
   },
 
   /**
    * Processa pagamento com cartão tokenizado via Card Payment Brick (PCI-safe).
-   * Nunca recebe número de cartão nem CVV - apenas o `token` gerado pelo MercadoPago.js.
+   * Nunca recebe número de cartão nem CVV — apenas o `token` gerado pelo MercadoPago.js.
    */
   async pagarCartao({
     mensalidade,
@@ -765,7 +765,7 @@ const mercadoPagoService = {
       : 1;
 
     const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-    const descBase = `Mensalidade ${meses[(mensalidade.mes_referencia || 1) - 1]}/${mensalidade.ano_referencia} - ${aluno.nome || 'Aluno'}`;
+    const descBase = `Mensalidade ${meses[(mensalidade.mes_referencia || 1) - 1]}/${mensalidade.ano_referencia} — ${aluno.nome || 'Aluno'}`;
     const descricao = (descBase + (mensalidade.estaVencido ? ' (com juros/multa)' : '')).slice(0, 150);
 
     const pagador = resolverDadosPagador(aluno, mensalidade.id, payerEmail);
@@ -787,7 +787,7 @@ const mercadoPagoService = {
 
     const idempotencyKey = `card-m${mensalidade.id}-${crypto.createHash('sha256').update(tokenLimpo).digest('hex').slice(0, 16)}`;
 
-    // 1) Orders API (/v1/orders - Checkout Transparente atual)
+    // 1) Orders API (/v1/orders — Checkout Transparente atual)
     try {
       const orderClient = new Order(client);
       const orderBody = {
@@ -832,7 +832,7 @@ const mercadoPagoService = {
       };
     } catch (ordErr) {
       const detalheOrd = extrairErroMP(ordErr);
-      console.warn('[Mercado Pago Orders API] Erro ao processar cartão:', detalheOrd);
+      console.warn('⚠️ [Mercado Pago Orders API] Erro ao processar cartão:', detalheOrd);
       if (!erroPermiteFallbackPayments(ordErr)) {
         return { sucesso: false, erro: detalheOrd };
       }
@@ -873,7 +873,7 @@ const mercadoPagoService = {
       };
     } catch (err) {
       const detalhe = extrairErroMP(err);
-      console.warn('[Mercado Pago API] Erro ao processar cartão:', detalhe);
+      console.warn('⚠️ [Mercado Pago API] Erro ao processar cartão:', detalhe);
       return { sucesso: false, erro: detalhe };
     }
   },
@@ -904,7 +904,7 @@ const mercadoPagoService = {
       return { cancelada: false };
     } catch (err) {
       const detalhe = extrairErroMP(err);
-      console.info(`[Mercado Pago] Não foi possível cancelar #${idLimpo}: ${detalhe}`);
+      console.info(`ℹ️ [Mercado Pago] Não foi possível cancelar #${idLimpo}: ${detalhe}`);
       return { cancelada: false, erro: detalhe };
     }
   },
@@ -925,7 +925,7 @@ const mercadoPagoService = {
     try {
       const preference = new Preference(client);
       const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-      const desc = `Mensalidade ${meses[(mensalidade.mes_referencia || 1) - 1]}/${mensalidade.ano_referencia} - Escola Musical SEM`;
+      const desc = `Mensalidade ${meses[(mensalidade.mes_referencia || 1) - 1]}/${mensalidade.ano_referencia} — Escola Musical SEM`;
 
       const pagador = resolverDadosPagador(aluno, mensalidade.id);
       const cepLimpo = String(aluno.cep || '').replace(/\D/g, '');
@@ -1032,7 +1032,7 @@ const mercadoPagoService = {
       };
     } catch (err) {
       const detalhe = extrairErroMP(err);
-      console.error('[Mercado Pago] Erro ao criar Checkout Pro:', detalhe);
+      console.error('❌ [Mercado Pago] Erro ao criar Checkout Pro:', detalhe);
       return {
         sucesso: false,
         mensagem: 'Erro ao conectar ao Mercado Pago: ' + detalhe
@@ -1053,7 +1053,7 @@ const mercadoPagoService = {
       const orderRes = await orderClient.get({ id: idLimpo });
       return normalizarOrdemComoPagamento(orderRes);
     } catch (err) {
-      console.error('[Mercado Pago] Erro ao consultar ordem #' + idLimpo, extrairErroMP(err));
+      console.error('❌ [Mercado Pago] Erro ao consultar ordem #' + idLimpo, extrairErroMP(err));
       return null;
     }
   },
@@ -1078,7 +1078,7 @@ const mercadoPagoService = {
       const payment = new Payment(client);
       return await payment.get({ id: idLimpo });
     } catch (err) {
-      console.error('[Mercado Pago] Erro ao consultar pagamento #' + idLimpo, extrairErroMP(err));
+      console.error('❌ [Mercado Pago] Erro ao consultar pagamento #' + idLimpo, extrairErroMP(err));
       return null;
     }
   },
@@ -1140,7 +1140,7 @@ const mercadoPagoService = {
       return ordens[0] || lista[0] || null;
     } catch (err) {
       if (ordens.length) return ordens[0];
-      console.error('[Mercado Pago] Erro ao buscar pagamento da mensalidade #' + ref, extrairErroMP(err));
+      console.error('❌ [Mercado Pago] Erro ao buscar pagamento da mensalidade #' + ref, extrairErroMP(err));
       return null;
     }
   },
@@ -1220,7 +1220,7 @@ const mercadoPagoService = {
         }
       }
     } catch (err) {
-      console.warn('[Mercado Pago] Erro ao checar cobrança ativa #' + ref + ':', extrairErroMP(err));
+      console.warn('⚠️ [Mercado Pago] Erro ao checar cobrança ativa #' + ref + ':', extrairErroMP(err));
     }
 
     return {

@@ -6,7 +6,7 @@
 
 <div class="card mb-4"><div class="card-header"><h5><i class="bi bi-link-45deg"></i> Novo vínculo</h5></div><div class="card-body">
   <% if (!responsaveis.length) { %><p class="text-muted">Crie primeiro um usuário com o perfil <strong>Responsável</strong>.</p><% } else if (!alunos.length) { %><p class="text-muted">Não há alunos ativos para vincular.</p><% } else { %>
-  <form action="/responsaveis/vinculos" method="POST" class="filter-bar"><select name="responsavel_id" class="form-select" aria-label="Selecionar responsável" required><option value="">Selecione o responsável</option><% responsaveis.forEach(r => { %><option value="<%= r.id %>"><%= r.nome %> - <%= r.email %></option><% }) %></select><select name="aluno_id" class="form-select" aria-label="Selecionar aluno" required><option value="">Selecione o aluno</option><% alunos.forEach(a => { %><option value="<%= a.id %>"><%= a.nome %> - RA <%= a.ra %></option><% }) %></select><button type="submit" class="btn btn-primary"><i class="bi bi-link" aria-hidden="true"></i> Vincular</button></form>
+  <form action="/responsaveis/vinculos" method="POST" class="filter-bar"><select name="responsavel_id" class="form-select" aria-label="Selecionar responsável" required><option value="">Selecione o responsável</option><% responsaveis.forEach(r => { %><option value="<%= r.id %>"><%= r.nome %> — <%= r.email %></option><% }) %></select><select name="aluno_id" class="form-select" aria-label="Selecionar aluno" required><option value="">Selecione o aluno</option><% alunos.forEach(a => { %><option value="<%= a.id %>"><%= a.nome %> — RA <%= a.ra %></option><% }) %></select><button type="submit" class="btn btn-primary"><i class="bi bi-link" aria-hidden="true"></i> Vincular</button></form>
   <% } %>
 </div></div>
 

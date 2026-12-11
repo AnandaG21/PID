@@ -39,7 +39,7 @@ function descriptografar(valor) {
     ]);
     return dec.toString('utf8');
   } catch (err) {
-    console.warn('Não foi possível descriptografar credencial salva:', err.message);
+    console.warn('⚠️ Não foi possível descriptografar credencial salva:', err.message);
     return '';
   }
 }
@@ -122,7 +122,7 @@ const IntegracaoConfig = {
       cacheExpiraEm = Date.now() + CACHE_TTL_MS;
       return cfg;
     } catch (err) {
-      console.warn('Falha ao carregar sistema_integracoes (usando .env):', err.message);
+      console.warn('⚠️ Falha ao carregar sistema_integracoes (usando .env):', err.message);
       return cacheDecrypted || defaultConfig();
     }
   },
@@ -143,7 +143,7 @@ const IntegracaoConfig = {
       ? 'Resend (.env)'
       : (process.env.SENDGRID_API_KEY
         ? 'SendGrid (.env)'
-        : (process.env.EMAIL_USER ? `SMTP (${process.env.EMAIL_HOST || 'outlook'} - .env)` : 'Não configurado no .env'));
+        : (process.env.EMAIL_USER ? `SMTP (${process.env.EMAIL_HOST || 'outlook'} — .env)` : 'Não configurado no .env'));
     const envMpAtivo = Boolean((process.env.MP_ACCESS_TOKEN || process.env.MERCADOPAGO_ACCESS_TOKEN || '').trim());
 
     return {

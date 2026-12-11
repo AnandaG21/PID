@@ -73,7 +73,7 @@ const professorController = {
           usuarioId = novoUsuario.id;
           avisoAcesso = usouCpf
             ? ' Acesso criado automaticamente (senha inicial: CPF).'
-            : ` Acesso criado automaticamente (senha temporária: ${senhaInicial} - trocar no 1º acesso).`;
+            : ` Acesso criado automaticamente (senha temporária: ${senhaInicial} — trocar no 1º acesso).`;
         }
       }
 

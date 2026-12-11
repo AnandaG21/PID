@@ -90,7 +90,7 @@ async function ensureSuperAdminEIntegracoesSchema() {
         `);
       } catch (colErr) {
         schemaSuperAdminIntegracoesPromise = null;
-        console.warn('Aviso ao garantir schema super_admin/integrações:', colErr.message);
+        console.warn('⚠️ Aviso ao garantir schema super_admin/integrações:', colErr.message);
       }
     })();
   }
@@ -117,7 +117,7 @@ async function ensureAlunoFotoSchema() {
         `);
       } catch (colErr) {
         schemaAlunoFotoPromise = null;
-        console.warn('Aviso ao garantir coluna foto_url:', colErr.message);
+        console.warn('⚠️ Aviso ao garantir coluna foto_url:', colErr.message);
       }
     })();
   }
@@ -145,7 +145,7 @@ async function ensureAvaliacaoSchema() {
         `);
       } catch (colErr) {
         schemaAvaliacaoPromise = null;
-        console.warn('Aviso ao garantir schema de avaliações:', colErr.message);
+        console.warn('⚠️ Aviso ao garantir schema de avaliações:', colErr.message);
       }
     })();
   }
@@ -184,7 +184,7 @@ async function ensureFinanceiroSchema() {
         `);
       } catch (colErr) {
         schemaFinanceiroPromise = null;
-        console.warn('Aviso ao garantir schema financeiro:', colErr.message);
+        console.warn('⚠️ Aviso ao garantir schema financeiro:', colErr.message);
       }
     })();
   }
@@ -219,7 +219,7 @@ const db = {
   testConnection: async () => {
     try {
       const [rows] = await db.query('SELECT NOW() as now');
-      console.log('Conexão com PostgreSQL estabelecida:', rows[0].now);
+      console.log('✅ Conexão com PostgreSQL estabelecida:', rows[0].now);
 
       // Garante colunas/tabelas de integração financeira (mensalidades, boletos e pagamentos_mp)
       await ensureFinanceiroSchema();
@@ -245,7 +245,7 @@ const db = {
 
       return true;
     } catch (error) {
-      console.error('Falha ao conectar ao PostgreSQL:', error.message);
+      console.error('❌ Falha ao conectar ao PostgreSQL:', error.message);
       return false;
     }
   }

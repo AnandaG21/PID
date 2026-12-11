@@ -7,7 +7,7 @@ const CACHE_TTL_MS = 30 * 1000;
 
 const DEFAULTS = {
   // Identidade & Home
-  nome_escola:            'SEM - Escola de Música',
+  nome_escola:            'SEM — Escola de Música',
   slogan:                 'Sua música começa aqui',
   descricao_hero:         'Aprenda, pratique e descubra o seu talento com professores apaixonados por música.',
   logo_url:               '/assets/img/Escola Musical.png',

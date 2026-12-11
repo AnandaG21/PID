@@ -119,7 +119,7 @@
 <% if (listaGrupos.length === 0) { %>
 <div class="card">
   <div class="card-body">
-    <div class="empty-state"><div class="empty-icon"><i class="bi bi-cash-stack" aria-hidden="true"></i></div><h5>Nenhuma mensalidade encontrada</h5></div>
+    <div class="empty-state"><div class="empty-icon">💰</div><h5>Nenhuma mensalidade encontrada</h5></div>
   </div>
 </div>
 <% } else { %>
@@ -145,7 +145,7 @@
 <!-- Feedback caso a busca em tempo real não retorne nada -->
 <div id="busca-vazia-feedback" class="card mb-3" style="display:none;border-radius:16px">
   <div class="card-body">
-    <div class="empty-state" style="padding:28px 20px"><div class="empty-icon"><i class="bi bi-search" aria-hidden="true"></i></div><h5>Nenhum aluno encontrado para esse filtro</h5><p class="text-muted">Tente outro nome ou altere o filtro de curso.</p></div>
+    <div class="empty-state" style="padding:28px 20px"><div class="empty-icon">🔍</div><h5>Nenhum aluno encontrado para esse filtro</h5><p class="text-muted">Tente outro nome ou altere o filtro de curso.</p></div>
   </div>
 </div>
 
@@ -453,7 +453,7 @@ function filtrarEmTempoReal() {
 
 <% } %>
 
-<!-- MODAL: GERAR MENSALIDADE (admin) -->
+<!-- ═══════════ MODAL: GERAR MENSALIDADE (admin) ═══════════ -->
 <% if (isAdmin) { %>
 <div id="modal-gerar" role="dialog" aria-modal="true" aria-labelledby="modal-gerar-titulo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;align-items:center;justify-content:center;padding:20px">
   <div class="card" style="width:100%;max-width:520px;max-height:90vh;overflow-y:auto">
@@ -469,7 +469,7 @@ function filtrarEmTempoReal() {
             <option value="">— Selecione a matrícula ativa —</option>
             <% matriculas.forEach(mt=>{ %>
             <option value="<%= mt.id %>" data-aluno="<%= mt.aluno_id %>" data-valor="<%= mt.valor_padrao || '' %>">
-              <%= mt.aluno_nome %> - <%= mt.turma_nome %> (Nº <%= mt.id %>)
+              <%= mt.aluno_nome %> — <%= mt.turma_nome %> (Nº <%= mt.id %>)
             </option>
             <% }) %>
           </select>

@@ -169,7 +169,7 @@ app.use('/responsaveis', authMiddleware.verificarAutenticacao, responsavelRoutes
 // 404
 app.use((req, res) => {
   res.status(404).render('error', {
-    title: '404 - Página não encontrada',
+    title: '404 — Página não encontrada',
     message: 'A página que você está procurando não existe.',
     error: { status: 404, stack: '' }
   });
@@ -193,7 +193,7 @@ const PORT = process.env.PORT || 3005;
 async function start() {
   const conectado = await db.testConnection();
   if (!conectado) {
-    console.error('Falha na conexão com o banco de dados. Verifique o .env e tente novamente.');
+    console.error('❌ Falha na conexão com o banco de dados. Verifique o .env e tente novamente.');
     if (require.main === module) process.exit(1);
   }
 

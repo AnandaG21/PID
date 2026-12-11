@@ -366,7 +366,7 @@ const avaliacaoController = {
     }
   },
 
-  // API - alunos de uma turma (retorna apenas dados mínimos necessários - LGPD)
+  // API - alunos de uma turma (retorna apenas dados mínimos necessários — LGPD)
   alunosPorTurma: async (req, res) => {
     try {
       const turmaId = parseInt(req.params.turmaId, 10);
@@ -439,7 +439,7 @@ const avaliacaoController = {
       }));
 
       res.render('desempenho/historico_aluno', {
-        title: 'Avaliações - ' + (aluno.nome_social || aluno.nome),
+        title: 'Avaliações — ' + (aluno.nome_social || aluno.nome),
         aluno,
         turma,
         avaliacoes,

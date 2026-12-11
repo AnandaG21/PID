@@ -14,7 +14,7 @@ const relatorioController = {
 
   index: (req, res) => res.render('relatorios/index', { title: 'Relatórios' }),
 
-  // RF_S1 - Lista de alunos por turma
+  // RF_S1 — Lista de alunos por turma
   alunosPorTurma: async (req, res) => {
     try {
       const turmaIdNum = parseIntPositivo(req.query.turma_id);
@@ -54,7 +54,7 @@ const relatorioController = {
     }
   },
 
-  // RF_S2 - Frequência (conta apenas aulas com chamada registrada e preserva alunos no LEFT JOIN)
+  // RF_S2 — Frequência (conta apenas aulas com chamada registrada e preserva alunos no LEFT JOIN)
   frequencia: async (req, res) => {
     try {
       const turmaIdNum = parseIntPositivo(req.query.turma_id);
@@ -134,7 +134,7 @@ const relatorioController = {
     }
   },
 
-  // RF_S3 - Situação de mensalidades
+  // RF_S3 — Situação de mensalidades
   mensalidades: async (req, res) => {
     try {
       await Mensalidade.atualizarVencidas();
@@ -197,7 +197,7 @@ const relatorioController = {
     }
   },
 
-  // RF_S4 - Comprovante de matrícula (PDF server-side)
+  // RF_S4 — Comprovante de matrícula (PDF server-side)
   comprovante: async (req, res) => {
     try {
       const id = parseIntPositivo(req.params.id);

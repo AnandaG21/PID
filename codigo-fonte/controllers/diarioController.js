@@ -55,7 +55,7 @@ const diarioController = {
       const viewToRender = req.query.tipo === 'presenca' ? 'diario/form_presenca' : 'diario/form';
       
       res.render(viewToRender, {
-        title: req.query.tipo === 'presenca' ? 'Registrar Presença' : 'Novo Registro - Diário',
+        title: req.query.tipo === 'presenca' ? 'Registrar Presença' : 'Novo Registro — Diário',
         diario: null,
         turmas,
         hoje,

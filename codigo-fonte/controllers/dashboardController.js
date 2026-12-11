@@ -61,7 +61,7 @@ const dashboardController = {
         `);
 
         return res.render('dashboard/index', {
-          title: 'Dashboard - SEM',
+          title: 'Dashboard — SEM',
           stats: {
             alunos: parseInt(alunosAtivos[0].total),
             professores: parseInt(professoresAtivos[0].total),
@@ -119,7 +119,7 @@ const dashboardController = {
         `, [professorId]);
 
         return res.render('dashboard/professor', {
-          title: 'Meu Painel - SEM',
+          title: 'Meu Painel — SEM',
           minhasTurmas,
           ultimosDiarios
         });
@@ -195,7 +195,7 @@ const dashboardController = {
         }
 
         return res.render('dashboard/aluno', {
-          title: 'Meu Painel - SEM',
+          title: 'Meu Painel — SEM',
           minhasMatriculas,
           mensalidadesPendentes,
           mensalidadesPorCurso,
@@ -235,7 +235,7 @@ const dashboardController = {
         mensalidadesPendentes.forEach(m => Object.assign(m, Mensalidade.calcularEncargos(m)));
 
         return res.render('dashboard/responsavel', {
-          title: 'Painel do Responsável - SEM',
+          title: 'Painel do Responsável — SEM',
           alunos,
           matriculas,
           mensalidadesPendentes

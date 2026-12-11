@@ -1,5 +1,5 @@
 /**
- * Serviço de E-mail - SEM (Sistema Escola Musical)
+ * Serviço de E-mail — SEM (Sistema Escola Musical)
  * Suporta: Configuração dinâmica (sistema_integracoes) | Resend | SendGrid | SMTP/nodemailer | console (dev)
  */
 require('dotenv').config();
@@ -9,7 +9,7 @@ const IS_DEV = process.env.NODE_ENV !== 'production';
 
 async function resolverConfigEmail() {
   const cfg = await IntegracaoConfig.carregar();
-  const defaultFromName = cfg.email_from_name || process.env.EMAIL_FROM_NAME || 'SEM - Escola de Música';
+  const defaultFromName = cfg.email_from_name || process.env.EMAIL_FROM_NAME || 'SEM — Escola de Música';
 
   if (cfg.email_provider === 'resend' && cfg.resend_api_key) {
     return {
@@ -75,11 +75,11 @@ async function resolverConfigEmail() {
   return { mode: 'none', fromName: defaultFromName };
 }
 
-// Função principal de envio
+// ─── Função principal de envio ───────────────────────────────────────────────
 async function enviarEmail({ to, subject, html, text }) {
   const conf = await resolverConfigEmail();
 
-  // 1. Provedor Resend (HTTP REST API - Funciona 100% no Vercel Serverless)
+  // 1. Provedor Resend (HTTP REST API — Funciona 100% no Vercel Serverless)
   if (conf.mode === 'resend') {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -100,11 +100,11 @@ async function enviarEmail({ to, subject, html, text }) {
     if (!response.ok) {
       throw new Error(`Erro Resend (${response.status}): ${data.message || JSON.stringify(data)}`);
     }
-    console.log(`[Resend] E-mail enviado para: ${to} (ID: ${data.id})`);
+    console.log(`📧 [Resend] E-mail enviado para: ${to} (ID: ${data.id})`);
     return;
   }
 
-  // 2. Provedor SendGrid (HTTP REST API - Funciona no Vercel)
+  // 2. Provedor SendGrid (HTTP REST API — Funciona no Vercel)
   if (conf.mode === 'sendgrid') {
     const sgMail = require('@sendgrid/mail');
     sgMail.setApiKey(conf.apiKey);
@@ -115,7 +115,7 @@ async function enviarEmail({ to, subject, html, text }) {
       html,
       text: text || html.replace(/<[^>]+>/g, ''),
     });
-    console.log(`[SendGrid] E-mail enviado para: ${to}`);
+    console.log(`📧 [SendGrid] E-mail enviado para: ${to}`);
     return;
   }
 
@@ -142,7 +142,7 @@ async function enviarEmail({ to, subject, html, text }) {
       html,
       text: text || html.replace(/<[^>]+>/g, ''),
     });
-    console.log(`[SMTP] E-mail enviado para: ${to}`);
+    console.log(`📧 [SMTP] E-mail enviado para: ${to}`);
     return;
   }
 
@@ -151,16 +151,16 @@ async function enviarEmail({ to, subject, html, text }) {
     throw new Error('Serviço de e-mail não configurado no ambiente de produção.');
   }
 
-  // Modo desenvolvimento - exibe no console
-  console.log('\n--------------------------------------------------');
-  console.log(`[DEV] E-mail não enviado (sem provedor configurado)`);
+  // Modo desenvolvimento — exibe no console
+  console.log('\n══════════════════════════════════════════════════');
+  console.log(`📧 [DEV] E-mail não enviado (sem provedor configurado)`);
   console.log(`   Para: ${to}`);
   console.log(`   Assunto: ${subject}`);
   console.log(`   Conteúdo:\n${text || html.replace(/<[^>]+>/g, '')}`);
-  console.log('--------------------------------------------------\n');
+  console.log('══════════════════════════════════════════════════\n');
 }
 
-// Templates de e-mail
+// ─── Templates de e-mail ─────────────────────────────────────────────────────
 
 async function enviarCodigoRecuperacao(destino, nome, codigo) {
   const primeiroNomeRaw = String(nome || 'usuário').split(' ')[0];
@@ -183,9 +183,10 @@ async function enviarCodigoRecuperacao(destino, nome, codigo) {
 
           <!-- Header -->
           <tr>
-            <td style="background:linear-gradient(135deg,#1fa89b,#38bfae);border-radius:20px 20px 0 0;padding:30px 40px;text-align:center;">
+            <td style="background:linear-gradient(135deg,#1fa89b,#38bfae);border-radius:20px 20px 0 0;padding:36px 40px;text-align:center;">
+              <div style="font-size:36px;margin-bottom:8px;">🎵</div>
               <div style="font-size:22px;font-weight:800;color:#fff;letter-spacing:0.5px;">Escola de Música</div>
-              <div style="font-size:13px;color:rgba(255,255,255,0.85);margin-top:4px;">Sistema de Gestão - SEM</div>
+              <div style="font-size:13px;color:rgba(255,255,255,0.85);margin-top:4px;">Sistema de Gestão — SEM</div>
             </td>
           </tr>
 
@@ -194,6 +195,9 @@ async function enviarCodigoRecuperacao(destino, nome, codigo) {
             <td style="background:#fff;padding:40px;border-radius:0 0 20px 20px;box-shadow:0 8px 32px rgba(23,77,72,0.10);">
 
               <div style="text-align:center;margin-bottom:28px;">
+                <div style="width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#ef7434,#ff8b4d);display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;">
+                  <span style="font-size:30px;">🔐</span>
+                </div>
                 <h1 style="font-size:24px;font-weight:800;color:#174d48;margin:0 0 8px;">Código de Verificação</h1>
                 <p style="font-size:14px;color:#62827e;margin:0;">Recebemos uma solicitação para redefinir sua senha.</p>
               </div>
@@ -209,14 +213,14 @@ async function enviarCodigoRecuperacao(destino, nome, codigo) {
                 <div style="display:inline-block;background:#f0fdf9;border:2px dashed #1fa89b;border-radius:18px;padding:22px 38px;">
                   <span style="font-size:13px;font-weight:700;color:#62827e;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:8px;">Seu Código</span>
                   <span style="font-size:38px;font-weight:800;letter-spacing:12px;color:#174d48;font-family:'Consolas','Courier New',monospace;display:block;margin-left:12px;">${codigoSeguro}</span>
-                  <span style="font-size:12px;color:#ef7434;font-weight:600;display:block;margin-top:8px;">Válido por 15 minutos</span>
+                  <span style="font-size:12px;color:#ef7434;font-weight:600;display:block;margin-top:8px;">⏱ Válido por 15 minutos</span>
                 </div>
               </div>
 
               <!-- Aviso de segurança -->
               <div style="background:#fff8f5;border-left:4px solid #ef7434;border-radius:0 10px 10px 0;padding:14px 16px;margin:28px 0 24px;">
                 <p style="font-size:12.5px;color:#8a4c2a;margin:0;line-height:1.6;">
-                  <strong>Atenção:</strong> Nunca compartilhe este código com ninguém. Se você não fez essa solicitação, ignore este e-mail.
+                  ⚠️ <strong>Atenção:</strong> Nunca compartilhe este código com ninguém. Se você não fez essa solicitação, ignore este e-mail.
                 </p>
               </div>
 
@@ -238,7 +242,7 @@ async function enviarCodigoRecuperacao(destino, nome, codigo) {
 
   await enviarEmail({
     to: destino,
-    subject: 'Código de verificação para redefinição de senha - Escola de Música',
+    subject: '🔐 Código de verificação para redefinição de senha — Escola de Música',
     html,
     text: `Olá ${primeiroNomeRaw},\n\nSeu código de recuperação de senha é: ${codigo}\n\nEle é válido por 15 minutos.\nSe você não solicitou, ignore esta mensagem.`,
   });
@@ -279,7 +283,7 @@ async function enviarConfirmacaoPagamento({
     : escHtml(dataPagamento || '');
 
   const confAtual = await resolverConfigEmail();
-  const nomeRemetente = confAtual.fromName || 'SEM - Escola de Música';
+  const nomeRemetente = confAtual.fromName || 'SEM — Escola de Música';
   const html = `
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -294,7 +298,8 @@ async function enviarConfirmacaoPagamento({
       <td align="center">
         <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
           <tr>
-            <td style="background:linear-gradient(135deg,#059669,#10b981);border-radius:20px 20px 0 0;padding:28px 36px;text-align:center;">
+            <td style="background:linear-gradient(135deg,#059669,#10b981);border-radius:20px 20px 0 0;padding:32px 36px;text-align:center;">
+              <div style="font-size:34px;margin-bottom:6px;">✅</div>
               <div style="font-size:21px;font-weight:800;color:#fff;">Pagamento Confirmado</div>
               <div style="font-size:13px;color:rgba(255,255,255,0.9);margin-top:4px;">${escHtml(nomeRemetente)}</div>
             </td>
@@ -329,7 +334,7 @@ async function enviarConfirmacaoPagamento({
 
   await enviarEmail({
     to: emailLimpo,
-    subject: `Pagamento confirmado - Mensalidade ${referencia} (${valorFormatado})`,
+    subject: `✅ Pagamento confirmado — Mensalidade ${referencia} (${valorFormatado})`,
     html,
     text: `Olá, ${nomeDestinatario || alunoNome}!\n\nConfirmamos o pagamento da mensalidade ${referencia} de ${alunoNome}.\nValor pago: ${valorFormatado}\nData: ${dataBR}\nForma: ${metodoLabel}\nProtocolo: ${protocolo}${linkRecibo ? `\nRecibo: ${linkRecibo}` : ''}`
   });
@@ -346,9 +351,9 @@ async function enviarEmailTeste(destino) {
   }
   await enviarEmail({
     to: emailLimpo,
-    subject: 'Teste de configuração de e-mail - SEM Escola Musical',
+    subject: '✅ Teste de configuração de e-mail — SEM Escola Musical',
     html: `<div style="font-family:Segoe UI,Arial,sans-serif;padding:24px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0">
-      <h2 style="color:#174d48;margin-top:0">E-mail configurado com sucesso!</h2>
+      <h2 style="color:#174d48;margin-top:0">✅ E-mail configurado com sucesso!</h2>
       <p style="color:#334155">Esta mensagem confirma que o envio de e-mails do sistema (recuperação de senha e confirmações de pagamento) está funcionando corretamente via <strong>${escHtml(conf.mode.toUpperCase())}</strong>.</p>
     </div>`,
     text: `Teste concluído! O envio de e-mails do sistema está funcionando via ${conf.mode.toUpperCase()}.`

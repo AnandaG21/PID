@@ -83,7 +83,7 @@ function gerarReciboPagamentoPDF(mens, site = {}, mpDetalhes = null) {
       margins: { top: TOP, bottom: 20, left: M, right: M },
       info: {
         Title: `Recibo de Pagamento #${mens.id}`,
-        Author: limparTexto(site.school_name || 'Sistema Escola Musical - SEM')
+        Author: limparTexto(site.school_name || 'Sistema Escola Musical — SEM')
       }
     });
 
@@ -99,8 +99,8 @@ function gerarReciboPagamentoPDF(mens, site = {}, mpDetalhes = null) {
     const cnpjEscola = limparTexto(site.cnpj || site.school_cnpj || '');
     const enderecoEscola = limparTexto(
       site.endereco
-        ? [site.endereco, site.cidade].filter(Boolean).join(' - ')
-        : (site.contact_address || site.address || 'Avenida da Saudade, 572 - Presidente Prudente, SP')
+        ? [site.endereco, site.cidade].filter(Boolean).join(' — ')
+        : (site.contact_address || site.address || 'Avenida da Saudade, 572 — Presidente Prudente, SP')
     );
     const telEscola = limparTexto(site.telefone || site.contact_phone || site.phone || '(18) 3272-2754');
     const emailEscola = limparTexto(site.email || site.contact_email || '');
@@ -120,7 +120,7 @@ function gerarReciboPagamentoPDF(mens, site = {}, mpDetalhes = null) {
     const dataEmissao = agora.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
     const horaEmissao = agora.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
 
-    // Cabeçalho Institucional
+    // ─── Cabeçalho Institucional ──────────────────────────────────────────────
     let y = TOP;
     const logoInfo = resolverLogo(logoUrl);
     const headerBoxW = 138;
@@ -167,7 +167,7 @@ function gerarReciboPagamentoPDF(mens, site = {}, mpDetalhes = null) {
     if (linhasSub.length) {
       doc.text(linhasSub.join('\n'), infoX, doc.y + 2, { width: infoW, lineGap: 1.5 });
     } else {
-      doc.text('Sistema de Gestão Escolar - Comprovante Financeiro', infoX, doc.y + 2, { width: infoW });
+      doc.text('Sistema de Gestão Escolar — Comprovante Financeiro', infoX, doc.y + 2, { width: infoW });
     }
 
     const leftBottom = Math.max(y + 46, doc.y);
@@ -185,7 +185,7 @@ function gerarReciboPagamentoPDF(mens, site = {}, mpDetalhes = null) {
     y = leftBottom + 10;
     doc.moveTo(M, y).lineTo(M + contentW, y).lineWidth(1.5).strokeColor('#0f172a').stroke();
 
-    // Título + Selo PAGO
+    // ─── Título + Selo PAGO ──────────────────────────────────────────────────
     y += 16;
     doc.font('Helvetica-Bold').fontSize(15).fillColor('#0f172a')
       .text('RECIBO DE PAGAMENTO DE MENSALIDADE', M, y, { width: contentW, align: 'center' });
@@ -231,7 +231,7 @@ function gerarReciboPagamentoPDF(mens, site = {}, mpDetalhes = null) {
 
     y = doc.y + 18;
 
-    // Helper de seção com grade bordada
+    // ─── Helper de seção com grade bordada ───────────────────────────────────
     const desenharSecao = (titulo, linhas) => {
       doc.rect(M, y, contentW, 20).fillAndStroke('#f1f5f9', '#cbd5e1');
       doc.font('Helvetica-Bold').fontSize(8.5).fillColor('#0f172a')
@@ -310,7 +310,7 @@ function gerarReciboPagamentoPDF(mens, site = {}, mpDetalhes = null) {
 
     desenharSecao('3. Detalhamento Financeiro', linhasPag);
 
-    // Seção 4: Dados oficiais retornados pela API do Mercado Pago (somente se aprovado)
+    // ─── Seção 4: Dados oficiais retornados pela API do Mercado Pago (somente se aprovado) ─
     if (mpAprovado) {
       const pmId = String(mpAprovado.payment_method_id || '').toLowerCase();
       const bandeiraTexto = BANDEIRAS_LABEL[pmId] || (pmId ? pmId.toUpperCase() : metodoLabel);
@@ -320,7 +320,7 @@ function gerarReciboPagamentoPDF(mens, site = {}, mpDetalhes = null) {
         : (parc > 0 ? formatarMoedaBR(valorPago / parc) : null);
       const ult4 = mpAprovado.card?.last_four_digits ? ` (final ${mpAprovado.card.last_four_digits})` : '';
       const meioDetalhado = parc > 0
-        ? `${bandeiraTexto}${ult4} - ${parc}x de ${parcValor}`
+        ? `${bandeiraTexto}${ult4} — ${parc}x de ${parcValor}`
         : `${bandeiraTexto}${ult4}`;
 
       const dataHoraAprov = formatarDataHoraBR(mpAprovado.date_approved || mpAprovado.date_last_updated) || dataPagTexto;
@@ -329,7 +329,7 @@ function gerarReciboPagamentoPDF(mens, site = {}, mpDetalhes = null) {
       const txId = mpAprovado.payment_tx_id || String(mpAprovado.id);
       const statusMP = 'Aprovado / Creditado';
 
-      desenharSecao('4. Autenticação Oficial - Mercado Pago', [
+      desenharSecao('4. Autenticação Oficial — Mercado Pago', [
         [
           { label: 'ID do Pagamento (MP)', valor: txId, bold: true, peso: 1.5, fontSize: 8.2 },
           { label: 'Código de Autorização', valor: authCode, bold: true, peso: 0.75 },
@@ -357,11 +357,11 @@ function gerarReciboPagamentoPDF(mens, site = {}, mpDetalhes = null) {
       y += 12;
     }
 
-    // Rodapé de Autenticidade (sem linha de assinatura)
+    // ─── Rodapé de Autenticidade (sem linha de assinatura) ───────────────────
     const footerY = y + 10;
     doc.moveTo(M, footerY).lineTo(M + contentW, footerY).lineWidth(0.75).strokeColor('#cbd5e1').stroke();
     doc.font('Helvetica').fontSize(7.8).fillColor('#64748b')
-      .text(`Recibo gerado eletronicamente em ${dataEmissao} às ${horaEmissao} - dispensa assinatura.`, M, footerY + 8, { lineBreak: false });
+      .text(`Recibo gerado eletronicamente em ${dataEmissao} às ${horaEmissao} — dispensa assinatura.`, M, footerY + 8, { lineBreak: false });
 
     doc.font('Helvetica-Bold').fontSize(7.8);
     const numW = doc.widthOfString(protocolo);

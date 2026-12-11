@@ -7,7 +7,7 @@ const integracaoController = {
     try {
       const cfg = await IntegracaoConfig.getMascarada();
       res.render('integracoes/index', {
-        title: 'Integrações - E-mail e Mercado Pago',
+        title: 'Integrações — E-mail e Mercado Pago',
         cfg
       });
     } catch (err) {
@@ -125,7 +125,7 @@ const integracaoController = {
         req.session.error = `Falha na conexão com o Mercado Pago: ${resultado.erro}`;
       } else {
         const modo = resultado.sandbox ? 'Sandbox (Teste)' : 'Produção';
-        req.session.success = `Conexão Mercado Pago OK! Conta: ${resultado.nome}${resultado.email ? ' (' + resultado.email + ')' : ''} - Modo: ${modo}.`;
+        req.session.success = `Conexão Mercado Pago OK! Conta: ${resultado.nome}${resultado.email ? ' (' + resultado.email + ')' : ''} — Modo: ${modo}.`;
       }
       return req.session.save(() => res.redirect('/integracoes'));
     } catch (err) {

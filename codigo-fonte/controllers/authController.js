@@ -44,10 +44,10 @@ async function revogarOutrasSessoesDoUsuario(usuarioId, sidAtual = null) {
 
 const authController = {
 
-  // GET /login - Exibe login
+  // GET /login — Exibe login
   showLogin: (req, res) => {
     if (req.session?.usuario) return res.redirect('/dashboard');
-    res.render('auth/login', { title: 'Login - SEM' });
+    res.render('auth/login', { title: 'Login — SEM' });
   },
 
   // Exibe uma entrada própria para cada área, mantendo a mesma autenticação.
@@ -74,10 +74,10 @@ const authController = {
 
     const dados = areas[area];
     if (!dados) return res.redirect('/login');
-    return res.render('auth/role-login', { title: `${dados.titulo} - SEM`, area, ...dados });
+    return res.render('auth/role-login', { title: `${dados.titulo} — SEM`, area, ...dados });
   },
 
-  // POST /login - Processa login
+  // POST /login — Processa login
   login: async (req, res, perfilEsperado = null, redirectErro = '/login') => {
     try {
       const { email, senha } = req.body;
@@ -164,7 +164,7 @@ const authController = {
       return res.redirect('/aluno');
     }
     return res.render('auth/change-password', {
-      title: 'Definir nova senha - SEM',
+      title: 'Definir nova senha — SEM',
       error: res.locals.error || null,
       warning: res.locals.warning || null,
     });
@@ -220,7 +220,7 @@ const authController = {
     }
   },
 
-  // TROCAR SENHA (usuário já logado)
+  // ─── TROCAR SENHA (usuário já logado) ───────────────────────────────────────
 
   showTrocarSenha: (req, res) => {
     if (!req.session?.usuario) {
@@ -228,7 +228,7 @@ const authController = {
       return res.redirect('/login');
     }
     return res.render('auth/trocar-senha', {
-      title: 'Trocar Senha - SEM',
+      title: 'Trocar Senha — SEM',
       usuario: req.session.usuario,
       error: res.locals.error || null,
       success: res.locals.success || null,
@@ -293,12 +293,12 @@ const authController = {
     }
   },
 
-  // RECUPERAÇÃO DE SENHA (código por e-mail)
+  // ─── RECUPERAÇÃO DE SENHA (código por e-mail) ──────────────────────────────
 
   showEsqueciSenha: (req, res) => {
     if (req.session?.usuario) return res.redirect('/dashboard');
     return res.render('auth/esqueci-senha', {
-      title: 'Recuperar Senha - SEM',
+      title: 'Recuperar Senha — SEM',
       error: res.locals.error || null,
       success: res.locals.success || null,
     });
@@ -369,7 +369,7 @@ const authController = {
     delete req.session.codigoDev;
 
     return res.render('auth/verificar-codigo', {
-      title: 'Verificar Código - SEM',
+      title: 'Verificar Código — SEM',
       email,
       codigoDev,
       error: res.locals.error || null,
@@ -496,7 +496,7 @@ const authController = {
     const autorizacao = req.session.reset_autorizado;
     if (autorizacao && autorizacao.expiraEm > Date.now()) {
       return res.render('auth/redefinir-senha', {
-        title: 'Redefinir Senha - SEM',
+        title: 'Redefinir Senha — SEM',
         token: null,
         email: autorizacao.email,
         error: res.locals.error || null,
@@ -546,7 +546,7 @@ const authController = {
     }
   },
 
-  // POST /logout - Encerra sessão e limpa cookie
+  // POST /logout — Encerra sessão e limpa cookie
   logout: (req, res) => {
     req.session.destroy(() => {
       res.clearCookie('connect.sid');

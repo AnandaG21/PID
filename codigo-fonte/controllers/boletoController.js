@@ -52,7 +52,7 @@ const boletoController = {
     }
   },
 
-  // POST /boletos/gerar/:mensalidadeId - Redireciona para geração de boleto via Mercado Pago
+  // POST /boletos/gerar/:mensalidadeId — Redireciona para geração de boleto via Mercado Pago
   gerar: async (req, res) => {
     const id = parseInt(req.params.mensalidadeId, 10);
     if (!Number.isInteger(id) || id <= 0) {
@@ -62,7 +62,7 @@ const boletoController = {
     return res.redirect('/mensalidades/' + id + '/checkout-pro?metodo=boleto');
   },
 
-  // GET /boletos/:id - Visualiza/imprime boleto
+  // GET /boletos/:id — Visualiza/imprime boleto
   visualizar: async (req, res) => {
     try {
       await db.ensureFinanceiroSchema();

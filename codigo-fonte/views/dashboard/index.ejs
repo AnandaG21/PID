@@ -4,7 +4,7 @@
 
       <div class="page-header dashboard-page-header">
         <div>
-          <h1><i class="bi bi-speedometer2" style="color:var(--primary)"></i> Dashboard</h1>
+          <h1 id="tour-dashboard-titulo"><i class="bi bi-speedometer2" style="color:var(--primary)"></i> Dashboard</h1>
           <p class="text-muted fs-sm">Acesse os módulos de gestão da escola.</p>
         </div>
       </div>
@@ -16,20 +16,21 @@
         </div>
         <div class="card-body">
           <div style="display:flex;flex-wrap:wrap;gap:10px">
-            <a href="/matriculas/nova" class="btn btn-primary"><i class="bi bi-file-earmark-plus"></i> Nova
+            <a id="tour-nova-matricula" href="/matriculas/nova" class="btn btn-primary"><i class="bi bi-file-earmark-plus"></i> Nova
               Matrícula</a>
-            <a href="/mensalidades" class="btn btn-warning"><i class="bi bi-cash"></i> Mensalidades</a>
+            <a id="tour-btn-mensalidades" href="/mensalidades" class="btn btn-warning"><i class="bi bi-cash"></i> Mensalidades</a>
             <% if (podeAcessarIntegracoes) { %>
             <a href="/integracoes" class="btn btn-secondary"><i class="bi bi-plug-fill"></i> Integrações</a>
             <% } %>
-            <a href="/dashboard/site" class="btn btn-success"><i class="bi bi-palette"></i> Personalizar Site</a>
+            <a id="tour-personalizar-site" href="/dashboard/site" class="btn btn-success"><i class="bi bi-palette"></i> Personalizar Site</a>
+            <button type="button" id="reiniciar-tour-admin" class="btn btn-secondary"><i class="bi bi-question-circle"></i> Ver guia</button>
           </div>
         </div>
       </div>
 
       <!-- Módulos principais -->
       <section class="dashboard-modules mb-4" aria-label="Módulos principais">
-        <article class="module-card module-academico">
+        <article id="tour-modulo-academico" class="module-card module-academico">
           <div class="module-card-header">
             <span class="module-icon"><i class="bi bi-music-note-list"></i></span>
             <div>
@@ -45,7 +46,7 @@
             <a href="/responsaveis"><i class="bi bi-person-vcard"></i> Responsáveis</a>
           </div>
         </article>
-        <article class="module-card module-organizacao">
+        <article id="tour-modulo-ensino-organizacao" class="module-card module-organizacao">
           <div class="module-card-header">
             <span class="module-icon"><i class="bi bi-calendar2-heart-fill"></i></span>
             <div>
@@ -62,7 +63,7 @@
             <a href="/relatorios/alunos-turma"><i class="bi bi-people-fill"></i> Rel. Alunos</a>
           </div>
         </article>
-        <article class="module-card module-financeiro">
+        <article id="tour-modulo-financeiro" class="module-card module-financeiro">
           <div class="module-card-header">
             <span class="module-icon"><i class="bi bi-piggy-bank-fill"></i></span>
             <div>
@@ -197,7 +198,7 @@
           <div class="card-body" style="padding:0">
             <% if (vencendoEm7.length===0) { %>
               <div class="empty-state" style="padding:30px">
-                <p>Nenhuma mensalidade vencendo em breve.</p>
+                <p>Nenhuma mensalidade vencendo em breve. ✅</p>
               </div>
               <% } else { %>
                 <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
@@ -223,4 +224,6 @@
         </div>
       </div>
 
+      <script src="https://unpkg.com/@sjmc11/tourguidejs/dist/tour.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+      <script src="/js/dashboard-tour.js"></script>
       <%- include('../partials/footer') %>

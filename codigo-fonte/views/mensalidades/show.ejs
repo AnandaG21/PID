@@ -73,7 +73,7 @@
 
       <% if(mens.status === 'pago'){ %>
       <div style="text-align:center;padding:20px 0">
-        <div style="font-size:48px;margin-bottom:8px;color:var(--success)" aria-hidden="true"><i class="bi bi-check-circle-fill"></i></div>
+        <div style="font-size:56px;margin-bottom:8px">✅</div>
         <div style="font-size:22px;font-weight:800;color:var(--success)">PAGO</div>
         <div style="margin-top:16px;display:grid;gap:10px">
           <div class="info-item"><label>Data do Pagamento</label><span style="font-weight:600"><%= formatarData(mens.data_pagamento) %></span></div>
@@ -104,7 +104,7 @@
 
       <% }else if(mens.status === 'cancelado'){ %>
       <div style="text-align:center;padding:24px 0">
-        <div style="font-size:48px;margin-bottom:8px;color:#64748b" aria-hidden="true"><i class="bi bi-slash-circle-fill"></i></div>
+        <div style="font-size:52px;margin-bottom:8px" aria-hidden="true">🚫</div>
         <div style="font-size:22px;font-weight:800;color:#64748b">CANCELADA</div>
         <p style="color:#64748b;font-size:13px;margin-top:8px">Esta mensalidade foi cancelada e não está disponível para pagamento.</p>
         <% if(mens.observacoes){ %>
@@ -114,7 +114,7 @@
 
       <% }else if(mens.status === 'vencido' || mens.estaVencido){ %>
       <div style="text-align:center;padding:20px 0">
-        <div style="font-size:48px;margin-bottom:8px;color:var(--danger)" aria-hidden="true"><i class="bi bi-exclamation-triangle-fill"></i></div>
+        <div style="font-size:56px;margin-bottom:8px">⚠️</div>
         <div style="font-size:22px;font-weight:800;color:var(--danger)">VENCIDA</div>
         <p style="color:#64748b;font-size:13px;margin-top:8px">Esta mensalidade está em atraso. Foram calculados os encargos legais.</p>
 
@@ -173,7 +173,7 @@
 
       <% }else{ %>
       <div style="text-align:center;padding:20px 0">
-        <div style="font-size:48px;margin-bottom:8px;color:var(--warning)" aria-hidden="true"><i class="bi bi-clock-fill"></i></div>
+        <div style="font-size:56px;margin-bottom:8px">🕐</div>
         <div style="font-size:22px;font-weight:800;color:var(--warning)">PENDENTE</div>
         <p style="color:#64748b;font-size:13px;margin-top:8px">Aguardando pagamento até <%= formatarData(mens.vencimento) %>.</p>
         <% if(mens.status !== 'pago'){ %>

@@ -366,7 +366,7 @@
           <span>Escala de cinza</span><span aria-hidden="true">◑</span>
         </button>
         <button type="button" class="a11y-opt-btn" data-a11y-key="highlightLinks" aria-pressed="false">
-          <span>Destacar links</span><i class="bi bi-link-45deg" aria-hidden="true"></i>
+          <span>Destacar links</span><span aria-hidden="true">🔗</span>
         </button>
         <button type="button" class="a11y-reset-btn" id="a11y-reset-all">Restaurar padrão</button>
       </div>

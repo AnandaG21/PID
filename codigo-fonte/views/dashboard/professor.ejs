@@ -4,9 +4,10 @@
 
 <div class="page-header mb-4">
   <div>
-    <h1 style="font-weight:700;color:#000000;display:inline-block;border-bottom:3px solid var(--primary,#ea580c);padding-bottom:6px;margin:0">Minhas Turmas</h1>
+    <h1 id="tour-professor-titulo" style="font-weight:700;color:#000000;display:inline-block;border-bottom:3px solid var(--primary,#ea580c);padding-bottom:6px;margin:0">Minhas Turmas</h1>
   </div>
-  <a href="/horarios" class="btn btn-secondary btn-sm"><i class="bi bi-clock-history"></i> Meus Horários</a>
+  <a id="tour-prof-meus-horarios" href="/horarios" class="btn btn-secondary btn-sm"><i class="bi bi-clock-history"></i> Meus Horários</a>
+  <button type="button" id="reiniciar-tour-professor" class="btn btn-secondary btn-sm"><i class="bi bi-question-circle"></i> Ver guia</button>
 </div>
 
 <style>
@@ -27,7 +28,7 @@
 <div class="professor-dashboard-grid">
 
   <!-- Coluna da Esquerda: Turmas -->
-  <div style="display:flex;flex-direction:column;gap:16px">
+  <div id="tour-professor-turmas" style="display:flex;flex-direction:column;gap:16px">
     <% if (minhasTurmas.length === 0) { %>
       <div class="card">
         <div class="card-body">
@@ -64,7 +65,7 @@
   </div>
 
   <!-- Coluna da Direita: Widget Calendário (Inicia na linha vermelha da imagem) -->
-  <div class="card" style="border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-sm);background:#ffffff;padding:26px;width:100%">
+  <div id="tour-professor-calendario" class="card" style="border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-sm);background:#ffffff;padding:26px;width:100%">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
       <button type="button" id="cal-prev" class="btn btn-secondary btn-sm" aria-label="Mês anterior" style="padding:6px 14px;color:#000000;border:none;background:#f1f5f9;font-size:15px"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
       <h4 id="cal-month-year" aria-live="polite" style="margin:0;font-weight:700;font-size:18px;color:#000000"></h4>
@@ -137,5 +138,8 @@ document.addEventListener('DOMContentLoaded', function() {
   renderCalendar();
 });
 </script>
+
+<script src="https://unpkg.com/@sjmc11/tourguidejs/dist/tour.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="/js/professor-tour.js"></script>
 
 <%- include('../partials/footer') %>

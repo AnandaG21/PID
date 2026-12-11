@@ -1,5 +1,5 @@
 /**
- * Scripts do portal institucional - Sistema Escola Musical (SEM)
+ * Scripts do portal institucional — Sistema Escola Musical (SEM)
  */
 (function() {
   "use strict";

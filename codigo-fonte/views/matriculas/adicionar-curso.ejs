@@ -13,10 +13,10 @@
   </div>
 </div>
 
-<!-- Passo 1: Buscar aluno por CPF -->
+<!-- ── Passo 1: Buscar aluno por CPF ──────────────────────────────── -->
 <div class="card mb-4">
   <div class="card-header">
-    <h5><i class="bi bi-search"></i> Passo 1 - Identificar o Aluno pelo CPF</h5>
+    <h5><i class="bi bi-search"></i> Passo 1 — Identificar o Aluno pelo CPF</h5>
   </div>
   <div class="card-body">
     <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
@@ -33,7 +33,7 @@
   </div>
 </div>
 
-<!-- Resultado da busca -->
+<!-- ── Resultado da busca ──────────────────────────────────────────── -->
 <div id="resultadoAluno" style="display:none">
 
   <!-- Card do aluno encontrado -->
@@ -60,9 +60,9 @@
     </div>
   </div>
 
-  <!-- Passo 2: Formulário de nova matrícula -->
+  <!-- ── Passo 2: Formulário de nova matrícula ─────────────────── -->
   <div class="card mb-4">
-    <div class="card-header"><h5><i class="bi bi-music-note-list"></i> Passo 2 - Selecionar Novo Curso e Turma</h5></div>
+    <div class="card-header"><h5><i class="bi bi-music-note-list"></i> Passo 2 — Selecionar Novo Curso e Turma</h5></div>
     <div class="card-body">
       <form action="/matriculas/adicionar-curso" method="POST" id="formAdicionarCurso">
         <input type="hidden" name="aluno_id" id="hiddenAlunoId">
@@ -167,7 +167,7 @@
   // Dados das matrículas do aluno (para verificação de conflito de horário no cliente)
   let matriculasAluno = [];
 
-  // Máscaras básicas
+  // ── Máscaras básicas ──────────────────────────────────────
   const cpfInput = document.getElementById('cpfBusca');
   cpfInput.addEventListener('input', function () {
     let v = this.value.replace(/\D/g, '').slice(0, 11);
@@ -177,7 +177,7 @@
     this.value = v;
   });
 
-  // Busca por CPF
+  // ── Busca por CPF ─────────────────────────────────────────
   document.getElementById('btnBuscar').addEventListener('click', buscarAluno);
   cpfInput.addEventListener('keydown', e => { if (e.key === 'Enter') buscarAluno(); });
 
@@ -274,7 +274,7 @@
     }
   }
 
-  // Seletor de Curso → carrega turmas
+  // ── Seletor de Curso → carrega turmas ─────────────────────
   document.getElementById('curso_id_novo').addEventListener('change', async function () {
     const turmaSelect = document.getElementById('turma_id_novo');
     const cursoSelecionado = this.options[this.selectedIndex];
@@ -298,13 +298,13 @@
       disponiveis.forEach(t => {
         const hi = t.horario_inicio ? t.horario_inicio.slice(0,5) : '';
         const hf = t.horario_fim ? t.horario_fim.slice(0,5) : '';
-        const hor = t.dia_semana && hi ? ` - ${t.dia_semana} ${hi}–${hf}` : '';
+        const hor = t.dia_semana && hi ? ` — ${t.dia_semana} ${hi}–${hf}` : '';
         const opt = document.createElement('option');
         opt.value = t.id;
         opt.dataset.dia = t.dia_semana || '';
         opt.dataset.inicio = t.horario_inicio || '';
         opt.dataset.fim = t.horario_fim || '';
-        opt.textContent = `${t.nome}${hor} - ${t.vagas} vaga(s)`;
+        opt.textContent = `${t.nome}${hor} — ${t.vagas} vaga(s)`;
         turmaSelect.appendChild(opt);
       });
     } catch (error) {
@@ -312,7 +312,7 @@
     }
   });
 
-  // Verificação de conflito ao selecionar turma
+  // ── Verificação de conflito ao selecionar turma ───────────
   document.getElementById('turma_id_novo').addEventListener('change', function () {
     const opt = this.options[this.selectedIndex];
     const dia = opt.dataset.dia;
@@ -371,12 +371,12 @@
     resumo.style.display = 'block';
   }
 
-  // Gerar mensalidades toggle
+  // ── Gerar mensalidades toggle ─────────────────────────────
   document.getElementById('gerar_mens_novo').addEventListener('change', function () {
     document.getElementById('parcelasSectionNovo').style.display = this.checked ? 'block' : 'none';
   });
 
-  // Auto-busca se CPF veio por querystring
+  // ── Auto-busca se CPF veio por querystring ────────────────
   if (typeof _cpfInicial === 'string' && _cpfInicial.replace(/\D/g, '').length === 11) {
     window.addEventListener('DOMContentLoaded', () => buscarAluno());
   }

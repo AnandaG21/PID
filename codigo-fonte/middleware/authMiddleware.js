@@ -113,7 +113,7 @@ const authMiddleware = {
   acessoIntegracoes: async (req, res, next) => {
     const perfil = req.session?.usuario?.perfil;
     if (perfil === 'super_admin') {
-      req.session.error = 'Por privacidade, o Adm Superior não acessa as contas de E-mail e Mercado Pago da escola - apenas habilita ou desabilita essa página para o Administrador.';
+      req.session.error = 'Por privacidade, o Adm Superior não acessa as contas de E-mail e Mercado Pago da escola — apenas habilita ou desabilita essa página para o Administrador.';
       return res.redirect('/dashboard');
     }
     if (perfil === 'admin') {

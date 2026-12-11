@@ -7,7 +7,7 @@
     <h1><i class="bi bi-journal-text" style="color:var(--primary)"></i> Diário de Classe</h1>
     <p class="text-muted fs-sm"><%= diarios.length %> registro(s)</p>
   </div>
-  <% if (isProfessor) { %><a href="/diario/novo" class="btn btn-primary"><i class="bi bi-journal-plus"></i> Registrar Aula</a><% } %>
+  <% if (isProfessor) { %><a id="tour-registrar-aula" href="/diario/novo" class="btn btn-primary"><i class="bi bi-journal-plus"></i> Registrar Aula</a><% } %>
 </div>
 
 <div class="card mb-3">
@@ -28,7 +28,7 @@
 <div class="card">
   <div class="card-body" style="padding:0">
     <% if (diarios.length === 0) { %>
-    <div class="empty-state"><div class="empty-icon"><i class="bi bi-journal-text" aria-hidden="true"></i></div><h5>Nenhum registro de aula</h5></div>
+    <div class="empty-state"><div class="empty-icon">📔</div><h5>Nenhum registro de aula</h5></div>
     <% } else { %>
     <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
       <thead>
